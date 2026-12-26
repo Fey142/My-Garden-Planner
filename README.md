@@ -8,17 +8,17 @@
 
 [Wiki](https://github.com/Fey142/My-Garden-Planner/wiki) · [Plant archive](#plant-archive) · [Calendar](#calendar) · [Screenshots](#screenshots) · [Installation](#installation) · [Getting started](#getting-started) · [User guide](Instructions.txt) · [Catalog guide](Catalog/Instructions.txt) · [Catalog](#supported-fruit-species-and-cultivar-database) · [Contributing](#contributing)
 
-> **Latest release: [My Garden Planner 0.9.1](https://github.com/Fey142/My-Garden-Planner/releases/tag/0.9.1)** · [Changelog](CHANGELOG.md) · [Build from source](#build-and-run-from-source)
+> **Latest release: [My Garden Planner 0.9.2](https://github.com/Fey142/My-Garden-Planner/releases/tag/0.9.2)** · [Changelog](CHANGELOG.md) · [Build from source](#build-and-run-from-source)
 >
-> [Download the Windows ZIP](https://github.com/Fey142/My-Garden-Planner/releases/download/0.9.1/My-Garden-Planner-0.9.1-Windows.zip) · [SHA-256 checksum](https://github.com/Fey142/My-Garden-Planner/releases/download/0.9.1/SHA256SUMS.txt) · [Upgrade instructions](#windows-11-portable-app)
+> [Download the Windows ZIP](https://github.com/Fey142/My-Garden-Planner/releases/download/0.9.2/My-Garden-Planner-0.9.2-Windows.zip) · [SHA-256 checksum](https://github.com/Fey142/My-Garden-Planner/releases/download/0.9.2/SHA256SUMS.txt) · [Upgrade instructions](#windows-11-portable-app)
 >
 > Extract the ZIP to a writable folder and open **My Garden Planner.exe**. Original project code is [MIT licensed](LICENSE). [Third-party material](THIRD_PARTY_NOTICES.md) has separate terms. The [reference books](#reference-books) are included in the repository as separate PDFs.
 
-[![Beličnik apple in My Orchard 0.7.0 with a species illustration in the header and a separate cultivar photo](docs/screenshots/tree-details.png?v=0.7.0)](docs/screenshots/tree-details.png)
+[![Gala apple in My Garden Planner 0.9.2 in Charcoal Grove with a species illustration in the header and a separate cultivar photo](docs/screenshots/tree-details.png?v=0.9.2-en)](docs/screenshots/tree-details.png)
 
-*The Beličnik card in My Orchard 0.7.0. The archive and delete controls stay at the bottom of the card as you scroll.*
+*The Gala card in My Garden Planner 0.9.2, using the Charcoal Grove theme and fictional plant records. The archive and delete controls stay at the bottom of the card as you scroll.*
 
-**0.9.1 · Local preview** · Restore a valid backup when local photos are missing, search for places with numeric names, and use the renamed GitHub repository for future updates. The download links above point to the latest published release.
+**New in 0.9.2** · 106 fruit choices with dedicated illustrations and icons, a major catalog expansion, 189 grape cultivars with usage filters and Slovenian regional selection, localized cultivar sex indicators, faster live suggestions, and clearer update notifications.
 
 ## About My Garden Planner
 
@@ -28,7 +28,7 @@ The project has a particular interest in Slovenian and Central European fruit gr
 
 ## Key features
 
-- Switch between **English**, **Slovenščina** and **Deutsch** in **Settings → Language**. The interface, all 75 species names and 2,635 distinct cultivar summaries are available offline.
+- Switch between **English**, **Slovenščina** and **Deutsch** in **Settings → Language**. The interface, all 106 species names and 5,388 translated cultivar summaries are available offline.
 - Plan the harvest with a [ripening calendar](#calendar) for individual plants, each species or the whole orchard.
 - Search plants by text, status and species. **All fruit species** lists species from active records, or from the archive when **Archived** is selected. **Add plant** and **Edit plant** still offer the full catalog.
 - Sort by species and variety, planting year or ripening time. The app remembers the last sort order.
@@ -36,36 +36,37 @@ The project has a particular interest in Slovenian and Central European fruit gr
 - Browse and search the seven local reference books in the built-in PDF viewer.
 - Find cultivars and rootstocks by fruit species, including names with or without diacritics.
 - Read source-linked cultivar descriptions and view identified fruit photographs where available.
+- Identify documented female, male and combined flower types, explicitly uncertain classifications, and independently documented parthenocarpy. Grapevine offers an All, Table, Wine or Both use filter; all 60 cultivars from the Slovenian appendix include regional notes.
 - Place trees on a local orthophoto and open a tree record from its marker.
 - Select **+** beside **Photos** to add pictures to a plant card. Use **Undo** within five seconds to restore a removed photo.
 - Export and restore the orchard as a ZIP backup.
-- Check GitHub Releases in **Settings → Updates**. A circled red arrow indicates a new stable release; choose **Update now** to review the changes and install it. Compatible smaller update packages download only changed files; otherwise the full ZIP is used.
+- Check GitHub Releases in **Settings → Updates**. A red dot on **Settings** and beside **Updates** indicates a new stable release. Choose **Update now** to review the changes and install it. Compatible smaller update packages download only changed files; otherwise the full ZIP is used.
 
 ## Supported fruit species and cultivar database
 
-The [species catalog](Catalog/species.tsv) offers **75 choices in five groups**. These are practical categories for growers. Some choices, such as flat peach and nectarine, distinguish fruit types within a botanical species.
+The [species catalog](Catalog/species.tsv) offers **106 choices in five groups**. These are practical categories for growers. Some choices, such as flat peach and nectarine, distinguish fruit types within a botanical species.
 
 | Group | Choices | Examples |
 | --- | ---: | --- |
 | Pome fruit | 11 | Apple, pear, nashi, quince, medlar |
 | Stone fruit | 11 | Cherry, sour cherry, apricot, peach, plum |
-| Berries | 26 | Black currant, gooseberry, haskap, raspberry, strawberry |
+| Berries | 28 | Black currant, gooseberry, haskap, raspberry, strawberry |
 | Nuts | 6 | Almond, chestnut, hazelnut, pecan, pistachio, walnut |
-| Other fruit | 21 | Fig, kiwi, olive, persimmon, pomegranate, table grape |
+| Other fruit | 50 | Citrus, tropical fruit, fig, kiwi, olive, grapevine |
 
-Browse the [catalog entries](Catalog/entries.tsv) and [sources](Catalog/sources.tsv). Coverage varies by species. Image-backed suggestions cite their individual source records. The catalog is incomplete.
+Browse the [catalog entries](Catalog/entries.tsv) and [sources](Catalog/sources.tsv). Coverage varies by species. Image-backed suggestions cite their individual source records. The catalog is incomplete; the [Pomology overlay](Catalog/pomology.tsv) adds a separately attributed CC BY-SA 4.0 comparison of 2,670 public fruit profiles across existing and 30 newly added species (1,992 additional cultivar choices, including two individually documented avocado cultivars). Trifoliate orange adds seven independently sourced selections as a separate species. Strawberry guava includes red and yellow forms; Cas guava is a separately attributed species rather than a cultivar. Grapevine combines 87 existing table grape choices and 45 new wine grape cultivars under the unchanged stored species key, with table, wine and dual-purpose filters and usage on plant cards. The supplied [Slovenian vine selection, Appendix 2](https://pisrs.si/api/datoteke/integracije/358406863) adds 42 distinct cultivars and documents all 60 listed cultivars by recommended or permitted region, bringing the grapevine catalogue to 174 choices. A comparison with the Sadika na dom assortment adds 15 further cultivars (189 choices total), with attributed descriptions, without duplicating five existing varieties. Search for **Crimson Seedless** under **Grapevine** using its alias `C 102-26`. The grape catalogue has 92 table-only, 86 wine-only and 11 dual-use choices. The Pomology overlay and grape-use table are embedded in the executable in portable releases for compatibility with the 0.9.1 updater; their editable source tables remain available in the repository.
 
 ### Finding a cultivar
 
-Choose **Apple** and type `Belicnik` to find **Beličnik**. Searching for **Cigančica** also finds **Rdeči jesenski kalvil** through a documented synonym. Use the arrow keys to navigate suggestions and **Enter** to select one.
+Choose **Apple** and type `Gal` to find **Gala**. Under **Grapevine**, type `Crimson` to find **Crimson Seedless**. Use the arrow keys to navigate suggestions and **Enter** to select one.
 
-The species picker groups the name in your chosen language, scientific name and available alternatives in a single entry. The catalog includes 82 haskap, 25 medlar and 52 mulberry cultivars. **Saskatoon** groups 46 cultivars with [offline summaries](Catalog/variety-details.tsv). The same source-linked summaries cover 29 kiwiberry, 33 jujube, 11 Japanese quince, 15 autumn olive and 42 Cornelian cherry cultivar and selection entries. The Slovenian names are Bavarski kivi and Rumeni dren, with the older names still searchable. The expanded catalog includes 1,379 further sourced entries across 15 species, including citrus, guava, feijoa, pomegranate, carob, passionfruit and berry selections. Research selections and ornamental forms are identified in their summaries. **Open source** opens the cited website in your browser.
+The species picker groups the name in your chosen language, scientific name and available alternatives in a single entry. The catalog includes 82 haskap, 25 medlar and 75 mulberry cultivars. **Saskatoon** groups 46 cultivars with [offline summaries](Catalog/variety-details.tsv). The same source-linked summaries cover 32 kiwiberry, 37 jujube, 11 Japanese quince, 15 autumn olive and 45 Cornelian cherry cultivar and selection entries. The Slovenian names are Bavarski kivi and Rumeni dren, with the older names still searchable. The expanded catalog includes 1,379 further sourced entries across 15 species, including citrus, guava, feijoa, pomegranate, carob, passionfruit and berry selections. Research selections and ornamental forms are identified in their summaries. **Open source** opens the cited website in your browser.
 
 Save a plant with a custom species, variety or rootstock to remember the name under **User added**. Varieties and rootstocks appear only for the corresponding species. Remove a suggestion with the trash icon or **Shift+Delete**. This leaves saved records intact.
 
 ### Rootstock catalog
 
-The **Rootstock** field appears for **50 of the 75** catalog choices. The catalog contains **359 documented species and rootstock combinations**, including propagation options. A rootstock used for two species counts once for each. Multiple sources for the same combination count only once.
+The **Rootstock** field appears for **71 of the 106** catalog choices. The catalog contains **389 documented species and rootstock combinations**, including propagation options. A rootstock used for two species counts once for each. Multiple sources for the same combination count only once.
 
 - Search in English, Slovenian or German. For example, **Pear seedling**, **Sejanec hruške** and **Birnensämling** find the same pear rootstock. Switching languages keeps the stored value and any notes you entered.
 - Select **Own roots** for an ungrafted plant. **(ungrafted)** appears below the name in smaller text. The field starts blank and **Unknown** is available when you do not know the rootstock.
@@ -95,9 +96,9 @@ To position a tree, use the pin beside **Location**, click the trunk position, a
 
 Want to know what ripens together in September, or where the gaps are in summer? Open **Add plant** or **Edit plant** and set **Ripening period** from your own observations. Select **13 Jul** to mark **13–19 Jul**, then choose **26 Jul** to extend the range. Confirm and save the plant. The three-month picker centers the selected month. For ranges longer than 100 days it tries swapping the dates once, then asks for a correction if needed. This optional period repeats annually, can cross New Year and is independent of **Planting Date**.
 
-[![Calendar showing three varieties ripening on 16 September and two plants without dates](docs/screenshots/harvest-overview.png?v=0.7.0)](docs/screenshots/harvest-overview.png)
+[![Calendar showing the combined ripening periods of eleven fictional plants](docs/screenshots/harvest-overview.png?v=0.9.2)](docs/screenshots/harvest-overview.png)
 
-*In this sample orchard, Zlati delišes, Conference and Rdeči delišes ripen together on 16 September. The blank stretch before Ontario in October shows a gap in the recorded periods.*
+*The sample orchard shows combined planted and planned ripening periods, including an autumn gap. The highlighted date, 12 July, shows Kordia and Cumberland.*
 
 | View | What you can do |
 | --- | --- |
@@ -111,7 +112,7 @@ Green bands show planted plants and amber bands show planned plants. In grouped 
 
 Turn off **Show planned plants** to see only planted plants in all three views, counts and lists, including **No ripening date**. Calendar remembers your choice, view, expanded groups and pinned date.
 
-Documented non-fruiting male cultivars show **Pollinator** instead of a ripening period; the date picker is disabled and they do not appear in the calendar or its counts. **No ripening date** keeps other active plants without a period visible, including those from earlier versions. Choose **Edit** to add a period. Saving immediately updates the overview. The app remembers your last view, expanded species and pinned day.
+Cultivar sex is shown by a small blue ♂, rose ♀ or two-color ⚥ in the plant list, card and editing suggestions for kiwi, kiwiberry, sea buckthorn, pistachio, carob and persimmon. Question marks distinguish explicitly uncertain or unknown sex. P marks independently documented parthenocarpy (fruit development without fertilization); this does not establish bisexuality. Symbols are display-only and not part of saved variety names. Documented non-fruiting male cultivars show **Pollinator** instead of a ripening period; the date picker is disabled and they do not appear in the calendar or its counts. **No ripening date** keeps other active plants without a period visible, including those from earlier versions. Choose **Edit** to add a period. Saving immediately updates the overview. The app remembers your last view, expanded species and pinned day.
 
 ## Plant archive
 
@@ -121,7 +122,7 @@ If a plant dies, moves to another garden or is no longer part of your plans, you
 2. Select **Plants → Archived** to find the full record, including its previous status, location, notes and photos. **All**, **Planted** and **Planned** show active plants only. Archived records stay off the map, harvest calendar and active counts.
 3. Choose the **circular arrows** to restore the previous Planted or Planned status.
 
-[![Archived blueberry with its original planting details, archive date, reason, restore button and shredder](docs/screenshots/archived.png?v=0.7.0)](docs/screenshots/archived.png)
+[![Archived blueberry with its original planting details, archive date, reason, restore button and shredder](docs/screenshots/archived.png?v=0.9.2)](docs/screenshots/archived.png)
 
 **Permanent deletion** is a separate action. Click the shredder in **Archived** or the trash icon on an active card or in **Edit plant**. Click **Confirm deletion** on the same button to delete the record permanently. Press **Esc** or click elsewhere to cancel.
 
@@ -139,17 +140,17 @@ For an unnamed seedling, select **Chance seedling** under **Variety**. The app f
 
 ## Screenshots
 
-These views show 0.7.0 with fictional plant records. Select an image to open it at full size.
+These views show My Garden Planner 0.9.2 in the Charcoal Grove theme, using fictional plant records. Select an image to open it at full size.
 
 | [Plants](docs/screenshots/tree-details.png) | [Add plant](docs/screenshots/add-tree.png) |
 | --- | --- |
-| [![Apple card with the new footer](docs/screenshots/tree-details.png?v=0.7.0)](docs/screenshots/tree-details.png) | [![Planning a Conference pear](docs/screenshots/add-tree.png?v=0.7.0)](docs/screenshots/add-tree.png) |
+| [![Apple card with the new footer](docs/screenshots/tree-details.png?v=0.9.2-en)](docs/screenshots/tree-details.png) | [![Planning a Crimson Seedless grapevine with the grape-use selector](docs/screenshots/add-tree.png?v=0.9.2-en)](docs/screenshots/add-tree.png) |
 | [Calendar](docs/screenshots/harvest-overview.png) | [Location](docs/screenshots/orchard-map.png) |
-| [![Combined ripening timeline in September](docs/screenshots/harvest-overview.png?v=0.7.0)](docs/screenshots/harvest-overview.png) | [![Ten active plants on a synthetic test plot](docs/screenshots/orchard-map.png?v=0.7.0)](docs/screenshots/orchard-map.png) |
+| [![Combined seasonal ripening timeline](docs/screenshots/harvest-overview.png?v=0.9.2)](docs/screenshots/harvest-overview.png) | [![Eleven active plants on a synthetic test plot](docs/screenshots/orchard-map.png?v=0.9.2)](docs/screenshots/orchard-map.png) |
 
-See the [archived plant card](#plant-archive) above. The map uses a synthetic test plot supplied to the local GeoTIFF viewer. The illustration is not aerial imagery or a bundled map.
+See the [archived plant card](#plant-archive) above. The map uses a synthetic test plot supplied to the local GeoTIFF viewer. The illustration is not GURS aerial imagery or a bundled map, despite the standard local-map footer.
 
-The [Beličnik tree record](docs/screenshots/tree-details.png) uses a catalog photograph from the National Fruit Collection, Brogdale, © Crown copyright, under the [Open Government Licence v2.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/2/). See the [photo register](Catalog/variety-photos.tsv) for the original source.
+The [Gala tree record](docs/screenshots/tree-details.png) uses a catalog photograph from the National Fruit Collection, Brogdale, © Crown copyright, under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). See the [photo register](Catalog/variety-photos.tsv) for the original source.
 
 ## Installation
 
@@ -161,7 +162,7 @@ The [Beličnik tree record](docs/screenshots/tree-details.png) uses a catalog ph
 
 The version number appears beside **My Garden Planner** in the top bar. The portable app uses .NET Framework 4.8 or 4.8.1 with WPF on x64 Windows 11. The executable is unsigned. The WebView2 bridge is stored under Data; the updater may initially stage both DLLs beside the executable and moves the verified copies after startup. New CLSS downloads require the Microsoft Edge WebView2 Runtime. Your trees and personal photos are stored in the **Data** folder beside the executable. Export a backup before replacing or moving an existing installation. Reference books open offline inside My Garden Planner using the built-in Windows PDF renderer. Press **Ctrl + F** to search the current book. The search indexes in `Catalog/pdf-search-*.gz` are derived from the text layers of the seven PDFs and follow the same terms as the source books. If a PDF changes, update `references/books.csv`, run `python src/prepare-pdf-search.py` with `pypdfium2` installed and rebuild. Normal builds use the prepared indexes.
 
-**Upgrading from 0.9.0 or earlier** — Install 0.9.1 manually. Older installers check downloads against the previous GitHub repository address.
+**Upgrading from 0.9.0 or earlier** — Install 0.9.2 manually (or use 0.9.1 as an intermediate upgrade). Older installers check downloads against the previous GitHub repository address.
 
 1. Export a ZIP with **Backups → Export backup** and close the old app. Save any custom catalog files separately.
 2. Extract the new Windows ZIP into a separate writable folder and run **My Garden Planner.exe**.
@@ -249,7 +250,7 @@ A compatible orthophoto opens automatically before you load online imagery. Sear
 English is the default. Open the gear icon and choose **Settings → Language**. You can change back at any time under **Nastavitve → Jezik** or **Einstellungen → Sprache**. My Garden Planner saves your choice in `Data/language.txt`. Cultivar names, notes and the original reference books stay in their original language.
 
 1. Click **Add plant** and choose **Apple** under **Fruit species**.
-2. Search for **Beličnik** in **Variety** and review **Variety details**.
+2. Search for **Gala** in **Variety** and review **Variety details**.
 3. Choose a rootstock or **Unknown**. Set the status to **Planned** or **Planted**.
 4. Add a location, planting date, photos, or notes as needed. Click **Save plant**.
 5. Find the tree in the list. Use **Edit plant** and **Save changes** to update it.
@@ -309,7 +310,7 @@ The app stores images and offline search indexes in **Data/My Orchard.assets.zip
 Build the executable from a clean checkout without private location settings. Both ZIP layouts and the in-app updater use [one distribution file list](src/distribution-files.txt). From the repository root, provide an empty output folder.
 
 ```powershell
-.\src\build-distribution.ps1 -Version 0.9.1 -OutputDirectory .\release
+.\src\build-distribution.ps1 -Version 0.9.2 -OutputDirectory .\release
 ```
 
 The script generates both portable ZIPs and **SHA256SUMS.txt**. The branded ZIP uses **My Garden Planner.exe**. The compatibility ZIP retains **My Orchard.exe** for existing shortcuts. To prepare a delta as well, pass `-BaseVersion` and `-BaseZip` with the previous verified **My-Orchard** ZIP. The script recognizes the old catalog filename in 0.9.0. Users of 0.9.0 still need a manual upgrade because of the repository rename.

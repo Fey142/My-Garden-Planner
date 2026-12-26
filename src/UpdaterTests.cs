@@ -71,6 +71,9 @@ namespace Orchard
             Check(new System.Collections.Generic.HashSet<string>(OrchardUpdater.DistributionFiles(),StringComparer.Ordinal)
                 .SetEquals(File.ReadAllLines("distribution-files.txt")) &&
                 OrchardUpdater.Allowed("Catalog/variety-details.tsv") &&
+                !OrchardUpdater.Allowed("Catalog/pomology.tsv") && !OrchardUpdater.Allowed("Catalog/grape-uses.tsv") &&
+                typeof(App).Assembly.GetManifestResourceInfo("pomology.tsv")!=null &&
+                typeof(App).Assembly.GetManifestResourceInfo("grape-uses.tsv")!=null &&
                 !OrchardUpdater.Allowed("Catalog/saskatoon-details.tsv"),"shared release manifest and current catalog filename");
             string stage=OrchardUpdater.CreateStage();
             string rollback=Path.Combine(stage,"rollback","Catalog");
@@ -156,28 +159,36 @@ namespace Orchard
                 app.updateRelease=new OrchardRelease{Tag="99.0.0"};app.updateAvailable=true;app.updateStatus="Update available";
                 foreach(var language in new[]{"en","sl","de"}){
                     Lang.Code=language;app.ShowLanguage();app.RefreshUpdateStatus();
+                    Check((string)app.Btn("CheckUpdate").ToolTip==Lang.T("Check for updates"),"localized refresh tooltip "+language);
                     Check(app.UI<FrameworkElement>("UpdateBadge").Visibility==Visibility.Visible&&app.Btn("InstallUpdate").Visibility==Visibility.Visible&&app.Text("UpdateStatus").Text==Lang.T("Update available")+" v99.0.0","localized update badge "+language);
                 }
-                var badge=app.UI<System.Windows.Controls.Border>("UpdateBadge");
-                var arrow=(System.Windows.Shapes.Path)badge.Child;
+                var badge=app.UI<System.Windows.Shapes.Ellipse>("UpdateBadge");
+                var sectionDot=app.UI<System.Windows.Shapes.Ellipse>("UpdatesSectionDot");
                 foreach(ColorPalette palette in Enum.GetValues(typeof(ColorPalette))) {
                     app.UI<System.Windows.Controls.RadioButton>(palette.ToString()).IsChecked=true;
-                    Check(badge.Width==18&&badge.Height==18&&badge.CornerRadius.TopLeft==9&&badge.BorderThickness.Left==1.5&&
-                        ((System.Windows.Media.SolidColorBrush)badge.BorderBrush).Color==((System.Windows.Media.SolidColorBrush)app.theme["Trash"]).Color&&
-                        ((System.Windows.Media.SolidColorBrush)arrow.Stroke).Color==((System.Windows.Media.SolidColorBrush)badge.BorderBrush).Color&&
-                        arrow.HorizontalAlignment==HorizontalAlignment.Center&&arrow.VerticalAlignment==VerticalAlignment.Center,
-                        "red circular update badge "+palette);
+                    Check(sectionDot.Visibility==Visibility.Visible&&badge.Width==7&&badge.Height==7&&
+                        sectionDot.Width==badge.Width&&sectionDot.Height==badge.Height&&
+                        !badge.IsHitTestVisible&&!sectionDot.IsHitTestVisible&&
+                        ((System.Windows.Media.SolidColorBrush)badge.Fill).Color==((System.Windows.Media.SolidColorBrush)app.theme["Trash"]).Color&&
+                        sectionDot.Fill==badge.Fill,"matching red update dots "+palette);
                 }
                 app.updateAvailable=false;app.updateStatus="You are on the latest version.";app.RefreshUpdateStatus();
-                Check(app.UI<FrameworkElement>("UpdateBadge").Visibility==Visibility.Collapsed,"hide badge when current");
+                Check(app.UI<FrameworkElement>("UpdateBadge").Visibility==Visibility.Collapsed&&sectionDot.Visibility==Visibility.Collapsed,"hide both dots when current");
                 Lang.Code="en";
+                var rotation=(System.Windows.Media.RotateTransform)app.UI<FrameworkElement>("CheckUpdateIcon").RenderTransform;
+                var pending=new System.Threading.Tasks.TaskCompletionSource<OrchardRelease>();
+                app.fetchUpdate=()=>pending.Task;
+                app.CheckUpdate(false);
+                Check(rotation.HasAnimatedProperties&&!app.Btn("CheckUpdate").IsEnabled,"spin while checking");
+                pending.SetResult(new OrchardRelease{Tag=ReleaseVersion});
+                Check(!rotation.HasAnimatedProperties&&rotation.Angle==0&&app.Btn("CheckUpdate").IsEnabled,"stop after successful check");
                 var offline=new System.Threading.Tasks.TaskCompletionSource<OrchardRelease>();
                 offline.SetException(new IOException("Offline fixture"));
                 app.fetchUpdate=()=>offline.Task;
                 app.CheckUpdate(true);
                 Check(app.updateStatus=="Check for updates."&&!app.updateAvailable,"silent offline check");
                 app.CheckUpdate(false);
-                Check(app.updateStatus=="Could not check for updates. Try again.","manual offline check");
+                Check(!rotation.HasAnimatedProperties&&app.updateStatus=="Could not check for updates. Try again.","manual offline check");
             }
         }
     }

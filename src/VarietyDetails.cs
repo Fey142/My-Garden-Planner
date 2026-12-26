@@ -60,14 +60,27 @@ namespace Orchard
             embedded=UsingFallback || !File.Exists(Path.Combine(folder,webFile));
             try { rows=Rows(webFile,4,embedded).ToArray(); }
             catch(IOException) { rows=Rows("variety-details.tsv",4,true).ToArray(); }
+            var regionalNotes=new List<KeyValuePair<string,VarietyNote>>();
             foreach(var r in rows) {
                 string[] source;
                 Uri link;
                 if(!sources.TryGetValue(r[2],out source) || String.IsNullOrWhiteSpace(r[3]) ||
                    !Uri.TryCreate(source[3],UriKind.Absolute,out link) || link.Scheme!=Uri.UriSchemeHttps || link.IsUnc) continue;
                 string key=r[0]+"/V/"+r[1];
-                if(!descriptions.ContainsKey(key))
-                    descriptions.Add(key,new List<VarietyNote>{new VarietyNote{Citation=source[1],SourceUrl=link.AbsoluteUri,Summary=r[3]}});
+                var note=new VarietyNote{Citation=source[1],SourceUrl=link.AbsoluteUri,Summary=r[3]};
+                if(r[2]=="RAJ2021")
+                    regionalNotes.Add(new KeyValuePair<string,VarietyNote>(key,note));
+                else if(!descriptions.ContainsKey(key))
+                    descriptions.Add(key,new List<VarietyNote>{note});
+            }
+            foreach(var pair in pomologyNotes) if(!descriptions.ContainsKey(pair.Key))
+                descriptions.Add(pair.Key,new List<VarietyNote>{pair.Value});
+            // Regional classification is additional evidence, not a replacement
+            // for an existing cultivar description or Pomology profile.
+            foreach(var pair in regionalNotes) {
+                List<VarietyNote> notes;
+                if(!descriptions.TryGetValue(pair.Key,out notes)) descriptions[pair.Key]=notes=new List<VarietyNote>();
+                notes.Add(pair.Value);
             }
         }
 

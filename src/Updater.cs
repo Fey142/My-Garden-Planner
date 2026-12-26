@@ -15,6 +15,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows.Media.Animation;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -416,14 +417,21 @@ namespace Orchard
         {
             if(updateChecking||updateWorking)return;
             updateChecking=true;updateStatus="Checking for updates...";RefreshUpdateStatus();
+            var rotation=(System.Windows.Media.RotateTransform)UI<FrameworkElement>("CheckUpdateIcon").RenderTransform;
             try {
+                rotation.BeginAnimation(System.Windows.Media.RotateTransform.AngleProperty,
+                    new DoubleAnimation(0,360,TimeSpan.FromSeconds(1)){RepeatBehavior=RepeatBehavior.Forever});
                 updateRelease=await fetchUpdate();
                 updateAvailable=OrchardUpdater.IsNewer(updateRelease,ReleaseVersion);
                 updateStatus=updateAvailable?"Update available":"You are on the latest version.";
             }catch(Exception ex){
                 Debug.WriteLine(ex);
                 updateStatus=silent?"Check for updates.":"Could not check for updates. Try again.";
-            }finally{updateChecking=false;RefreshUpdateStatus();}
+            }finally{
+                rotation.BeginAnimation(System.Windows.Media.RotateTransform.AngleProperty,null);
+                updateChecking=false;
+                RefreshUpdateStatus();
+            }
         }
         async void InstallUpdate()
         {

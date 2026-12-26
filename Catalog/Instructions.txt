@@ -1,4 +1,4 @@
-My Garden Planner 0.9.1 — Local catalog
+My Garden Planner 0.9.2 — Local catalog
 
 Editing the catalog
 Catalog tables are UTF-8 plain text files with tab-separated columns.
@@ -104,7 +104,8 @@ using the COBISS.SI-ID printed in each book. Open PDF uses the local copies
 in references. See references\books.csv for the required filenames.
 
 entries.tsv
-Each row represents one citation. Use nine columns, with an optional tenth Role column.
+Each row represents one citation. Use nine required columns, plus optional
+Role, Sex, SexSource, Parthenocarpy and ParthenocarpySource columns.
 Keep empty columns in place.
 
 1. Species — Copy the exact Name from species.tsv.
@@ -129,6 +130,20 @@ Keep empty columns in place.
    Leave it blank or omit the trailing field otherwise. Such entries
    are excluded from the harvest calendar and cannot store a new
    ripening period.
+11. Sex - Use M, F or B for documented male, female or dual reproductive
+   sex (B includes separate male and female flowers on one cultivar). F? or B? explicitly marks provisional evidence and U marks an
+   explicitly researched but unknown sex. Do not present fruiting ability,
+   flowering order, parthenocarpy or pollination role as proof of sex.
+   Sex is display-only, separate from Role. Mulberry and fig
+   are intentionally excluded from sex markers.
+12. SexSource - Record the HTTPS evidence URL, or the limited source
+   consulted for provisional or unknown classifications. The app ignores
+   unsupported codes and suppresses conflicting sex records.
+13. Parthenocarpy - Use P only when sources document fruit development
+   without fertilization, regardless of sex. Self-fertility alone does
+   not establish parthenocarpy.
+14. ParthenocarpySource - Record the HTTPS evidence URL for P.
+   Existing aliases, saved cultivar names and calendar roles are unchanged.
 
 Suggestions combine repeated display names within the same species and
 type while retaining separate citations. A shared alias alone does not
@@ -137,7 +152,7 @@ sorted alphabetically. Editing the tables does not require recompilation.
 
 Primerjava.tsv provides a static comparison of Slovenian editions.
 Source IDs beginning with IMG_ identify individual names from the photo
-register in variety-photos.tsv. The 75 AI-generated illustrations
+register in variety-photos.tsv. The 106 AI-generated illustrations
 (ChatGPT, December 2026) are listed in species-photos.tsv. Each SpeciesId
 matches one species.tsv row and one species-photos/<SpeciesId>.jpg file.
 The build embeds these images for display in plant card headers. Cultivar
@@ -163,3 +178,18 @@ Scope and limitations
   Sources differ, and some entries in foreign lists have not been checked
   individually. Catalog entries cannot establish graft compatibility,
   suitability for a particular site, or current nursery availability.
+
+pomology.tsv: Source-specific, CC BY-SA 4.0 overlay (Pomology — pomology.eu).
+Rows identify existing or new cultivar names, aliases, a direct public profile URL,
+source-based summary, optional sex/parthenocarpy evidence and record kind. Species
+and Group rows attach a reference instead of creating a false cultivar. Do not
+overwrite base catalog names or silently treat ambiguous aliases as identities.
+
+
+grape-uses.tsv: Identifies table (T), wine (W), or dual-purpose (B) cultivars
+under the stable Table grape key. This is a practical use classification, not
+legal authorization for commercial wine production. Source RAJ2021 in
+entries.tsv and variety-details.tsv records the Slovenian regional selection.
+The Pomology overlay and grape-use table are embedded in the portable
+executable to preserve compatibility with the 0.9.1 updater. Their source
+tables are in the public repository; local copies can override the resources.

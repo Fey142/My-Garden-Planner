@@ -66,7 +66,7 @@ namespace Orchard
             var row=catalog.PhotoFor(tree);
             var cultivar=UI<Image>("CultivarImage");
             cultivar.Source=row==null?null:CatalogImage("Variety."+row[2]);
-            cultivar.ToolTip=cultivar.Source==null?null:row[1]+" · "+row[3]+"\n"+row[4]+
+            cultivar.ToolTip=cultivar.Source==null?null:Lang.Variety(row[1])+" · "+row[3]+"\n"+row[4]+
                 (row[7].Contains("commons.wikimedia.org")?" · Wikimedia Commons":"")+"\n"+
                 (row[5].StartsWith("Open Government")?Lang.T("Contains public sector information licensed under the "):"")+
                 row[5]+"\n"+row[6]+"\n"+row[7];

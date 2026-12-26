@@ -1,7 +1,14 @@
 Resource	English	German
+-	Male cultivar	Männliche Sorte
+-	Female cultivar	Weibliche Sorte
+-	Cultivar with male and female reproductive flowers	Sorte mit männlichen und weiblichen oder zwittrigen Blüten
+-	Probably female - unconfirmed	Wahrscheinlich weibliche Sorte – unbestätigt
+-	Reported male and female reproductive flowers - unconfirmed	Möglicherweise zwittrige Sorte – unbestätigt
+-	Cultivar sex unknown	Geschlecht der Sorte unbekannt
+-	Parthenocarpic cultivar - fruit develops without fertilization	Parthenokarpe Sorte – Früchte entwickeln sich ohne Befruchtung
 UiUpdates	Updates	Updates
 UiCurrentVersion	Current:	Aktuell:
-UiCheckNow	Check now	Jetzt prüfen
+UiCheckUpdates	Check for updates	Nach Updates suchen
 UiUpdateNow	Update now	Jetzt aktualisieren
 -	Check for updates.	Nach Updates suchen.
 -	Checking for updates...	Updates werden geprüft...
@@ -418,7 +425,7 @@ fruit.pawpaw	Pawpaw (Asimina triloba)	Indianerbanane
 fruit.persimmon	Persimmon	Kaki
 fruit.pomegranate	Pomegranate	Granatapfel
 fruit.strawberry-tree	Strawberry tree	Erdbeerbaum
-fruit.grape	Table grape	Tafeltraube
+fruit.grape	Table grape	Weinrebe
 -	Add	Hinzufügen
 -	Selected	Ausgewählt
 -	plant	Pflanze
@@ -446,3 +453,41 @@ UiArchiveReason	Reason (optional)	Grund (optional)
 -	Male pollinators do not produce fruit.	Männliche Befruchter tragen keine Früchte.
 -	No fruit-bearing plants in the calendar.	Keine fruchttragenden Pflanzen im Kalender.
 -	Some photos in the current garden are missing or damaged. Continue restoring? A safety copy will keep all plant records and available photos. Missing or damaged photos will not be linked in that copy.	Einige Fotos im aktuellen Garten fehlen oder sind beschädigt. Wiederherstellung fortsetzen? Eine Sicherungskopie enthält alle Pflanzeneinträge und verfügbaren Fotos. Fehlende oder beschädigte Fotos werden darin nicht verknüpft.
+fruit.avocado	Avocado	Avocado
+fruit.banana	Banana	Banane
+fruit.mango	Mango	Mango
+fruit.papaya	Papaya	Papaya
+fruit.pineapple	Pineapple	Ananas
+fruit.date	Date	Dattel
+fruit.lychee	Lychee	Litschi
+fruit.longan	Longan	Longan
+fruit.dragonfruit	Dragon fruit	Drachenfrucht
+fruit.pricklypear	Prickly pear	Kaktusfeige
+fruit.cherimoya	Cherimoya	Cherimoya
+fruit.tamarillo	Tamarillo	Tamarillo
+fruit.amla	Amla	Indische Stachelbeere
+fruit.argan	Argan	Arganbaum
+fruit.caper	Caper	Kapernstrauch
+fruit.cloudberry	Cloudberry	Moltebeere
+fruit.jaboticaba	Jaboticaba	Jabuticaba
+fruit.jambolan	Jambolan	Jambulbaum
+fruit.lucuma	Lucuma	Lucuma
+fruit.pitanga	Pitanga	Surinamkirsche
+fruit.sapodilla	Sapodilla	Sapodilla
+fruit.whitesapote	White sapote	Weiße Sapote
+fruit.pomelo	Pomelo	Pomelo
+fruit.citron	Citron	Zitronatzitrone
+fruit.bergamot	Bergamot	Bergamotte
+fruit.bitter-orange	Bitter orange	Bitterorange
+fruit.calamondin	Calamondin	Calamondin
+fruit.trifoliate-orange	Trifoliate orange	Dreiblättrige Orange
+fruit.black-raspberry	Black raspberry	Schwarze Himbeere
+UiGrapeUse	Grape use	Verwendung
+UiGrapeTable	Table	Tafel
+UiGrapeWine	Wine	Wein
+UiGrapeBoth	Both	Beides
+-	Table grape use	Tafeltraube
+-	Wine grape use	Keltertraube
+-	Table and wine grape use	Tafel- und Keltertraube
+fruit.strawberry-guava	Strawberry guava	Erdbeerguave
+fruit.cas-guava	Cas guava	Costa-Rica-Guave

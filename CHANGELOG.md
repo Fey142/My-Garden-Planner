@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+## 0.9.2
+
+- Preserve the 0.9.1 portable update file manifest by embedding the new Pomology and grape-use tables in the executable. Source tables remain available in the repository.
+
+- Add the scientifically documented Teran, Terrano and Slovene Teranovka search aliases to Refošk without a duplicate cultivar; clarify the protected wine name in its localized description.
+
+- Compare the 20 current Sadika na dom grape listings with the catalogue and add only the 15 missing varieties, including independent descriptions where available, retail-source labels where not, three-language summaries, use filters and documented female flowers for Talisman. The grapevine catalogue now has 189 choices.
+
+- Include all 60 varieties in the supplied Slovenian vine selection (Appendix 2), adding 42 distinct cultivars for 174 grapevine choices. Add regional recommendation/permission notes, independently sourced descriptions and Slovenian/German translations; distinguish white and red Chasselas and Moscato Giallo/Bianco while retaining legacy names as search aliases. Document the female flowers of Cipro and Pikolit.
+
+- Add an approved dedicated flat peach icon, maintaining separate catalog entries for peach, flat peach and nectarine.
+
+- Integrate 2,670 attributed Pomology.eu fruit profiles, with 1,992 additional deduplicated cultivar choices and localized summaries, including 30 newly added fruit groups with approved original species illustrations and icons. Add trifoliate orange as a separate species with seven independently sourced selections and Slovene search aliases (Trilistni citronovec and sibirska limona). Add black raspberry as a separate species with Cumberland, Jewel, and Purple Royalty (a red-black hybrid), with dedicated approved images. Unify table and wine grapes under the Grapevine display name (unchanged stable species key), with 45 new Pomology wine cultivars, a compact usage selector beside the Variety label and plant-card usage. Add strawberry guava (red and yellow forms) and Cas guava as separate species with dedicated approved illustrations. Normalize initial capitalization of cultivar and rootstock display names across all languages without changing saved names or historical source spellings. Make passionfruit searchable by its Latin genus and species name; reopening suggestion dropdowns preserves unfinished searches and the grape-use filter no longer closes live species suggestions while typing. Species-level and collective designations are references rather than duplicate cultivar choices. Preserve existing cultivar names, historical references and personal plant records; add sourced sex metadata for new kiwi selections. Add 30 documented rootstock options and six sourced reproductive classifications for the new groups.
+
+- Display a small blue male, rose female or blue/rose combined sex symbol beside cultivar names in plant lists, cards, suggestions and the edit form. Classify 305 entries, including six in newly added species, across kiwi, kiwiberry, sea buckthorn, pistachio, carob and persimmon, including all 54 kiwi and 15 persimmon choices; a question mark explicitly marks uncertain or unknown sex. A separate P denotes 21 independently documented parthenocarpic entries (six kiwi, 15 persimmon). Add four persimmon entries from Pomology.eu, link all ten listed profiles, use the original Cioccolatino name with Čokolatino as a Slovenian search alias, and distinguish the American persimmon Meader and the Sicilian regional designation Vaniglia di Misilmeri. Preserve the male-pollinator calendar restriction and original names.
+
+- Replace Check now with a circular arrow that spins while checking for updates. The tooltip and accessible name follow the selected language.
+
+- Show a small red dot on the Settings button and beside the Updates heading whenever a new version is available.
+
 ## 0.9.1
 
 ### Backups and location search

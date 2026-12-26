@@ -2208,3 +2208,135 @@ Strawberry tree	Red Grange	RC26_195	Red Grange: Congested growth habit; typical 
 Strawberry tree	Rubra	RC26_195	Rubra: Pink flowering form; not necessarily one uniform clone.
 Strawberry tree	UL1	RC26_197	UL1: Turkish genotype with the highest comparative evaluation score.
 Strawberry tree	YV3	RC26_197	YV3: Turkish selection with oval rather than flattened-round fruit.
+Persimmon	Fuyu	POMK_FUYU	Fuyu: Japanese non-astringent cultivar; flattened fruit remains firm when ripe. Predominantly female flowering; parthenocarpic fruit set is possible but pollination can improve yields.
+Persimmon	Suruga	POMK_SURUGA	Suruga: Late Japanese non-astringent cultivar with particularly sweet fruit. Female flowers and a strong ability to set seedless fruit.
+Persimmon	Meader	POMK_VIRGINIANA_MEADER	Meader: American persimmon (Diospyros virginiana), selected in New Hampshire. Cold-hardy, astringent until soft; can bear seedless fruit without fertilization and can produce male and female flowers.
+Persimmon	Vaniglia di Misilmeri	POMK_VANIGLIA_DI_MISILMERI	Vaniglia di Misilmeri: Sicilian regional trade designation, predominantly associated with the Farmacista Honorati clone. Seedless harvests are described; fruit normally requires softening. Distinct from the Campanian Vaniglia.
+Persimmon	Cioccolatino	POMK_CIOCCOLATINO	Cioccolatino: Italian pollination-variant persimmon, bearing male and female flowers. Seeded flesh darkens and can be eaten firm; uncommon seedless fruit requires softening.
+Avocado	Bacon	POM26_BACON_FUERTE	Bacon: Mexican-race Californian avocado selection from the 1950s. Source groups Bacon with Fuerte as green-skinned early/winter varieties.
+Avocado	Fuerte	POM26_BACON_FUERTE	Fuerte: Mexican–Guatemalan avocado hybrid introduced to California from Atlixco, Mexico, in 1911. Source groups Fuerte with Bacon as green-skinned early/winter varieties.
+Trifoliate orange	Flying Dragon	N6V_FLYINGDRAGON	Flying Dragon: Japanese dwarf form with narrow leaves, crooked branches and curved thorns; used as an ornamental and dwarfing stock.
+Trifoliate orange	Rubidoux	N6V_RUBIDOUX	Rubidoux: Named California rootstock clone from the Rubidoux Experiment Station; small flowers and medium vigor among trifoliates.
+Trifoliate orange	Pomeroy	N6V_POMEROY	Pomeroy: UCR selection received as a seedling in 1927; ripens in October and November at Riverside, California.
+Trifoliate orange	Rich 16-6	N6V_RICH166	Rich 16-6: Selection received from Irvine, California in 1965; reported ripening December to January at Riverside.
+Trifoliate orange	English Dwarf	N6V_ENGLISHDWARF	English Dwarf: Named seed selection received from English Ranch in California in 1958; Riverside maturity in October and November.
+Trifoliate orange	Benecke	N6V_BENECKE	Benecke: Named UCR selection received from Domingo Hardison in Santa Paula, California as seed in 1958.
+Trifoliate orange	Webber-Fawcett #22	N6V_WEBBERFAWCETT22	Webber-Fawcett #22: Documented selection received from Gainesville, Florida in 1932; Riverside ripening October to November.
+Table grape	Bela žlahtnina	RAJ_PG62	An early-ripening white Chasselas with juicy berries and thin skins, suitable for fresh eating and winemaking.
+Table grape	Beli pinot	RAJ_PG216	White mutation of Pinot noir with compact clusters and small berries; useful for still and sparkling wines.
+Table grape	Cipro	RAJ_SI2	Traditional Istrian red grape with muscat aroma and functionally female flowers; requires suitable pollination.
+Table grape	Dornfelder	RAJ_DWI87	German red grape bred in 1955, notable for intensely coloured wines.
+Table grape	Fleurtai	RAJ_VCRFL	White Friulano-derived hybrid bred for resistance to fungal diseases; compact conical clusters.
+Table grape	Johanniter	RAJ_WBI	White Riesling-derived hybrid from Freiburg with improved resistance to fungal diseases.
+Table grape	Kerner	RAJ_DWI102	White Trollinger and Riesling cross; aromatic grapes with lively acidity.
+Table grape	Klarnica	RAJ_OLD	Late traditional Primorska white grape with thick skins; vigorous and drought tolerant.
+Table grape	Kraljevina	RAJ_SI2	Productive, later-ripening grape with pinkish berries used for white wine and in traditional Cviček blends.
+Table grape	Laški rizling	RAJ_AU5	White Welschriesling with pronounced acidity, often suited to fresh or sparkling wines; distinct from Riesling.
+Table grape	Maločrn	RAJ_SI	Productive traditional red grape with large branched clusters and dark berries that may ripen unevenly.
+Table grape	Malvazija	RAJ_KG	Vigorous Istrian white cultivar with golden ripe berries; generally mid- to late-ripening.
+Table grape	Marselan	RAJ_MAR	French red cross of Cabernet Sauvignon and Grenache Noir, developed in 1961; small dark berries.
+Table grape	Merlot kanthus	RAJ_VCRME	Merlot-derived red hybrid selected for resistance to fungal diseases; distinct from ordinary Merlot.
+Table grape	Modra frankinja	RAJ_AU30	Central European red grape yielding dark, spicy wines with structured tannins.
+Table grape	Monarch	RAJ_WBI	Red Solaris and Dornfelder cross selected for fungal disease resistance; relatively loose clusters.
+Table grape	Muscaris	RAJ_WBI	White Solaris and Muskateller cross, combining strong muscat aroma with improved fungal resistance.
+Table grape	Muškat ottonel	RAJ_PG189	Early white muscat with aromatic grapes, used for dry and sweet wines.
+Table grape	Pergolin	RAJ_OLD	Old Primorska grape with very large clusters, round berries, firm flesh and thick skin; traditionally grown on pergolas.
+Table grape	Pikolit	RAJ_PIC	White grape with functionally female flowers and irregular fruit set; loose clusters, traditionally used for sweet wine.
+Table grape	Pinela	RAJ_KG	Traditional Vipava white grape, mid- to late-ripening, suited to sunny dry exposures and producing fresh floral wines.
+Table grape	Pokalca	RAJ_OLD	Traditional Primorska red grape with round dark blue-purple berries and firm skins.
+Table grape	Poljšakica	RAJ_OLD	Vigorous, productive traditional white cultivar with rounded yellow-green berries.
+Table grape	Portugalka	RAJ_DWI91	Early productive red grape used for lighter red and rosé wines.
+Table grape	Ranfol	RAJ_SI	Late vigorous white grape, productive but susceptible to poor fruit set from flower shedding.
+Table grape	Ranina	RAJ_SI	Early white grape with juicy berries and a muscat note; susceptible to grey rot.
+Table grape	Rebula	RAJ_KG	Vigorous mid- to late-ripening white grape with good acidity, used for still and sparkling wines.
+Table grape	Refošk	RAJ_KG	Mid- to late-ripening dark grape of Primorska, producing deeply coloured wines with pronounced acidity. In Slovenia, Teran also denotes the protected traditional wine from Refošk grown in the Karst; the grape itself is known as Refošk.
+Table grape	Rizvanec	RAJ_DWI104	Productive white Müller-Thurgau, often used for light, fresh young wines.
+Table grape	Rumeni plavec	RAJ_SI	Late productive white grape with juicy yellow-green berries and pronounced acidity.
+Table grape	Scheurebe	RAJ_DWI107	Aromatic German white grape bred in 1916, also suited to sweet late-harvest wines.
+Table grape	Solaris	RAJ_WBI	Very early white resistant-bred cultivar capable of accumulating high sugar levels.
+Table grape	Soreli	RAJ_VCRSO	White Friulano-derived hybrid selected for fungal disease resistance, with relatively loose clusters.
+Table grape	Souvignier gris	RAJ_WBI	Grey-pink skinned wine grape from Freiburg with improved fungal resistance and robust berry skins.
+Table grape	Šentlovrenka	RAJ_AU23	Traditional red Saint Laurent, often challenging to grow, producing characteristic sour cherry and plum notes.
+Table grape	Tannat	RAJ_PG268	Vigorous red grape of Pyrenean origin with large clusters, small to medium berries and tannin-rich wines.
+Table grape	Verduc	RAJ_BRDA	Old white grape traditionally grown in Goriška brda, increasingly rare.
+Table grape	Vitovska grganja	RAJ_SI2	Traditional white grape of the Karst, adapted to dry growing conditions.
+Table grape	Zelen	RAJ_KG	Late-ripening traditional Vipava white grape, favours warm sites and produces fragrant wines.
+Table grape	Zeleni sauvignon	RAJ_KG	Traditional Friulano (Sauvignonasse), vigorous and earlier than Rebula; wines may have an almond note.
+Table grape	Zweigelt	RAJ_AU20	Austrian cross of Blaufränkisch and Saint Laurent, producing red wines often marked by cherry aromas.
+Table grape	Žametovka	RAJ_SI	Very late high-yielding traditional red grape with large clusters and dark berries; sensitive to frost.
+Table grape	Rumeni muškat (Moscato Bianco)	RAJ_PG183	Aromatic white Muscat Blanc à Petits Grains, known as Moscato Bianco; distinct from Moscato Giallo.
+Table grape	Barbera	RAJ2021	Slovenian vine selection (Appendix 2, Barbera): Recommended: Vipava Valley; Permitted: Goriška Brda, Karst.
+Table grape	Bela žlahtnina	RAJ2021	Slovenian vine selection (Appendix 2, Bela žlahtnina): Permitted: Podravje, Posavje.
+Table grape	Beli pinot	RAJ2021	Slovenian vine selection (Appendix 2, Beli pinot): Recommended: Podravje, Posavje, Goriška Brda, Vipava Valley; Permitted: Karst, Slovenian Istria.
+Table grape	Cabernet Franc	RAJ2021	Slovenian vine selection (Appendix 2, Cabernet franc): Permitted: Goriška Brda, Vipava Valley, Karst, Slovenian Istria.
+Table grape	Cabernet Sauvignon	RAJ2021	Slovenian vine selection (Appendix 2, Cabernet sauvignon): Recommended: Goriška Brda, Vipava Valley, Slovenian Istria; Permitted: Karst.
+Table grape	Chardonnay	RAJ2021	Slovenian vine selection (Appendix 2, Chardonnay): Recommended: Podravje, Posavje, Goriška Brda, Vipava Valley, Slovenian Istria; Permitted: Karst.
+Table grape	Cipro	RAJ2021	Slovenian vine selection (Appendix 2, Cipro): Permitted: Slovenian Istria.
+Table grape	Dornfelder	RAJ2021	Slovenian vine selection (Appendix 2, Dornfelder): Permitted: Podravje, Posavje.
+Table grape	Fleurtai	RAJ2021	Slovenian vine selection (Appendix 2, Fleurtai): Permitted: Goriška Brda, Vipava Valley, Karst, Slovenian Istria.
+Table grape	Gamay	RAJ2021	Slovenian vine selection (Appendix 2, Gamay): Permitted: Podravje, Posavje, Goriška Brda, Vipava Valley, Karst, Slovenian Istria.
+Table grape	Glera	RAJ2021	Slovenian vine selection (Appendix 2, Glera): Permitted: Goriška Brda, Vipava Valley, Karst, Slovenian Istria.
+Table grape	Johanniter	RAJ2021	Slovenian vine selection (Appendix 2, Johanniter): Permitted: Podravje, Posavje.
+Table grape	Kerner	RAJ2021	Slovenian vine selection (Appendix 2, Kerner): Permitted: Podravje, Posavje.
+Table grape	Klarnica	RAJ2021	Slovenian vine selection (Appendix 2, Klarnica): Permitted: Goriška Brda, Vipava Valley, Karst.
+Table grape	Kraljevina	RAJ2021	Slovenian vine selection (Appendix 2, Kraljevina): Permitted: Podravje, Posavje.
+Table grape	Laški rizling	RAJ2021	Slovenian vine selection (Appendix 2, Laški rizling): Recommended: Podravje, Posavje, Vipava Valley; Permitted: Karst.
+Table grape	Maločrn	RAJ2021	Slovenian vine selection (Appendix 2, Maločrn): Permitted: Slovenian Istria.
+Table grape	Malvazija	RAJ2021	Slovenian vine selection (Appendix 2, Malvazija): Recommended: Goriška Brda, Vipava Valley, Karst, Slovenian Istria.
+Table grape	Marselan	RAJ2021	Slovenian vine selection (Appendix 2, Marselan): Permitted: Goriška Brda, Vipava Valley, Karst, Slovenian Istria.
+Table grape	Merlot	RAJ2021	Slovenian vine selection (Appendix 2, Merlot): Recommended: Goriška Brda, Vipava Valley, Slovenian Istria; Permitted: Podravje, Posavje, Karst.
+Table grape	Merlot kanthus	RAJ2021	Slovenian vine selection (Appendix 2, Merlot kanthus): Permitted: Goriška Brda, Vipava Valley, Karst, Slovenian Istria.
+Table grape	Modra frankinja	RAJ2021	Slovenian vine selection (Appendix 2, Modra frankinja): Recommended: Posavje; Permitted: Podravje.
+Table grape	Modri pinot	RAJ2021	Slovenian vine selection (Appendix 2, Modri pinot): Permitted: Podravje, Posavje, Goriška Brda, Vipava Valley, Karst, Slovenian Istria.
+Table grape	Monarch	RAJ2021	Slovenian vine selection (Appendix 2, Monarch): Permitted: Podravje, Posavje.
+Table grape	Muscaris	RAJ2021	Slovenian vine selection (Appendix 2, Muscaris): Permitted: Podravje, Posavje.
+Table grape	Muškat ottonel	RAJ2021	Slovenian vine selection (Appendix 2, Muškat ottonel): Permitted: Podravje, Posavje.
+Table grape	Pergolin	RAJ2021	Slovenian vine selection (Appendix 2, Pergolin): Permitted: Goriška Brda, Vipava Valley, Karst.
+Table grape	Pikolit	RAJ2021	Slovenian vine selection (Appendix 2, Pikolit): Permitted: Goriška Brda, Vipava Valley, Karst.
+Table grape	Pinela	RAJ2021	Slovenian vine selection (Appendix 2, Pinela): Recommended: Vipava Valley; Permitted: Karst.
+Table grape	Pokalca	RAJ2021	Slovenian vine selection (Appendix 2, Pokalca): Permitted: Goriška Brda, Vipava Valley, Karst.
+Table grape	Poljšakica	RAJ2021	Slovenian vine selection (Appendix 2, Poljšakica): Permitted: Goriška Brda, Vipava Valley, Karst.
+Table grape	Portugalka	RAJ2021	Slovenian vine selection (Appendix 2, Portugalka): Permitted: Podravje, Posavje.
+Table grape	Ranfol	RAJ2021	Slovenian vine selection (Appendix 2, Ranfol): Permitted: Podravje, Posavje.
+Table grape	Ranina	RAJ2021	Slovenian vine selection (Appendix 2, Ranina): Permitted: Podravje, Posavje.
+Table grape	Rdeča žlahtnina	RAJ2021	Slovenian vine selection (Appendix 2, Rdeča žlahtnina): Permitted: Podravje, Posavje.
+Table grape	Rebula	RAJ2021	Slovenian vine selection (Appendix 2, Rebula): Recommended: Goriška Brda, Vipava Valley; Permitted: Karst.
+Table grape	Refošk	RAJ2021	Slovenian vine selection (Appendix 2, Refošk): Recommended: Karst, Slovenian Istria; Permitted: Goriška Brda, Vipava Valley.
+Table grape	Renski rizling	RAJ2021	Slovenian vine selection (Appendix 2, Renski rizling): Recommended: Podravje; Permitted: Posavje.
+Table grape	Rizvanec	RAJ2021	Slovenian vine selection (Appendix 2, Rizvanec): Permitted: Podravje.
+Table grape	Rumeni muškat (Moscato Bianco)	RAJ2021	Slovenian vine selection (Appendix 2, Rumeni muškat): Recommended: Podravje, Posavje, Slovenian Istria; Permitted: Goriška Brda, Vipava Valley, Karst.
+Table grape	Rumeni plavec	RAJ2021	Slovenian vine selection (Appendix 2, Rumeni plavec): Permitted: Podravje, Posavje.
+Table grape	Sauvignon Blanc	RAJ2021	Slovenian vine selection (Appendix 2, Sauvignon): Recommended: Podravje, Posavje, Goriška Brda, Vipava Valley; Permitted: Karst, Slovenian Istria.
+Table grape	Scheurebe	RAJ2021	Slovenian vine selection (Appendix 2, Scheurebe): Permitted: Posavje.
+Table grape	Sivi pinot	RAJ2021	Slovenian vine selection (Appendix 2, Sivi pinot): Recommended: Podravje, Posavje, Goriška Brda, Vipava Valley; Permitted: Karst, Slovenian Istria.
+Table grape	Solaris	RAJ2021	Slovenian vine selection (Appendix 2, Solaris): Permitted: Podravje, Posavje.
+Table grape	Soreli	RAJ2021	Slovenian vine selection (Appendix 2, Soreli): Permitted: Goriška Brda, Vipava Valley, Karst, Slovenian Istria.
+Table grape	Souvignier gris	RAJ2021	Slovenian vine selection (Appendix 2, Souvignier gris): Permitted: Podravje, Posavje.
+Table grape	Syrah	RAJ2021	Slovenian vine selection (Appendix 2, Syrah): Permitted: Goriška Brda, Vipava Valley, Karst, Slovenian Istria.
+Table grape	Šentlovrenka	RAJ2021	Slovenian vine selection (Appendix 2, Šentlovrenka): Permitted: Posavje.
+Table grape	Šipon	RAJ2021	Slovenian vine selection (Appendix 2, Šipon): Recommended: Podravje; Permitted: Posavje.
+Table grape	Tannat	RAJ2021	Slovenian vine selection (Appendix 2, Tannat): Permitted: Slovenian Istria.
+Table grape	Dišeči traminec	RAJ2021	Slovenian vine selection (Appendix 2, Traminec): Recommended: Podravje; Permitted: Posavje.
+Table grape	Verduc	RAJ2021	Slovenian vine selection (Appendix 2, Verduc): Permitted: Goriška Brda.
+Table grape	Viognier	RAJ2021	Slovenian vine selection (Appendix 2, Viognier): Permitted: Goriška Brda, Vipava Valley, Karst, Slovenian Istria.
+Table grape	Vitovska grganja	RAJ2021	Slovenian vine selection (Appendix 2, Vitovska grganja): Recommended: Karst; Permitted: Vipava Valley.
+Table grape	Zelen	RAJ2021	Slovenian vine selection (Appendix 2, Zelen): Recommended: Vipava Valley; Permitted: Karst.
+Table grape	Zeleni silvanec	RAJ2021	Slovenian vine selection (Appendix 2, Zeleni silvanec): Permitted: Podravje, Posavje.
+Table grape	Zeleni sauvignon	RAJ2021	Slovenian vine selection (Appendix 2, Zeleni sauvignon): Recommended: Goriška Brda; Permitted: Vipava Valley, Karst.
+Table grape	Zweigelt	RAJ2021	Slovenian vine selection (Appendix 2, Zweigelt): Permitted: Podravje, Posavje.
+Table grape	Žametovka	RAJ2021	Slovenian vine selection (Appendix 2, Žametovka): Recommended: Posavje; Permitted: Podravje.
+Table grape	Bela jurka	SAD_JUR	Traditional white grape grown on pergolas, used fresh and for juice or home wine. The nursery reports good disease tolerance; the precise international cultivar identity is unverified.
+Table grape	Bela šmarnica	SAD_SHM	Old white direct-producer grape with strongly scented berries that readily detach at maturity. Traditionally fermented, but intended here for garden fruit; wine production classification is restricted for Noah in the EU.
+Table grape	Galahad	SAD_GAL	Very early white table grape with juicy amber berries and a light muscat note; vigorous and productive according to the nursery.
+Table grape	Jupiter	SAD_JUP	Early to mid-season seedless table grape released in 1998 in Arkansas; large blue berries with a mild muscat taste, occasional soft seed traces, and moderate fungal disease resistance.
+Table grape	Lakemont	SAD_CORN	White seedless grape selected in New York, with mild flavour and compact clusters of small to medium berries. Thin clusters to reduce excessive cropping; watch for bunch rot.
+Table grape	Mia	SAD_MIA	Mid-early black table grape sold as Mia, with vigorous growth, large conical clusters and oval sweet berries; cultivar identity has not been independently confirmed.
+Table grape	New York Muscat	SAD_NYM	Blue-red seeded grape with an aromatic muscat and labrusca flavour; moderately vigorous, with loose medium-sized clusters. Also used for wine.
+Table grape	Plavi Francoz	SAD_PLA	Locally named dark grape for fresh fruit and juice or wine; the nursery describes large blue-purple berries and ripening around mid-September. No confirmed international synonym.
+Table grape	Pološki muškat	SAD_POL	Hungarian white hybrid with large sweet muscat-flavoured berries, for fresh eating, juice and wine. The fruit normally contains seeds; it is not reliably seedless.
+Table grape	Reliance	SAD_CORN	Early pink-red seedless grape from Arkansas (1982), with sweet melting flesh and good winter hardiness. Berries may split in wet weather.
+Table grape	St. Martin	SAD_STM	Table grape sold under this name with elongated sweet pink-to-purple berries and few seeds, reported to ripen in September. The nursery description is the available evidence.
+Table grape	Stock Blue	SAD_STK	Seedless table grape with purple-red oval berries, fruity flavour and medium-sized clusters. The nursery reports late-August to early-September ripening and fungal disease tolerance.
+Table grape	Talisman	SAD_TAL	White table grape with very large green-yellow berries and substantial clusters. Functionally female flowers need compatible pollen for reliable fruit set; see the linked flower-sex evidence.
+Table grape	Tereza	SAD_TER	Hungarian Eger 2 × Olimpia table grape, medium to late ripening; elongated loose clusters and oval yellow-green seeded berries. Good tolerance to winter frost and both mildews, but sensitive to black rot.
+Table grape	Venus	SAD_CORN	Vigorous and productive early blue-black seedless table grape from Arkansas. Mild labrusca taste; seed traces and bunch rot can occur under some growing conditions.

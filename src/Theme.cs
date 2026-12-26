@@ -17,6 +17,8 @@ namespace Orchard
         readonly Dictionary<string,Color[]> colors=new Dictionary<string,Color[]>();
         readonly Dictionary<string,SolidColorBrush> live=new Dictionary<string,SolidColorBrush>();
         public readonly ResourceDictionary Resources=new ResourceDictionary();
+        readonly LinearGradientBrush bothSex=new LinearGradientBrush {StartPoint=new Point(.2,1),EndPoint=new Point(.8,0)};
+        internal Brush SexBrush(string sex) { return CultivarSex.Resource(sex)=="BothSex"?(Brush)bothSex:this[CultivarSex.Resource(sex)]; }
 
         public Palette()
         {
@@ -71,6 +73,8 @@ namespace Orchard
             Add("SpeciesHeader","EEF4EA","294535","343434");
             Add("SpeciesTitle","356043","B0E6C7","DCE9FF");
             Add("ChoiceText","204732","ECFAF0","F2F2F2");
+            Add("MaleSex","47729A","9AC8F4","A6CBFF");
+            Add("FemaleSex","A34C72","F2A5C9","F1A7CC");
             Add("ChoiceSub","586E5D","BDD0C3","CACACA");
             Add("ChoiceHover","F1F6ED","273F32","363636");
             Add("ChoiceSelect","DDEDD6","345D45","3C4B60");
@@ -153,6 +157,14 @@ namespace Orchard
                 SolidColorBrush current;
                 if(live.TryGetValue(pair.Key,out current)) current.Color=color;
             }
+            // One circle shared by a pink cross and blue arrow, using live theme colors.
+            Color female=colors["FemaleSex"][(int)choice], male=colors["MaleSex"][(int)choice];
+            bothSex.GradientStops.Clear();
+            bothSex.GradientStops.Add(new GradientStop(female,0));
+            bothSex.GradientStops.Add(new GradientStop(female,.43));
+            bothSex.GradientStops.Add(new GradientStop(male,.57));
+            bothSex.GradientStops.Add(new GradientStop(male,1));
+            Resources["BothSex"]=bothSex;
         }
     }
 

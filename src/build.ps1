@@ -24,7 +24,7 @@ try {
         if ($LASTEXITCODE) { throw 'Icon rendering failed.' }
     }
     $sources = @('/resource:distribution-files.txt,distribution-files.txt','/resource:Main.xaml,Main.xaml','AssetResources.cs','BridgeResources.cs','/win32icon:GardenPlanner.ico',
-        '/resource:..\Catalog\entries.tsv,entries.tsv','/resource:..\Catalog\species.tsv,species.tsv',
+        '/resource:..\Catalog\entries.tsv,entries.tsv','/resource:..\Catalog\species.tsv,species.tsv','/resource:..\Catalog\pomology.tsv,pomology.tsv','/resource:..\Catalog\grape-uses.tsv,grape-uses.tsv',
         '/resource:..\Catalog\Humek1923.tsv,Humek1923.tsv',
         '/resource:..\Catalog\sources.tsv,sources.tsv','App.cs','Language.cs','/resource:Slovenian.tsv,Slovenian.tsv',
         '/resource:Descriptions.sl.tsv,Descriptions.sl.tsv',
@@ -92,7 +92,7 @@ try {
         Add-OrchardAsset ("Variety."+$file) ("..\Catalog\variety-photos\"+$file)
     }
     $icons = Get-ChildItem -LiteralPath '..\references\fruit-icons' -Filter '*.png' -File
-    if ($icons.Count -ne 74) { throw 'Expected the complete set of 74 fruit icons.' }
+    if ($icons.Count -ne 106) { throw 'Expected the complete set of 106 fruit icons.' }
     foreach ($icon in $icons) {
         Add-OrchardAsset ("Fruit."+$icon.Name) $icon.FullName
     }

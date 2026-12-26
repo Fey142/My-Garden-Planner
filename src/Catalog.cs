@@ -9,9 +9,54 @@ using System.Text;
 
 namespace Orchard
 {
+    internal static class CultivarSex
+    {
+        internal static string Glyph(string sex,bool leadingSpace=true)
+        {
+            string glyph=sex=="M"?"\u2642":sex=="F"?"\u2640":sex=="B"?"\u26A5":
+                sex=="F?"?"\u2640?":sex=="B?"?"\u26A5?":sex=="U"?"?":"";
+            return glyph.Length>0 && leadingSpace?" "+glyph:glyph;
+        }
+        internal static string Label(string sex)
+        {
+            return sex=="M"?Lang.T("Male cultivar"):sex=="F"?Lang.T("Female cultivar"):
+                sex=="B"?Lang.T("Cultivar with male and female reproductive flowers"):
+                sex=="F?"?Lang.T("Probably female - unconfirmed"):
+                sex=="B?"?Lang.T("Reported male and female reproductive flowers - unconfirmed"):
+                sex=="U"?Lang.T("Cultivar sex unknown"):"";
+        }
+        internal static bool Valid(string sex)
+        {
+            return sex=="M" || sex=="F" || sex=="B" || sex=="F?" || sex=="B?" || sex=="U";
+        }
+        internal static string Resource(string sex)
+        {
+            return sex=="M"?"MaleSex":sex=="F" || sex=="F?"?"FemaleSex":sex=="B" || sex=="B?"?"BothSex":"Muted";
+        }
+        internal static string ParthenocarpyLabel(bool yes)
+        {
+            return yes?Lang.T("Parthenocarpic cultivar - fruit develops without fertilization"):"";
+        }
+        internal static string ReproductiveLabel(string sex,bool parthenocarpic)
+        {
+            string a=Label(sex),b=ParthenocarpyLabel(parthenocarpic);
+            return a+(a!="" && b!=""?", ":"")+b;
+        }
+        internal static bool EvidenceUrl(string source)
+        {
+            Uri url; return Uri.TryCreate(source,UriKind.Absolute,out url) && url.Scheme=="https";
+        }
+    }
+
     internal sealed class Suggestion
     {
         public string Name { get; private set; }
+        internal string GrapeUse="";
+        internal string GrapeUseSource="";
+        internal bool MatchesGrapeUse(string filter) {
+            return String.IsNullOrEmpty(filter) || GrapeUse==filter ||
+                GrapeUse=="B" && (filter=="T" || filter=="W");
+        }
         public string Category {get;set;}
         internal UserOption Option {get;set;}
         public bool CanRemove {get {return Option!=null;}}
@@ -28,9 +73,9 @@ namespace Orchard
         public bool IsOwnRoots {get;set;}
         public string DisplayName { get {
             if(IsOwnRoots) return Lang.Rootstock(Lang.OwnRoots);
-            if(rootstockLabels!=null) return rootstockLabels[Lang.Code=="sl"?2:Lang.Code=="de"?3:1];
+            if(rootstockLabels!=null) return Lang.InitialCapital(rootstockLabels[Lang.Code=="sl"?2:Lang.Code=="de"?3:1]);
             if(Category=="All plants" || Category=="No named variety" || Priority<0) return Lang.T(Name);
-            return ScientificName!=""?Lang.Fruit(Name):Name;
+            return ScientificName!=""?Lang.Fruit(Name):Category==null?Lang.InitialCapital(Name):Name;
         } }
         public string DisplayPicker { get { return Lang.Translated?DisplayName:PickerName; } }
         public string DisplayAliases { get {
@@ -41,6 +86,32 @@ namespace Orchard
         } }
         public bool Selection {get;private set;}
         internal bool MalePollinator {get;set;}
+        string recordedSex="", sexSource="";
+        bool sexConflict;
+        public string Sex {get{return sexConflict?"":recordedSex;}}
+        public string SexGlyph {get{return CultivarSex.Glyph(Sex);}}
+        public string SexTooltip {get{return CultivarSex.Label(Sex);}}
+        public bool Parthenocarpic {get{return !String.IsNullOrEmpty(ParthenocarpySource);}}
+        public string ParthenocarpyGlyph {get{return Parthenocarpic?" P":"";}}
+        public string ParthenocarpyTooltip {get{return CultivarSex.ParthenocarpyLabel(Parthenocarpic);}}
+        public string ChoiceAccessibleName {get{
+            string label=CultivarSex.ReproductiveLabel(Sex,Parthenocarpic);
+            return ChoiceTitle+(label==""?"":", "+label);
+        }}
+        internal string SexSource {get{return sexConflict?"":sexSource;}}
+        internal string ParthenocarpySource {get;private set;}
+        internal void RecordParthenocarpy(string source)
+        {
+            if(CultivarSex.EvidenceUrl(source) && String.IsNullOrEmpty(ParthenocarpySource)) ParthenocarpySource=source;
+        }
+        internal void RecordSex(string sex,string source)
+        {
+            if(!CultivarSex.Valid(sex) || !CultivarSex.EvidenceUrl(source)) return;
+            if(recordedSex=="U" && sex!="U" || recordedSex==sex+"?") {recordedSex=sex;sexSource=source;return;}
+            if((sex=="U" && recordedSex!="") || sex==recordedSex+"?") return;
+            if(recordedSex!="" && recordedSex!=sex) {sexConflict=true;return;}
+            recordedSex=sex; if(sexSource=="") sexSource=source;
+        }
         string searchPhrase;
         public string SearchNote { get { return searchPhrase==null?null:Lang.T("Also searchable as ")+searchPhrase+Lang.T(" (ambiguous search term only)."); } }
         public void AddSearchKey(string label)
@@ -86,6 +157,7 @@ namespace Orchard
             string suffix=" ("+ScientificName+")";
             PickerName=ScientificName!="" && Name.EndsWith(suffix,StringComparison.OrdinalIgnoreCase)
                 ? Name.Substring(0,Name.Length-suffix.Length) : Name;
+            if(Name=="Table grape") PickerName="Grapevine";
             OtherNames=String.Join(" · ",aliases.Where(a=>!String.Equals(a,PickerName,StringComparison.OrdinalIgnoreCase)
                 && !labels.Contains(a,StringComparer.OrdinalIgnoreCase)));
         }
@@ -180,7 +252,7 @@ namespace Orchard
             catch(Exception) {
                 UsingFallback=true;
                 sources.Clear(); species.Clear(); choices.Clear(); groups.Clear(); index.Clear(); historical.Clear(); icons.Clear();
-                speciesIds.Clear(); withoutRootstock.Clear();
+                speciesIds.Clear(); withoutRootstock.Clear(); pomologyNotes.Clear();
                 Load(true);
             }
             LoadDescriptions(folder);
@@ -232,7 +304,7 @@ namespace Orchard
         public string StoredFruit(string value)
         {
             string canonical;
-            return Lang.Translated && species.TryGetValue(Fold(value),out canonical) &&
+            return species.TryGetValue(Fold(value),out canonical) &&
                    Lang.Fruit(canonical)==value ? canonical : value;
         }
         public Row PlantRow(Tree tree)
@@ -250,7 +322,8 @@ namespace Orchard
             return new Row {
                 Data=tree, Icon=Icon(tree.Species),
                 Species=known!=null && tree.Species==known.Name?known.DisplayPicker:Lang.Fruit(tree.Species),
-                ScientificSuffix=String.IsNullOrWhiteSpace(scientific)?"":"  "+scientific
+                ScientificSuffix=String.IsNullOrWhiteSpace(scientific)?"":"  "+scientific,
+                Sex=SexFor(tree.Species,tree.Variety), Parthenocarpic=ParthenocarpyFor(tree.Species,tree.Variety)
             };
         }
         public string SpeciesSortName(string fruit)
@@ -346,6 +419,74 @@ namespace Orchard
                 item.Cite("H1923",r[6],r[7]+" · printed p. "+page+" · PDF p. "+pdf+" · "+r[5]);
             }
         }
+
+        // Source-specific overlay keeps the CC BY-SA catalog separate from the
+        // existing editions, preserves canonical names, and never rewrites saved plants.
+        readonly Dictionary<string,VarietyNote> pomologyNotes=new Dictionary<string,VarietyNote>(StringComparer.OrdinalIgnoreCase);
+        void LoadPomology(bool embedded,Dictionary<string,Suggestion> unique)
+        {
+            const string file="pomology.tsv";
+            bool fromResource=embedded || !File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Catalog",file));
+            var rows=Rows(file,12,fromResource).ToList();
+            var targets=new Dictionary<string,Suggestion>(StringComparer.Ordinal);
+            foreach(var r in rows) {
+                string fruit;
+                if(!species.TryGetValue(Fold(r[0]),out fruit)) { if(fromResource&&!embedded) continue; throw new InvalidDataException(file); }
+                if(!CultivarSex.EvidenceUrl(r[4]) || !r[4].StartsWith("https://pomology.eu/varieties/",StringComparison.Ordinal) ||
+                   !new[]{"New","Match","Group","Species"}.Contains(r[11])) throw new InvalidDataException(file);
+                if(r[11]=="Group" || r[11]=="Species") continue;
+                if(String.IsNullOrWhiteSpace(r[1]) || r[1].Length>150) throw new InvalidDataException(file);
+                string group=fruit+"/V", key=group+"/"+Fold(r[1]);
+                Suggestion item;
+                if(!unique.TryGetValue(key,out item) && !historical.TryGetValue(group+"/"+r[1],out item)) {
+                    item=unique[key]=new Suggestion(r[1]);
+                    if(!groups.ContainsKey(group)) groups[group]=new List<Suggestion>();
+                    groups[group].Add(item);
+                    // A canonical name takes priority over an old, ambiguous synonym.
+                    index[key]=item;
+                }
+                targets[r[4]]=item;
+            }
+            // Pre-register all canonical names and existing aliases before accepting
+            // any imported alias. Never let a source's ambiguous label change identity.
+            var occupied=new Dictionary<string,Suggestion>(StringComparer.Ordinal);
+            foreach(var pair in groups) foreach(var item in pair.Value) foreach(var token in item.Keys) {
+                string key=pair.Key+"/"+token; Suggestion prior;
+                occupied[key]=occupied.TryGetValue(key,out prior)&&prior!=item?null:item;
+            }
+            foreach(var r in rows) {
+                string fruit;
+                if(!species.TryGetValue(Fold(r[0]),out fruit)) continue;
+                string group=fruit+"/V";
+                string citation="Pomology.eu · "+r[2]+" · "+r[4]+" · CC BY-SA 4.0";
+                if(r[11]=="Species" || r[11]=="Group") {
+                    choices.First(x=>x.Name==fruit).Cite("POM", "Pomology.eu",citation);
+                    if(r[11]=="Group" && groups.ContainsKey(group))
+                        foreach(string name in r[1].Split('|')) {
+                            var found=groups[group].FirstOrDefault(x=>x.Name==name);
+                            if(found!=null) found.Cite("POM","Pomology.eu",citation);
+                        }
+                    continue;
+                }
+                Suggestion item=targets[r[4]];
+                item.Cite("POM","Pomology.eu",citation);
+                foreach(string alias in r[3].Split('|')) {
+                    if(String.IsNullOrWhiteSpace(alias)) continue;
+                    string key=group+"/"+Fold(alias); Suggestion prior;
+                    if(occupied.TryGetValue(key,out prior)&&prior!=item) { if(Fold(alias)==Fold(r[2])) item.AddSearchKey(alias); continue; }
+                    item.Add(alias);
+                    occupied[key]=item;
+                    if(!index.ContainsKey(key)) index[key]=item;
+                }
+                if(r[6]!="" && item.Sex=="") item.RecordSex(r[6],r[7]);
+                if(r[8]=="P") item.RecordParthenocarpy(r[9]);
+                if(r[10]=="MalePollinator" && item.Sex=="M") item.MalePollinator=true;
+                string noteKey=group+"/"+item.Name;
+                if(!String.IsNullOrWhiteSpace(r[5])&&(!pomologyNotes.ContainsKey(noteKey)||Fold(r[2])==Fold(item.Name)))
+                    pomologyNotes[noteKey]=new VarietyNote{Citation="Pomology.eu · CC BY-SA 4.0",SourceUrl=r[4],Summary=r[5]};
+            }
+        }
+
         void Load(bool embedded)
         {
             foreach(var r in Rows("sources.tsv",5,embedded)) sources.Add(r[0],r);
@@ -383,8 +524,13 @@ namespace Orchard
                     if(!groups.ContainsKey(group)) groups[group]=new List<Suggestion>();
                     groups[group].Add(item);
                 }
-                item.Add(r[8]);
+                // The official list calls Moscato Bianco Rumeni muškat, while older
+                // saved records used that bare name for Moscato Giallo. Keep the
+                // original citation, but never ambiguously remap the legacy alias.
+                if(r[4]!="RAJ2021" || r[2]!="Rumeni muškat (Moscato Bianco)") item.Add(r[8]);
                 if(r.Length>9 && r[1]=="V" && r[9]=="MalePollinator") item.MalePollinator=true;
+                if(r.Length>11 && r[1]=="V") item.RecordSex(r[10],r[11]);
+                if(r.Length>13 && r[1]=="V" && r[12]=="P") item.RecordParthenocarpy(r[13]);
                 foreach(string alias in r[3].Split('|')) item.Add(alias);
                 var source=sources[r[4]];
                 string label=r[4]=="SI22"?"SI 2022":r[4]=="SI26"?"SI 2026":source[1].Split('·')[0].Trim();
@@ -393,14 +539,18 @@ namespace Orchard
                 item.Cite(r[4],label,source[1]+" · "+r[5]+" · "+loc+" · "+r[8]);
             }
             if(unique.Count==0) throw new InvalidDataException("Empty catalog");
-            // Older local catalog files may not yet carry roles. Retain the verified
-            // built-in male roles for matching canonical entries, without adding names.
+            // Older local catalogs may lack the role or sex fields. Retain verified bundled
+            // metadata only for matching canonical entries, without adding cultivar names.
             if(!embedded) foreach(var r in Rows("entries.tsv",9,true)) {
-                if(r.Length<=9 || r[1]!="V" || r[9]!="MalePollinator") continue;
+                if(r[1]!="V") continue;
                 string canonical;
                 Suggestion item;
                 if(species.TryGetValue(Fold(r[0]),out canonical) &&
-                    unique.TryGetValue(canonical+"/V/"+Fold(r[2]),out item)) item.MalePollinator=true;
+                    unique.TryGetValue(canonical+"/V/"+Fold(r[2]),out item)) {
+                    if(r.Length>9 && r[9]=="MalePollinator") item.MalePollinator=true;
+                    if(r.Length>11) item.RecordSex(r[10],r[11]);
+                    if(r.Length>13 && r[12]=="P") item.RecordParthenocarpy(r[13]);
+                }
             }
             // Ambiguous aliases should not silently identify a saved tree.
             foreach(var pair in groups) foreach(var item in pair.Value) foreach(var token in item.Keys) {
@@ -426,6 +576,15 @@ namespace Orchard
                 }
                 foreach(string alias in r[3].Split('|')) item.Add(alias);
                 item.Cite(r[4],"SI "+r[5],Library.Title(Int32.Parse(r[5]))+" · printed p. "+r[6]+" · PDF p. "+r[7]+" · "+r[8]);
+            }
+            LoadPomology(embedded,unique);
+            const string grapeUsesFile="grape-uses.tsv";
+            bool embeddedUses=embedded || !File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Catalog",grapeUsesFile));
+            foreach(var r in Rows(grapeUsesFile,3,embeddedUses)) {
+                if(r.Length!=3 || !new[]{"T","W","B"}.Contains(r[1]) || String.IsNullOrWhiteSpace(r[2]))
+                    throw new InvalidDataException(grapeUsesFile);
+                var item=ExactVariety("Table grape",r[0]);
+                if(item!=null && item.Name==r[0]) {item.GrapeUse=r[1];item.GrapeUseSource=r[2];}
             }
             var labelsByName=Rows("Rootstocks.tsv",4,true).ToDictionary(row=>row[0]);
             foreach(var pair in groups) {
@@ -508,7 +667,7 @@ namespace Orchard
             List<Suggestion> rows;
             string spec;
             if(species.TryGetValue(Fold(fruit),out spec) && groups.TryGetValue(spec+"/R",out rows)) {
-                var item=rows.FirstOrDefault(x=>x.Name==value);
+                var item=rows.FirstOrDefault(x=>String.Equals(x.Name,value,StringComparison.OrdinalIgnoreCase));
                 if(item!=null) return item.DisplayName;
             }
             return Lang.Rootstock(value);
@@ -524,6 +683,37 @@ namespace Orchard
             return Lang.StoredRootstock(value);
         }
         public bool Known(string name) { return species.ContainsKey(Fold(name)); }
+        Suggestion ExactVariety(string fruit,string variety)
+        {
+            string canonical;
+            Suggestion item;
+            return !String.IsNullOrWhiteSpace(fruit) && !String.IsNullOrWhiteSpace(variety) &&
+                species.TryGetValue(Fold(fruit),out canonical) &&
+                index.TryGetValue(canonical+"/V/"+Fold(variety),out item) ? item : null;
+        }
+        internal bool IsGrapevine(string fruit)
+        {
+            string canonical;
+            return species.TryGetValue(Fold(fruit),out canonical) && canonical=="Table grape";
+        }
+        internal string GrapeUseLabel(string fruit,string variety)
+        {
+            if(!IsGrapevine(fruit)) return "";
+            var item=ExactVariety(fruit,variety);
+            string use=item==null?"":item.GrapeUse;
+            return use=="T"?Lang.T("Table grape use"):use=="W"?Lang.T("Wine grape use"):
+                use=="B"?Lang.T("Table and wine grape use"):"";
+        }
+        internal string SexFor(string fruit,string variety)
+        {
+            var item=ExactVariety(fruit,variety);
+            return item==null?"":item.Sex;
+        }
+        internal bool ParthenocarpyFor(string fruit,string variety)
+        {
+            var item=ExactVariety(fruit,variety);
+            return item!=null && item.Parthenocarpic;
+        }
         internal bool IsMalePollinator(string fruit,string variety)
         {
             string canonical;

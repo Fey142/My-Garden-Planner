@@ -17,11 +17,14 @@ The goal is a free, offline orchard journal that helps growers preserve local cu
 
 | Priority area | Desired outcome |
 | --- | --- |
-| Regional coverage | More cultivars have documented names, edition-specific descriptions and identified photos with reusable licenses. |
+| Regional coverage | More cultivars have documented names, edition-specific descriptions and identified photos with reusable licenses. Pomology comparison now covers 2,670 profiles, including 30 newly added groups and trifoliate orange as a separate species; remaining passionfruit groups await selection; rare fig species are excluded by project scope. The 0.9.2 grapevine expansion covers 189 cultivars including all 60 of the Slovenian vine selection. |
 | Map setup | Growers can configure compatible local imagery and its center without rebuilding. |
+| Peach and nectarine catalog consolidation | Merge flat peach into Peach and flat nectarine into Nectarine. Keep cultivar names, flat-fruit search aliases, existing plant records and related photos, notes and source links intact; migrate stored category IDs safely. |
+| Species picker grouping (Add plant) | Split the current Other fruit catch-all into useful fruit groups such as Citrus, Tropical and subtropical fruit, and other appropriate groups. Review the full catalog, keep species IDs and personal records unchanged, and localize group names in English, Slovenian and German. |
+| Language-aware species labels and search | In the English interface, do not show Slovenian alternative names in species picker rows; continue displaying English and botanical names. Preserve Slovenian names and aliases as search keys so a Slovenian query still returns the same species without changing its stored identity. Apply consistently in Add plant and Edit plant, including diacritic-insensitive search. |
 | Catalog maintenance | Automated checks identify missing citations, conflicting identity links and missing attribution fields before distribution. |
 | Species artwork | Replace the inaccurate autumn olive (Elaeagnus umbellata) species illustration with a botanically representative image based on verified references; review and approve the replacement before changing the current asset. |
-| Cultivar sex indicators | Show a small male (♂) or female (♀) icon beside cultivar names in suggestions, plant cards and editing views when the sex is explicitly documented. Preserve the existing male-pollinator calendar restriction; do not infer female sex from fruiting ability or show a sex icon for monoecious, bisexual or unverified cultivars. |
+| Cultivar sex indicators | Implemented in 0.9.2: male (♂), female (♀), combined (⚥) and explicitly uncertain or unknown symbols for 308 cultivar and selection entries (including six in newly added species) in kiwi, kiwiberry, sea buckthorn, pistachio, carob, persimmon and grapevine. All 54 kiwi and 15 persimmon choices classified; 21 independently sourced parthenocarpic entries receive P. Mulberry and fig are intentionally excluded. |
 | Cultivar artwork | Add a dedicated, verified or approved image of the yellow-fruited autumn olive cultivar Fortunella (Pointilla Fortunella), distinct from red-fruited cultivars and the general species image. |
 
 ## How to help

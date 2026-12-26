@@ -2,9 +2,13 @@
 
 The [MIT grant](LICENSE) covers original My Orchard code. A checkout and a compiled application contain material with other rights. This inventory records the available evidence. It does not certify permission to redistribute the complete repository or a binary.
 
+## Pomology catalog data
+
+[Pomology — pomology.eu](https://pomology.eu/) provides cultivar listings and an [open API](https://pomology.eu/api/v1) labeled CC BY-SA 4.0. The separate [Pomology overlay](Catalog/pomology.tsv) is adapted from its public index as accessed 26 December 2026: cultivar names and aliases were reconciled with existing records; short summaries were generated from public descriptive traits, translated, and simplified. All overlay data and its corresponding translations and adaptations are distributed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), with a direct URL per profile. No Pomology images or restricted member research dossiers are included. The MIT grant applies to original software only; existing third-party data retain their separate terms.
+
 ## Species illustrations
 
-The [species image register](Catalog/species-photos.tsv) maps 75 illustrative images generated with ChatGPT in December 2026 to catalog species IDs. The project owner supplied the original PNGs. The app stores the JPEG copies in its offline asset pack. These images represent species and do not authenticate cultivars. No third-party photo credits or CC0 designations from earlier species images apply to these replacements.
+The [species image register](Catalog/species-photos.tsv) maps 106 illustrative images generated with ChatGPT in December 2026 to catalog species IDs. The project owner supplied or approved the generated images. The 32 newly generated fruit icons are separate from the original 73-icon CC0 dedication. The app stores the JPEG copies in its offline asset pack. These images represent species and do not authenticate cultivars. No third-party photo credits or CC0 designations from earlier species images apply to these replacements.
 
 ## Cultivar photographs
 
@@ -61,6 +65,7 @@ Use [variety-photos.tsv](Catalog/variety-photos.tsv) as the **per-image attribut
 | Image-derived suggestions | Source IDs beginning with IMG_ identify individual image records. Check the accession or original filename against the [register](Catalog/variety-photos.tsv). |
 | Kiwiberry, jujube, Japanese quince, autumn olive and Cornelian cherry (0.8.5) | Named cultivars, documented aliases and original short factual summaries cite the relevant extension services, breeders, arboreta, studies and nursery sources in Catalog/sources.tsv. No source photographs or source PDF copies have been added for these five groups. |
 | Expanded catalog (0.8.6) | 1,379 named cultivar and selection records with independently worded factual summaries and source links; includes research selections and historical names. No source images or publications are bundled by this addition. Review source-specific reuse terms before redistribution. |
+| Slovenian vine selection and nursery grape cultivars (0.9.2) | The supplied official Appendix 2, individually cited cultivar research, extension guides and nursery sources support factual names, regional classifications and independently worded descriptions. No additional source photographs or documents are bundled. |
 | Other data | Review species names, aliases, summaries, comparison tables and identification citations independently. [Wikidata structured data](https://www.wikidata.org/wiki/Wikidata:Licensing) is CC0. Referenced photographs and external sources have separate terms. |
 
 The [book manifest](references/books.csv) identifies seven optional PDFs. The repository includes compressed copies as separate files. The PDFs remain separate from the executable. The embedded search indexes (`Catalog/pdf-search-*.gz`) contain normalized text and character positions derived from those editions. The same source terms apply to these indexes. The project MIT license does not cover the PDFs. The project owner reports that redistribution of all seven books is permitted. No independent license verification is recorded here. Do not redistribute books or private imagery without permission.

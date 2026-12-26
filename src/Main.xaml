@@ -67,11 +67,26 @@
     <DataTrigger Binding="{Binding CanRemove}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
    </Style.Triggers>
   </Style>
+  <Style x:Key="SexRun" TargetType="Run">
+   <Setter Property="FontFamily" Value="Segoe UI Symbol"/>
+   <Setter Property="FontWeight" Value="SemiBold"/>
+   <Setter Property="FontSize" Value="15"/>
+   <Style.Triggers>
+    <DataTrigger Binding="{Binding Sex}" Value="M"><Setter Property="Foreground" Value="{DynamicResource MaleSex}"/></DataTrigger>
+    <DataTrigger Binding="{Binding Sex}" Value="F"><Setter Property="Foreground" Value="{DynamicResource FemaleSex}"/></DataTrigger>
+    <DataTrigger Binding="{Binding Sex}" Value="F?"><Setter Property="Foreground" Value="{DynamicResource FemaleSex}"/></DataTrigger>
+    <DataTrigger Binding="{Binding Sex}" Value="B"><Setter Property="Foreground" Value="{DynamicResource BothSex}"/></DataTrigger>
+    <DataTrigger Binding="{Binding Sex}" Value="B?"><Setter Property="Foreground" Value="{DynamicResource BothSex}"/></DataTrigger>
+    <DataTrigger Binding="{Binding Sex}" Value="U"><Setter Property="Foreground" Value="{DynamicResource Muted}"/></DataTrigger>
+   </Style.Triggers>
+  </Style>
   <DataTemplate x:Key="Choice">
    <DockPanel>
     <Button DockPanel.Dock="Right" Style="{StaticResource RemoveSuggestion}"/>
     <StackPanel Margin="8,4,8,5">
-     <TextBlock Text="{Binding ChoiceTitle}" FontSize="14" Foreground="{DynamicResource ChoiceText}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+     <TextBlock FontSize="14" Foreground="{DynamicResource ChoiceText}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" AutomationProperties.Name="{Binding ChoiceAccessibleName}">
+      <Run Text="{Binding ChoiceTitle, Mode=OneWay}"/><Run Style="{StaticResource SexRun}" Text="{Binding SexGlyph, Mode=OneWay}" ToolTipService.ToolTip="{Binding SexTooltip}"/><Run FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Muted}" Text="{Binding ParthenocarpyGlyph, Mode=OneWay}" ToolTipService.ToolTip="{Binding ParthenocarpyTooltip}"/>
+     </TextBlock>
      <TextBlock Text="{Binding Subtitle}" FontSize="12" Foreground="{DynamicResource ChoiceSub}" TextTrimming="CharacterEllipsis"/>
     </StackPanel>
    </DockPanel>
@@ -201,6 +216,12 @@
    </Setter>
   </Style>
   <!-- The toolbar keeps keyboard focus on return. Only an open panel gets the amber outline. -->
+  <Style x:Key="UpdateDot" TargetType="Ellipse">
+   <Setter Property="Width" Value="7"/>
+   <Setter Property="Height" Value="7"/>
+   <Setter Property="Fill" Value="{DynamicResource Trash}"/>
+   <Setter Property="IsHitTestVisible" Value="False"/>
+  </Style>
   <Style x:Key="PanelButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
    <Setter Property="Width" Value="44"/>
    <Setter Property="Height" Value="41"/>
@@ -420,9 +441,7 @@
              ToolTip="{DynamicResource UiSettings}" AutomationProperties.Name="{DynamicResource UiSettings}">
       <Grid Width="30" Height="29">
        <TextBlock Style="{StaticResource Glyph}" Text="&#xE713;" FontSize="21" Margin="0" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-       <Border x:Name="UpdateBadge" Background="{DynamicResource Paper}" BorderBrush="{DynamicResource Trash}" BorderThickness="1.5" CornerRadius="9" Width="18" Height="18" Margin="0,-2,-3,0" HorizontalAlignment="Right" VerticalAlignment="Top" Visibility="Collapsed" IsHitTestVisible="False">
-        <Path Data="M1,5 L5,1 L9,5 M5,1 V9" Stroke="{DynamicResource Trash}" StrokeThickness="1.8" Width="10" Height="10" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
-       </Border>
+       <Ellipse x:Name="UpdateBadge" Style="{StaticResource UpdateDot}" Margin="0,-1,-2,0" HorizontalAlignment="Right" VerticalAlignment="Top" Visibility="Collapsed"/>
       </Grid>
      </Button>
      <Button x:Name="Backups" DockPanel.Dock="Right" Style="{StaticResource PanelButton}" Tag="{Binding Visibility, ElementName=Overlay}"
@@ -753,7 +772,9 @@
             <TextBlock FontSize="16" Foreground="{DynamicResource PlantName}" TextWrapping="Wrap">
              <Run Text="{Binding Species, Mode=OneWay}" FontWeight="SemiBold"/><Run Text="{Binding ScientificSuffix, Mode=OneWay}" FontSize="13" FontStyle="Italic" Foreground="{DynamicResource Muted}"/>
             </TextBlock>
-            <TextBlock Text="{Binding Subtitle}" FontSize="13" Margin="0,3,0,0" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis"/>
+            <TextBlock FontSize="13" Margin="0,3,0,0" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis" AutomationProperties.Name="{Binding SubtitleAccessibleName}">
+             <Run Text="{Binding VarietyLabel, Mode=OneWay}"/><Run Style="{StaticResource SexRun}" Text="{Binding SexGlyph, Mode=OneWay}" ToolTipService.ToolTip="{Binding SexTooltip}"/><Run FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Muted}" Text="{Binding ParthenocarpyGlyph, Mode=OneWay}" ToolTipService.ToolTip="{Binding ParthenocarpyTooltip}"/><Run Text="{Binding LocationSuffix, Mode=OneWay}"/>
+            </TextBlock>
            </StackPanel>
           </DockPanel>
          </DataTemplate>
@@ -864,6 +885,7 @@
            </StackPanel>
           </StackPanel>
          </Border>
+         <TextBlock x:Name="SavedGrapeUse" Visibility="Collapsed" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,0,0,10"/>
          <StackPanel x:Name="SavedVariety" Margin="0,0,0,18"/>
          <StackPanel x:Name="CultivarPanel" Visibility="Collapsed" Margin="0,0,0,18">
           <TextBlock Style="{StaticResource Heading}" Text="{DynamicResource UiCultivarPhoto}" Margin="0,0,0,9"/>
@@ -939,8 +961,71 @@
          <Grid>
           <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="17"/><ColumnDefinition/></Grid.ColumnDefinitions>
           <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
-          <StackPanel><TextBlock Style="{StaticResource Label}" Text="{DynamicResource UiFruitSpecies}"/><TextBox x:Name="SpeciesInput" MaxLength="100" Tag="{DynamicResource UiChooseOrTypeYourOwn}" AutomationProperties.Name="{DynamicResource UiFruitSpeciesAlt}"/></StackPanel>
-          <StackPanel Grid.Column="2"><TextBlock Style="{StaticResource Label}" Text="{DynamicResource UiVariety}"/>
+          <StackPanel>
+           <DockPanel Height="24" Margin="0,0,0,6">
+            <TextBlock Style="{StaticResource Label}" Text="{DynamicResource UiFruitSpecies}" Margin="0" VerticalAlignment="Center"/>
+           </DockPanel>
+           <TextBox x:Name="SpeciesInput" MaxLength="100" Tag="{DynamicResource UiChooseOrTypeYourOwn}" AutomationProperties.Name="{DynamicResource UiFruitSpeciesAlt}"/>
+          </StackPanel>
+          <StackPanel Grid.Column="2">
+           <DockPanel x:Name="VarietyHeader" Height="24" Margin="0,0,0,6">
+            <StackPanel x:Name="GrapeUsageSection" Orientation="Horizontal" Visibility="Collapsed" DockPanel.Dock="Right" VerticalAlignment="Center">
+             <TextBlock Style="{StaticResource Label}" FontWeight="Normal" Foreground="{DynamicResource Muted}" Text="{DynamicResource UiGrapeUse}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+             <ComboBox x:Name="GrapeUsageFilter" SelectedValuePath="Tag" SelectedIndex="0" Height="24" MinWidth="72" FontSize="12"
+                       Foreground="{DynamicResource AccentText}" VerticalAlignment="Center" AutomationProperties.Name="{DynamicResource UiGrapeUse}" ToolTip="{DynamicResource UiGrapeUse}">
+              <ComboBox.Template>
+               <ControlTemplate TargetType="ComboBox">
+                <Grid SnapsToDevicePixels="True">
+                 <ToggleButton Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen,Mode=TwoWay,RelativeSource={RelativeSource TemplatedParent}}">
+                  <ToggleButton.Template>
+                   <ControlTemplate TargetType="ToggleButton">
+                    <Border x:Name="UsageButton" CornerRadius="7" Background="{DynamicResource SelectedChip}" BorderBrush="{DynamicResource ChipEdge}" BorderThickness="1"/>
+                    <ControlTemplate.Triggers>
+                     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="UsageButton" Property="BorderBrush" Value="{DynamicResource HoverEdge}"/></Trigger>
+                     <Trigger Property="IsChecked" Value="True"><Setter TargetName="UsageButton" Property="BorderBrush" Value="{DynamicResource FocusEdge}"/></Trigger>
+                    </ControlTemplate.Triggers>
+                   </ControlTemplate>
+                  </ToggleButton.Template>
+                 </ToggleButton>
+                 <ContentPresenter x:Name="UsageSelection" IsHitTestVisible="False" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                   HorizontalAlignment="Left" VerticalAlignment="Center" Margin="9,0,25,0"/>
+                 <Path IsHitTestVisible="False" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0"
+                       Data="M0,0 L4,4 L8,0" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                 <Popup x:Name="PART_Popup" Placement="Bottom" PlacementTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}" VerticalOffset="4"
+                        AllowsTransparency="True" IsOpen="{TemplateBinding IsDropDownOpen}" Focusable="False">
+                  <Border MinWidth="130" CornerRadius="8" Padding="4" Background="{DynamicResource Paper}" BorderBrush="{DynamicResource PopupEdge}" BorderThickness="1">
+                   <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
+                  </Border>
+                 </Popup>
+                </Grid>
+               </ControlTemplate>
+              </ComboBox.Template>
+              <ComboBox.ItemContainerStyle>
+               <Style TargetType="ComboBoxItem">
+                <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+                <Setter Property="Template">
+                 <Setter.Value>
+                  <ControlTemplate TargetType="ComboBoxItem">
+                   <Border x:Name="UsageOption" Padding="9,6" MinHeight="30" CornerRadius="6" Background="Transparent">
+                    <ContentPresenter VerticalAlignment="Center"/>
+                   </Border>
+                   <ControlTemplate.Triggers>
+                    <Trigger Property="IsSelected" Value="True"><Setter TargetName="UsageOption" Property="Background" Value="{DynamicResource ActiveRow}"/></Trigger>
+                    <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="UsageOption" Property="Background" Value="{DynamicResource ChoiceSelect}"/></Trigger>
+                   </ControlTemplate.Triggers>
+                  </ControlTemplate>
+                 </Setter.Value>
+                </Setter>
+               </Style>
+              </ComboBox.ItemContainerStyle>
+              <ComboBoxItem Content="{DynamicResource UiAll}" Tag="A"/>
+              <ComboBoxItem Content="{DynamicResource UiGrapeTable}" Tag="T"/>
+              <ComboBoxItem Content="{DynamicResource UiGrapeWine}" Tag="W"/>
+              <ComboBoxItem Content="{DynamicResource UiGrapeBoth}" Tag="B"/>
+             </ComboBox>
+            </StackPanel>
+            <TextBlock Style="{StaticResource Label}" Text="{DynamicResource UiVariety}" Margin="0" VerticalAlignment="Center"/>
+           </DockPanel>
            <TextBox x:Name="VarietyInput" MaxLength="150" Tag="{DynamicResource UieGGala}" AutomationProperties.Name="{DynamicResource UiVariety}"/>
           </StackPanel>
           <StackPanel Grid.Row="1" Grid.ColumnSpan="3">
@@ -1019,9 +1104,17 @@
      </StackPanel>
      <Border Style="{StaticResource Rule}" Margin="0,14,0,0"/>
      <DockPanel Margin="0,10,0,4" LastChildFill="True">
-      <Button x:Name="CheckUpdate" DockPanel.Dock="Right" Content="{DynamicResource UiCheckNow}" Padding="9,4"/>
+      <Button x:Name="CheckUpdate" DockPanel.Dock="Right" Width="32" Height="32" Padding="0"
+              ToolTip="{DynamicResource UiCheckUpdates}" AutomationProperties.Name="{DynamicResource UiCheckUpdates}">
+       <Grid x:Name="CheckUpdateIcon" Width="20" Height="20" RenderTransformOrigin="0.5,0.5">
+        <Grid.RenderTransform><RotateTransform/></Grid.RenderTransform>
+        <Path Data="M17,12 A7.25,7.25 0 1 1 16.5,6.8 L16.5,2.5 M16.5,6.8 H12.2"
+              Stroke="{DynamicResource Text}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+       </Grid>
+      </Button>
       <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
        <TextBlock Text="{DynamicResource UiUpdates}" FontSize="16" FontWeight="SemiBold"/>
+       <Ellipse x:Name="UpdatesSectionDot" Style="{StaticResource UpdateDot}" Margin="6,0,0,0" VerticalAlignment="Center" Visibility="{Binding Visibility, ElementName=UpdateBadge}"/>
        <TextBlock Text="{DynamicResource UiCurrentVersion}" Foreground="{DynamicResource Muted}" Margin="8,0,3,0" VerticalAlignment="Center"/>
        <TextBlock x:Name="UpdateCurrent" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/>
       </StackPanel>

@@ -1,7 +1,14 @@
 Resource	English	Slovenian
+-	Male cultivar	Moška sorta
+-	Female cultivar	Ženska sorta
+-	Cultivar with male and female reproductive flowers	Sorta z moškimi in ženskimi cvetovi oziroma dvospolnimi cvetovi
+-	Probably female - unconfirmed	Verjetno ženska sorta – nepotrjeno
+-	Reported male and female reproductive flowers - unconfirmed	Možno dvospolna sorta – nepotrjeno
+-	Cultivar sex unknown	Spol sorte ni znan
+-	Parthenocarpic cultivar - fruit develops without fertilization	Partenokarpna sorta – plodovi se razvijejo brez oploditve
 UiUpdates	Updates	Posodobitve
 UiCurrentVersion	Current:	Trenutna:
-UiCheckNow	Check now	Preveri zdaj
+UiCheckUpdates	Check for updates	Preveri posodobitve
 UiUpdateNow	Update now	Posodobi zdaj
 -	Check for updates.	Preverite posodobitve.
 -	Checking for updates...	Preverjanje posodobitev...
@@ -422,7 +429,7 @@ fruit.pawpaw	Pawpaw (Asimina triloba)	Asimina
 fruit.persimmon	Persimmon	Kaki
 fruit.pomegranate	Pomegranate	Granatno jabolko
 fruit.strawberry-tree	Strawberry tree	Jagodičnica
-fruit.grape	Table grape	Namizno grozdje
+fruit.grape	Table grape	Vinska trta
 -	Add	Dodaj
 -	Selected	Izbrano
 -	plant	rastlina
@@ -450,3 +457,41 @@ UiArchiveReason	Reason (optional)	Razlog (neobvezno)
 -	Male pollinators do not produce fruit.	Moški opraševalci ne tvorijo plodov.
 -	No fruit-bearing plants in the calendar.	V koledarju ni rodnih rastlin.
 -	Some photos in the current garden are missing or damaged. Continue restoring? A safety copy will keep all plant records and available photos. Missing or damaged photos will not be linked in that copy.	Nekatere fotografije v trenutni zbirki manjkajo ali so poškodovane. Želite nadaljevati obnovitev? Varnostna kopija bo ohranila vse vnose rastlin in razpoložljive fotografije. Manjkajoče ali poškodovane fotografije v njej ne bodo povezane z rastlinami.
+fruit.avocado	Avocado	Avokado
+fruit.banana	Banana	Banana
+fruit.mango	Mango	Mango
+fruit.papaya	Papaya	Papaja
+fruit.pineapple	Pineapple	Ananas
+fruit.date	Date	Datelj
+fruit.lychee	Lychee	Liči
+fruit.longan	Longan	Longan
+fruit.dragonfruit	Dragon fruit	Pitaja
+fruit.pricklypear	Prickly pear	Opuncija
+fruit.cherimoya	Cherimoya	Čerimoja
+fruit.tamarillo	Tamarillo	Tamarilo
+fruit.amla	Amla	Amla
+fruit.argan	Argan	Argan
+fruit.caper	Caper	Kapra
+fruit.cloudberry	Cloudberry	Arktična robida
+fruit.jaboticaba	Jaboticaba	Jabutikaba
+fruit.jambolan	Jambolan	Jambolan
+fruit.lucuma	Lucuma	Lukuma
+fruit.pitanga	Pitanga	Pitanga
+fruit.sapodilla	Sapodilla	Sapodila
+fruit.whitesapote	White sapote	Beli sapot
+fruit.pomelo	Pomelo	Pomelo
+fruit.citron	Citron	Citrona
+fruit.bergamot	Bergamot	Bergamotka
+fruit.bitter-orange	Bitter orange	Grenka pomaranča
+fruit.calamondin	Calamondin	Kalamondin
+fruit.trifoliate-orange	Trifoliate orange	Trilistni citronovec
+fruit.black-raspberry	Black raspberry	Črna malina
+UiGrapeUse	Grape use	Uporaba
+UiGrapeTable	Table	Namizne
+UiGrapeWine	Wine	Vinske
+UiGrapeBoth	Both	Oboje
+-	Table grape use	Namizno grozdje
+-	Wine grape use	Vinsko grozdje
+-	Table and wine grape use	Namizno in vinsko grozdje
+fruit.strawberry-guava	Strawberry guava	Jagodna guava
+fruit.cas-guava	Cas guava	Kostariška guava

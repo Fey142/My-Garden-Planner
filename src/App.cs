@@ -23,6 +23,18 @@ namespace Orchard
         public Tree Data {get;set;}
         public string Species {get;set;}
         public string ScientificSuffix {get;set;}
+        public string Sex {get;set;}
+        public string SexGlyph {get{return CultivarSex.Glyph(Sex);}}
+        public string SexTooltip {get{return CultivarSex.Label(Sex);}}
+        public string VarietyLabel {get{return Lang.Variety(Data.Variety);}}
+        public string LocationSuffix {get{return String.IsNullOrWhiteSpace(Data.Location)?"":(String.IsNullOrWhiteSpace(Data.Variety)?"":" · ")+Data.Location;}}
+        public bool Parthenocarpic {get;set;}
+        public string ParthenocarpyGlyph {get{return Parthenocarpic?" P":"";}}
+        public string ParthenocarpyTooltip {get{return CultivarSex.ParthenocarpyLabel(Parthenocarpic);}}
+        public string SubtitleAccessibleName {get{
+            string label=CultivarSex.ReproductiveLabel(Sex,Parthenocarpic);
+            return Subtitle+(label==""?"":", "+label);
+        }}
         public string Subtitle {
             get { return String.Join(" · ", new[]{Lang.Variety(Data.Variety), Data.Location}.Where(s=>!String.IsNullOrWhiteSpace(s))); }
         }
@@ -45,7 +57,7 @@ namespace Orchard
             AppContext.SetSwitch("Switch.System.Net.DontEnableSchUseStrongCrypto",false);
         }
 
-        internal const string ReleaseVersion="0.9.1";
+        internal const string ReleaseVersion="0.9.2";
         readonly Window win;
         readonly Store db;
         readonly ListBox list;
@@ -106,7 +118,7 @@ namespace Orchard
             });
             Input("DescriptionInput").TextChanged+=(s,e)=>UpdateDraftDetails();
             Input("VarietyInput").TextChanged+=(s,e)=>{ UpdateSeedlingRootstock(); RefreshDescriptionSource(); if(!loadingPlant) UpdateRipeningRole(); };
-            Input("SpeciesInput").TextChanged+=(s,e)=>{ UpdateRootstock(); RefreshDescriptionSource(); if(!loadingPlant) UpdateRipeningRole(); };
+            Input("SpeciesInput").TextChanged+=(s,e)=>{ UpdateGrapeUseFilter(); UpdateRootstock(); RefreshDescriptionSource(); if(!loadingPlant) UpdateRipeningRole(); };
             SetupMap();
             list=UI<ListBox>("List");
             var sort=UI<ComboBox>("PlantSort");
@@ -362,7 +374,33 @@ namespace Orchard
             UI<Border>("Pill").Background=theme[planted?"PlantedFill":"PlannedFill"];
             UI<System.Windows.Shapes.Ellipse>("Dot").Fill=row.Dot;
             Text("Title").Text=Lang.Fruit(current.Species); Text("Title").ToolTip=Text("Title").Text;
-            Text("Kind").Text=Lang.Variety(current.Variety); Text("Kind").ToolTip=Text("Kind").Text;
+            var kind=Text("Kind");
+            string varietyLabel=Lang.Variety(current.Variety), sex=catalog.SexFor(current.Species,current.Variety);
+            kind.Text=varietyLabel;
+            kind.ToolTip=varietyLabel;
+            if(sex!="") {
+                var sexRun=new System.Windows.Documents.Run(CultivarSex.Glyph(sex)) {
+                    FontFamily=new FontFamily("Segoe UI Symbol"),FontSize=20,FontWeight=FontWeights.SemiBold,
+                    Foreground=theme.SexBrush(sex)
+                };
+                ToolTipService.SetToolTip(sexRun,CultivarSex.Label(sex));
+                kind.Inlines.Add(sexRun);
+            }
+            bool parthenocarpic=catalog.ParthenocarpyFor(current.Species,current.Variety);
+            if(parthenocarpic) {
+                var pRun=new System.Windows.Documents.Run(" P") {
+                    FontFamily=new FontFamily("Segoe UI"),FontSize=14,FontWeight=FontWeights.SemiBold,
+                    Foreground=theme["Muted"]
+                };
+                ToolTipService.SetToolTip(pRun,CultivarSex.ParthenocarpyLabel(true));
+                kind.Inlines.Add(pRun);
+            }
+            string reproductiveLabel=CultivarSex.ReproductiveLabel(sex,parthenocarpic);
+            kind.ToolTip=varietyLabel+(reproductiveLabel==""?"":" - "+reproductiveLabel);
+            System.Windows.Automation.AutomationProperties.SetName(kind,(string)kind.ToolTip);
+            string grapeUse=catalog.GrapeUseLabel(current.Species,current.Variety);
+            Text("SavedGrapeUse").Text=grapeUse==""?"":Lang.T("Grape use")+": "+grapeUse;
+            Show("SavedGrapeUse",grapeUse!="");
             ShowDetails("SavedVariety",current.Species,current.Variety,current.VarietyDescription);
             Show("Kind",!String.IsNullOrWhiteSpace(current.Variety));
             Text("PlantingValue").Text=current.Date.ToString();
@@ -628,6 +666,27 @@ namespace Orchard
                 }
             } else if(automaticSeedlingRootstock) root.Clear();
         }
+        string grapeFilter="";
+        void SetGrapeFilter(string filter)
+        {
+            grapeFilter=filter;
+            var selector=UI<ComboBox>("GrapeUsageFilter");
+            string code=filter==""?"A":filter;
+            var selected=selector.SelectedItem as ComboBoxItem;
+            if(selected==null || !Equals(selected.Tag,code)) selector.SelectedValue=code;
+            // A grape-use change only affects the variety menu, not a species
+            // search that is being typed. TextChanged fires for both handlers.
+            if(boxes.Count>2) boxes[2].Close();
+        }
+        void UpdateGrapeUseFilter()
+        {
+            bool show=catalog.IsGrapevine(Input("SpeciesInput").Text);
+            bool wasShown=UI<StackPanel>("GrapeUsageSection").Visibility==Visibility.Visible;
+            if(show!=wasShown) {
+                SetGrapeFilter("");
+                Show("GrapeUsageSection",show);
+            }
+        }
         void UpdateRootstock()
         {
             bool show=catalog.ShowsRootstock(Input("SpeciesInput").Text);
@@ -643,6 +702,7 @@ namespace Orchard
             returnToHarvest=OnHarvest;
             Mode(true);
             original=source??new Tree{Status=initialStatus};
+            SetGrapeFilter("");
             draftPoint=TreePoint(original);
             UpdatePin();
             Show("Delete",source!=null);

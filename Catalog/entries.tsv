@@ -1,4 +1,4 @@
-Species	Type	Display	Aliases	Source	Edition	Page_or_ID	PDF_page	Original	Role
+Species	Type	Display	Aliases	Source	Edition	Page_or_ID	PDF_page	Original	Role	Sex	SexSource	Parthenocarpy	ParthenocarpySource
 Apple	V	Delcorf	Delbarestivale	SI22	2022 · ELEKTRONSKA verzija	11	12	Delcorf
 Apple	V	Delcorf	Delbarestivale	SI26	2026 · Elektronska izdaja	11	13	Delcorf
 Apple	V	Gala		SI22	2022 · ELEKTRONSKA verzija	11	12	Gala
@@ -746,21 +746,21 @@ Olive	V	Drobnica	Komuna|Comuna|Pikola|Briška Drobnica	SI26	2026 · Elektronska 
 Olive	V	Mata	Matto di Pirano|Piranska Mata	SI22	2022 · ELEKTRONSKA verzija	136,141	137,142	Mata
 Olive	V	Mata	Matto di Pirano|Piranska Mata	SI26	2026 · Elektronska izdaja	137,139	139,141	Mata
 Olive	V	Mata	Matto di Pirano|Piranska mata	RS25	2025	OLE017		Mata
-Persimmon	V	Kaki Tipo		SI22	2022 · ELEKTRONSKA verzija	145	146	Kaki Tipo
+Persimmon	V	Kaki Tipo		SI22	2022 · ELEKTRONSKA verzija	145	146	Kaki Tipo		F	https://ressources.ciheam.org/om/pdf/a51/02600060.pdf#page=8	P	https://ressources.ciheam.org/om/pdf/a51/02600060.pdf#page=9
 Persimmon	V	Kaki Tipo		SI26	2026 · Elektronska izdaja	141	143	Kaki Tipo
-Persimmon	V	Amankaki		SI22	2022 · ELEKTRONSKA verzija	145	146	Amankaki
+Persimmon	V	Amankaki		SI22	2022 · ELEKTRONSKA verzija	145	146	Amankaki		F	https://www.agronet.si/img/upload/attachments/opisi-sadnih-dreves.pdf#page=71	P	https://www.gov.si/assets/ministrstva/MKGP/JAVNI-RAZPISI/2024/JR-mladi-kmeti-2024/Sadni_izbor_2022.pdf#page=147
 Persimmon	V	Amankaki		SI26	2026 · Elektronska izdaja	141	143	Amankaki
-Persimmon	V	Fuji		SI22	2022 · ELEKTRONSKA verzija	145	146	Fuji
+Persimmon	V	Fuji		SI22	2022 · ELEKTRONSKA verzija	145	146	Fuji		F	https://ucanr.edu/sites/default/files/2015-03/208392.pdf#page=13	P	https://doi.org/10.5897/AJAR11.090
 Persimmon	V	Fuji		SI26	2026 · Elektronska izdaja	141	143	Fuji
-Persimmon	V	Hachiya		SI22	2022 · ELEKTRONSKA verzija	145	146	Hachiya
+Persimmon	V	Hachiya		SI22	2022 · ELEKTRONSKA verzija	145	146	Hachiya		F	https://ressources.ciheam.org/om/pdf/a51/02600060.pdf#page=10	P	https://doi.org/10.5897/AJAR11.090
 Persimmon	V	Hachiya		SI26	2026 · Elektronska izdaja	141	143	Hachiya
-Persimmon	V	Jiro C-24276		SI22	2022 · ELEKTRONSKA verzija	145	146	Jiro C-24276
+Persimmon	V	Jiro C-24276		SI22	2022 · ELEKTRONSKA verzija	145	146	Jiro C-24276		F	https://redivia.gva.es/bitstream/handle/20.500.11939/7579/2015_Badenes_Material_val.pdf?isAllowed=y&sequence=6#page=19	P	https://sadjarstvo.javnesluzbe.si/wp-content/uploads/2018/12/Sadni-izbor-za-Slovenijo-2010.pdf#page=97
 Persimmon	V	Jiro C-24276		SI26	2026 · Elektronska izdaja	141	143	Jiro C-24276
-Persimmon	V	Rojo Brillante		SI22	2022 · ELEKTRONSKA verzija	145	146	Rojo Brillante
+Persimmon	V	Rojo Brillante		SI22	2022 · ELEKTRONSKA verzija	145	146	Rojo Brillante		F	https://www.sciencedirect.com/science/article/pii/S1161030125004435	P	https://www.sciencedirect.com/science/article/pii/S1161030125004435
 Persimmon	V	Rojo Brillante		SI26	2026 · Elektronska izdaja	141	143	Rojo Brillante
-Persimmon	V	Tone Wase		SI22	2022 · ELEKTRONSKA verzija	145	146	Tone Wase
+Persimmon	V	Tone Wase		SI22	2022 · ELEKTRONSKA verzija	145	146	Tone Wase		F	https://www.hernandorena.com/en/products/species-and-varieties/persimmon/tone-wase/	P	https://doi.org/10.1023/A:1024474719036
 Persimmon	V	Tone Wase		SI26	2026 · Elektronska izdaja	141	143	Tone Wase
-Persimmon	V	Triumph		SI22	2022 · ELEKTRONSKA verzija	145	146	Triumph
+Persimmon	V	Triumph		SI22	2022 · ELEKTRONSKA verzija	145	146	Triumph		F	https://www.hernandorena.com/en/products/species-and-varieties/persimmon/sharon/	P	https://doi.org/10.5897/AJAR11.090
 Persimmon	V	Triumph		SI26	2026 · Elektronska izdaja	141	143	Triumph
 Persimmon	R	Sejanec Diospyros lotus		SI22	2022 · ELEKTRONSKA verzija	144	145	Sejanec Diospyros lotus
 Persimmon	R	Sejanec Diospyros lotus		SI26	2026 · Elektronska izdaja	140	142	Sejanec Diospyros lotus
@@ -779,11 +779,11 @@ Fig	V	Bela bružetka		SI22	2022 · ELEKTRONSKA verzija	149	150	Bela bružetka
 Fig	V	Bela petrovka		SI22	2022 · ELEKTRONSKA verzija	149	150	Bela petrovka
 Fig	V	Bela petrovka	Ognifolio|Petrovača bijela|Petrovka bijela|Škofioti|Škofjotarka|Škofjotka|Verdoni	RS25	2025	FIC003		Bela petrovka
 Fig	V	Zuccherina		SI22	2022 · ELEKTRONSKA verzija	149	150	Zuccherina
-Kiwi	V	Hayward		SI22	2022 · ELEKTRONSKA verzija	150	151	Hayward
-Kiwi	V	Soreli		SI22	2022 · ELEKTRONSKA verzija	150	151	Soreli
-Kiwi	V	Matua		SI22	2022 · ELEKTRONSKA verzija	150	151	Matua	MalePollinator
-Kiwi	V	Tomuri		SI22	2022 · ELEKTRONSKA verzija	150	151	Tomuri	MalePollinator
-Kiwi	V	Belén		SI22	2022 · ELEKTRONSKA verzija	150	151	Belén	MalePollinator
+Kiwi	V	Hayward		SI22	2022 · ELEKTRONSKA verzija	150	151	Hayward		F	https://www.rhs.org.uk/plants/77998/actinidia-deliciosa-hayward-f-f/details
+Kiwi	V	Soreli		SI22	2022 · ELEKTRONSKA verzija	150	151	Soreli		F	https://patents.google.com/patent/USPP21552P3/en
+Kiwi	V	Matua		SI22	2022 · ELEKTRONSKA verzija	150	151	Matua	MalePollinator	M	https://plus.cobiss.net/cobiss/si/sl/bib/129603587
+Kiwi	V	Tomuri		SI22	2022 · ELEKTRONSKA verzija	150	151	Tomuri	MalePollinator	M	https://plus.cobiss.net/cobiss/si/sl/bib/129603587
+Kiwi	V	Belén		SI22	2022 · ELEKTRONSKA verzija	150	151	Belén	MalePollinator	M	https://plus.cobiss.net/cobiss/si/sl/bib/129603587
 Table grape	V	Centennial Seedless	Centennial|Francesa|Hobrevet	SI22	2022 · ELEKTRONSKA verzija	151	152	Centennial Seedless
 Table grape	V	Centennial Seedless	Centennial|Francesa|Hobrevet	SI26	2026 · Elektronska izdaja	145	147	Centennial Seedless
 Table grape	V	Helikon	Helicon beautiful|Helikon Muscat	SI22	2022 · ELEKTRONSKA verzija	151,152	152,153	Helikon
@@ -794,8 +794,8 @@ Table grape	V	Muškat Italija	Italia|Dona Sofia|Muscat Italia|Pirovano 65	SI22	2
 Table grape	V	Muškat Italija	Italia|Dona Sofia|Muscat Italia|Pirovano 65	SI26	2026 · Elektronska izdaja	145,146	147,148	Muškat Italija
 Table grape	V	Ora		SI22	2022 · ELEKTRONSKA verzija	151	152	Ora
 Table grape	V	Ora		SI26	2026 · Elektronska izdaja	145	147	Ora
-Table grape	V	Rumeni muškat	Moscato giallo|Goldmuscateller|Muškat žuti|Moscato Sirio|Fior d'Arancio|Moscat|Moscatel|Moscato Cipro|Tamjanika	SI22	2022 · ELEKTRONSKA verzija	151,153	152,154	Rumeni muškat
-Table grape	V	Rumeni muškat	Moscato giallo|Goldmuscateller|Muškat žuti|Moscato Sirio|Fior d'Arancio|Moscat|Moscatel|Moscato Cipro|Tamjanika	SI26	2026 · Elektronska izdaja	145,147	147,149	Rumeni muškat
+Table grape	V	Rumeni muškat (Moscato Giallo)	Rumeni muškat|Moscato giallo|Goldmuscateller|Muškat žuti|Moscato Sirio|Fior d'Arancio|Moscat|Moscatel|Moscato Cipro|Tamjanika	SI22	2022 · ELEKTRONSKA verzija	151,153	152,154	Rumeni muškat
+Table grape	V	Rumeni muškat (Moscato Giallo)	Rumeni muškat|Moscato giallo|Goldmuscateller|Muškat žuti|Moscato Sirio|Fior d'Arancio|Moscat|Moscatel|Moscato Cipro|Tamjanika	SI26	2026 · Elektronska izdaja	145,147	147,149	Rumeni muškat
 Table grape	V	Sultanina	Thomson Seedless|Sultana|Lady de Coverly|Kishmish|Chekirdeksiz|Kiszmisz	SI22	2022 · ELEKTRONSKA verzija	151,153	152,154	Sultanina
 Table grape	V	Sultanina	Thomson Seedless|Sultana|Lady de Coverly|Kishmish|Chekirdeksiz|Kiszmisz	SI26	2026 · Elektronska izdaja	145,147	147,149	Sultanina
 Table grape	V	Lival		SI22	2022 · ELEKTRONSKA verzija	153	154	Lival
@@ -804,8 +804,8 @@ Table grape	V	Muškat Hamburg	Moscato d`Amburgo|Muscat d`Hambourg|Black Muscat|M
 Table grape	V	Muškat Hamburg	Moscato d`Amburgo|Muscat d`Hambourg|Black Muscat|Musato Preto|Zibibbo nero|Black Muscat of Alexandria	SI26	2026 · Elektronska izdaja	147,148	149,150	Muškat Hamburg
 Table grape	V	Prima		SI22	2022 · ELEKTRONSKA verzija	153	154	Prima
 Table grape	V	Prima		SI26	2026 · Elektronska izdaja	147	149	Prima
-Table grape	V	Rdeča žlahtnina	Chasselas|Chasselas rose|Gutedel|Španjol|Rdeča plemenka	SI22	2022 · ELEKTRONSKA verzija	153,155	154,156	Rdeča žlahtnina
-Table grape	V	Rdeča žlahtnina	Chasselas|Chasselas rose|Gutedel|Španjol|Rdeča plemenka	SI26	2026 · Elektronska izdaja	147,149	149,151	Rdeča žlahtnina
+Table grape	V	Rdeča žlahtnina	Chasselas rose|Španjol|Rdeča plemenka|Roter Gutedel	SI22	2022 · ELEKTRONSKA verzija	153,155	154,156	Rdeča žlahtnina
+Table grape	V	Rdeča žlahtnina	Chasselas rose|Španjol|Rdeča plemenka|Roter Gutedel	SI26	2026 · Elektronska izdaja	147,149	149,151	Rdeča žlahtnina
 Table grape	V	Ribier	Alphonse Lavallée|Alfonse Lavalée|Garnacha roya|Royal|Gros noir|Cepljena	SI22	2022 · ELEKTRONSKA verzija	153,155	154,156	Ribier
 Table grape	V	Ribier	Alphonse Lavallée|Alfonse Lavalée|Garnacha roya|Royal|Gros noir|Cepljena	SI26	2026 · Elektronska izdaja	147,149	149,151	Ribier
 Table grape	V	Arkadia	Arcadia|Arkadia Kernarm|Arkadija|Arkadiya|Juliana	SI22	2022 · ELEKTRONSKA verzija	155,156	156,157	Arkadia
@@ -976,12 +976,12 @@ Apricot	V	Giada		B25	2025/26	2	2	Giada
 Apricot	V	Kuresia		B25	2025/26	2	2	Kuresia
 Apricot	R	Mirabolana		B25	2025/26	2	2	Mirabolana
 Plum	V	California Blue		B25	2025/26	2	2	California Blue
-Persimmon	V	Vaniglia		B25	2025/26	4	4	Vaniglia
-Persimmon	V	Jiro		B25	2025/26	4	4	Jiro
-Persimmon	V	Čokolatino		B25	2025/26	4	4	Čokolatino
-Kiwi	V	Jenny		B25	2025/26	4	4	Jenny
-Kiwi	V	Issai		B25	2025/26	4	4	Issai
-Kiwi	V	Ananasnaya		B25	2025/26	4	4	Ananasnaya
+Persimmon	V	Vaniglia		B25	2025/26	4	4	Vaniglia		B	https://battistinivivai.com/it/products/Caco-Vaniglia-caco	P	https://battistinivivai.com/it/products/Caco-Vaniglia-caco
+Persimmon	V	Jiro		B25	2025/26	4	4	Jiro		F	https://ucanr.edu/sites/default/files/2015-03/208392.pdf#page=13	P	https://era.daf.qld.gov.au/2210/5/Chapter_04i.pdf#page=32
+Persimmon	V	Cioccolatino	Čokolatino	B25	2025/26	4	4	Čokolatino		B	https://parkstrunjan.si/praznik-kakijev-2013/	P	https://ilgarden.it/kaki-cioccolatino.html
+Kiwi	V	Jenny		B25	2025/26	4	4	Jenny		B	https://www.rhs.org.uk/plants/99755/actinidia-deliciosa-jenny-s-p-f/details	P	https://www.pubs.ext.vt.edu/content/pubs_ext_vt_edu/en/SPES/SPES-317/spes-317.html
+Kiwi	V	Issai		B25	2025/26	4	4	Issai		F	https://ishs.org/ishs-article/753_22/	P	https://ishs.org/ishs-article/753_22/
+Kiwi	V	Ananasnaya		B25	2025/26	4	4	Ananasnaya		F	https://www.chicagobotanic.org/plant-information/plant-finder/actinidia-arguta-ananasnaya-hardy-kiwi
 Blueberry	V	Legacy		B25	2025/26	4	4	Legacy
 Blueberry	V	Elisabeth		B25	2025/26	4	4	Elisabeth
 Blueberry	V	Talisman		B25	2025/26	4	4	Talisman
@@ -2237,7 +2237,7 @@ Akebia	R	Sejanec	Seedling|Sämling|Saemling	RTAKE	Online	Propagation		seed
 Carob	R	Sejanec rožičevca	Ceratonia siliqua|Carob seedling|Johannisbrotbaumsämling	RTCAR	Online	Rootstocks		seedling rootstocks
 Feijoa	R	Lastne korenine	Own roots|Own-rooted|Wurzelecht	RTFEI	Online	Propagation		cuttings
 Feijoa	R	Sejanec feijoe	Feijoa seedling|Feijoa Sämling|Acca sellowiana	RTFEI	Online	Propagation		feijoa seedling
-Grapefruit	R	Trolistna divja pomaranča	Poncirus trifoliata|Citrus trifoliata|Trifoliate orange|Dreiblättrige Orange|Bitterzitrone	MRGOV	2023–2027	1		Trolistna divja pomaranča
+Grapefruit	R	Trolistna divja pomaranča	Poncirus trifoliata|Citrus trifoliata|Trifoliate orange|Dreiblättrige Orange|Bitterzitrone|Trilistni citronovec|Trolistni citronovec|sibirska limona	MRGOV	2023–2027	1		Trolistna divja pomaranča
 Grapefruit	R	Grenki pomarančevec	Citrus aurantium|Sour orange|Bitterorange|Pomeranze	RTGPF	Online	Grapefruit		Sour orange
 Guava	R	Sejanec guave	Guava seedling|Guavensämling|Psidium guajava	RTGUA	Online	Propagation		Seedlings
 Guava	R	Lastne korenine	Own roots|Own-rooted|Wurzelecht	RTGUA	Online	Propagation		cuttings
@@ -2247,7 +2247,7 @@ Kiwi	R	Bruno		RTKIW	Online	2.6.1 Rootstocks		Bruno
 Kiwi	R	Bounty	Bounty71|Bounty 71	RTKIW	Online	2.6.1 Rootstocks		Bounty
 Kiwiberry	R	Lastne korenine	Own roots|Own-rooted|Wurzelecht	RTARG	Online	Propagation		cuttings
 Kiwiberry	R	Sejanec	Seedling|Sämling|Saemling	RTARG	Online	Propagation		seed
-Kumquat	R	Trolistna divja pomaranča	Poncirus trifoliata|Citrus trifoliata|Trifoliate orange|Dreiblättrige Orange|Bitterzitrone	RTKUM	Online	Satsuma and Kumquat		Trifoliate orange
+Kumquat	R	Trolistna divja pomaranča	Poncirus trifoliata|Citrus trifoliata|Trifoliate orange|Dreiblättrige Orange|Bitterzitrone|Trilistni citronovec|Trolistni citronovec|sibirska limona	RTKUM	Online	Satsuma and Kumquat		Trifoliate orange
 Lime	R	Rough lemon	Citrus jambhiri|Raue Zitrone|Citronelle	RTLIM	Online	Rootstocks		Rough lemon
 Lime	R	Swingle citrumelo	Citrumelo Swingle	RTLIM	Online	Rootstocks		Swingle citrumelo
 Lime	R	Volkameriana	Volkamer lemon|Citrus volkameriana|Volkamer-Zitrone	RTLIM	Online	Rootstocks		Volkamer lemon
@@ -2260,7 +2260,7 @@ Mandarin	R	Citranž	Citrange	MRGOV	2023–2027	1		Citranž
 Mandarin	R	Carrizo	Carrizo citrange|Citranž Carrizo	RTCITRUS	Online	Table 3, p. 19		Carrizo
 Mandarin	R	Troyer	Troyer citrange|Citranž Troyer	RTCITRUS	Online	Table 3, p. 19		Troyer
 Mandarin	R	Rough lemon	Citrus jambhiri|Raue Zitrone|Citronelle	RTCITRUS	Online	Table 3, p. 19		Rough lemon
-Mandarin	R	Trolistna divja pomaranča	Poncirus trifoliata|Citrus trifoliata|Trifoliate orange|Dreiblättrige Orange|Bitterzitrone	RTCITRUS	Online	Table 3, p. 19		Citrus trifoliata
+Mandarin	R	Trolistna divja pomaranča	Poncirus trifoliata|Citrus trifoliata|Trifoliate orange|Dreiblättrige Orange|Bitterzitrone|Trilistni citronovec|Trolistni citronovec|sibirska limona	RTCITRUS	Online	Table 3, p. 19		Citrus trifoliata
 Mandarin	R	Volkameriana	Volkamer lemon|Citrus volkameriana|Volkamer-Zitrone	RTCITRUS	Online	Table 3, p. 19		Citrus volkamariana
 Mandarin	R	Sladki pomarančevec	Sweet orange|Süßorange|Citrus sinensis	RTCITRUS	Online	Table 3, p. 19		Sweet orange
 Mandarin	R	Benton	Benton citrange	RTCITRUS	Online	Table 3, p. 19		Benton
@@ -2269,7 +2269,7 @@ Lemon	R	Citranž	Citrange	MRGOV	2023–2027	1		Citranž
 Lemon	R	Carrizo	Carrizo citrange|Citranž Carrizo	RTCITRUS	Online	Table 3, p. 19		Carrizo
 Lemon	R	Troyer	Troyer citrange|Citranž Troyer	RTCITRUS	Online	Table 3, p. 19		Troyer
 Lemon	R	Rough lemon	Citrus jambhiri|Raue Zitrone|Citronelle	RTCITRUS	Online	Table 3, p. 19		Rough lemon
-Lemon	R	Trolistna divja pomaranča	Poncirus trifoliata|Citrus trifoliata|Trifoliate orange|Dreiblättrige Orange|Bitterzitrone	RTCITRUS	Online	Table 3, p. 19		Citrus trifoliata
+Lemon	R	Trolistna divja pomaranča	Poncirus trifoliata|Citrus trifoliata|Trifoliate orange|Dreiblättrige Orange|Bitterzitrone|Trilistni citronovec|Trolistni citronovec|sibirska limona	RTCITRUS	Online	Table 3, p. 19		Citrus trifoliata
 Lemon	R	Volkameriana	Volkamer lemon|Citrus volkameriana|Volkamer-Zitrone	RTCITRUS	Online	Table 3, p. 19		Citrus volkamariana
 Lemon	R	Sladki pomarančevec	Sweet orange|Süßorange|Citrus sinensis	RTCITRUS	Online	Table 3, p. 19		Sweet orange
 Lemon	R	C35	C-35|C 35|C35 citrange	RTCITRUS	Online	Table 3, p. 19		C35
@@ -2279,7 +2279,7 @@ Orange	R	Citranž	Citrange	MRGOV	2023–2027	1		Citranž
 Orange	R	Carrizo	Carrizo citrange|Citranž Carrizo	RTCITRUS	Online	Table 3, p. 19		Carrizo
 Orange	R	Troyer	Troyer citrange|Citranž Troyer	RTCITRUS	Online	Table 3, p. 19		Troyer
 Orange	R	Rough lemon	Citrus jambhiri|Raue Zitrone|Citronelle	RTCITRUS	Online	Table 3, p. 19		Rough lemon
-Orange	R	Trolistna divja pomaranča	Poncirus trifoliata|Citrus trifoliata|Trifoliate orange|Dreiblättrige Orange|Bitterzitrone	RTCITRUS	Online	Table 3, p. 19		Citrus trifoliata
+Orange	R	Trolistna divja pomaranča	Poncirus trifoliata|Citrus trifoliata|Trifoliate orange|Dreiblättrige Orange|Bitterzitrone|Trilistni citronovec|Trolistni citronovec|sibirska limona	RTCITRUS	Online	Table 3, p. 19		Citrus trifoliata
 Orange	R	Volkameriana	Volkamer lemon|Citrus volkameriana|Volkamer-Zitrone	RTCITRUS	Online	Table 3, p. 19		Citrus volkamariana
 Orange	R	Sladki pomarančevec	Sweet orange|Süßorange|Citrus sinensis	RTCITRUS	Online	Table 3, p. 19		Sweet orange
 Orange	R	C35	C-35|C 35|C35 citrange	RTCITRUS	Online	Table 3, p. 19		C35
@@ -2458,35 +2458,35 @@ Table grape	R	Freedom		R6GR	Online	Table grape webinar		Freedom
 Table grape	R	161-49 C		R6IT	Online	Acta Horticulturae 1136, 8		161.49 C.
 Table grape	R	34 EM		R6IT	Online	Acta Horticulturae 1136, 8		34 E.M.
 Table grape	R	41 B		R6IT	Online	Acta Horticulturae 1136, 8		41 B
-Kiwiberry	V	Ananasnaya	Anna|Ananasnaja	KWN	Online	Cultivars / Varieties - Ananasnaya		Ananasnaya
-Kiwiberry	V	Audrey		KWN	Online	Cultivars / Varieties - Audrey		Audrey	MalePollinator
-Kiwiberry	V	Bingo		KWC	Online	Cultivar descriptions - Bingo		Bingo
-Kiwiberry	V	Chang Bai Giant		KWN	Online	Cultivars / Varieties - Chang Bai Giant		Chang Bai Giant
-Kiwiberry	V	Dumbarton Oaks		KWN	Online	Cultivars / Varieties - Dumbarton Oaks		Dumbarton Oaks
-Kiwiberry	V	Geneva		KWC	Online	Cultivar descriptions - Geneva		Geneva
-Kiwiberry	V	Geneva 3		KWN	Online	Cultivars / Varieties - Geneva 3		Geneva 3
-Kiwiberry	V	Hardy Red		KWN	Online	Cultivars / Varieties - Hardy Red		Hardy Red
-Kiwiberry	V	Issai		KWC	Online	Cultivar descriptions - Issai		Issai
-Kiwiberry	V	Jumbo		KWC	Online	Cultivar descriptions - Jumbo		Jumbo
-Kiwiberry	V	Ken's Red	Kens Red	KWO	Online	Table 1 - Ken's Red		Ken's Red
-Kiwiberry	V	Kokuwa		KWB	1999	Printed page - Kokuwa		Kokuwa
-Kiwiberry	V	Meader M	Meader male	KWN	Online	Cultivars / Varieties - Meader M		Meader M	MalePollinator
-Kiwiberry	V	Michigan State		KWN	Online	Cultivars / Varieties - Michigan State		Michigan State
-Kiwiberry	V	Natasha		KWN	Online	Cultivars / Varieties - Natasha		Natasha
-Kiwiberry	V	Tatyana		KWN	Online	Cultivars / Varieties - Tatyana		Tatyana
-Kiwiberry	V	Rogów	Rogow	KWC	Online	Cultivar descriptions - Rogów		Rogów
-Kiwiberry	V	Scarlet September Kiwi	Mirzan	KWE	Online	Cultivar descriptions - Scarlet September Kiwi		Scarlet September Kiwi
-Kiwiberry	V	Weiki F	Weiki female|Bayern Kiwi female	KWC	Online	Cultivar descriptions - Weiki F		Weiki F
-Kiwiberry	V	Weiki M	Weiki male|Bayern Kiwi male	KWC	Online	Cultivar descriptions - Weiki M		Weiki M	MalePollinator
-Kiwiberry	V	Vitikiwi		KWE	Online	Cultivar descriptions - Vitikiwi		Vitikiwi
-Kiwiberry	V	Hokey Pokey		KWH	Online	Cultivar profile - Hokey Pokey		Hokey Pokey
-Kiwiberry	V	Ambrosia		KWB	1999	Printed page - Ambrosia		Ambrosia
-Kiwiberry	V	Clamony		KWB	1999	Printed page - Clamony		Clamony
-Kiwiberry	V	Miss Green		KWB	1999	Printed page - Miss Green		Miss Green
-Kiwiberry	V	Mykros		KWB	1999	Printed page - Mykros		Mykros
-Kiwiberry	V	74-49		KWA	Online	Hardy kiwifruit cultivars - 74-49		74-49
-Kiwiberry	V	Meader F	Meader female	KWOK	Online	Table 1 - Meader F		Meader F
-Kiwiberry	V	74-52 M	74-52 male	KWOP	Online	Cultivars - 74-52 M		74-52 M	MalePollinator
+Kiwiberry	V	Ananasnaya	Anna|Ananasnaja	KWN	Online	Cultivars / Varieties - Ananasnaya		Ananasnaya		F	https://www.clematis.com.pl/fileadmin/foldery/pnacza_w_miescie/ClematisPnacza2021_internet96.pdf#page=59
+Kiwiberry	V	Audrey		KWN	Online	Cultivars / Varieties - Audrey		Audrey	MalePollinator	M	https://plants.ces.ncsu.edu/plants/actinidia-arguta/
+Kiwiberry	V	Bingo		KWC	Online	Cultivar descriptions - Bingo		Bingo		F	https://www.clematis.com.pl/fileadmin/foldery/pnacza_w_miescie/ClematisPnacza2021_internet96.pdf#page=59
+Kiwiberry	V	Chang Bai Giant		KWN	Online	Cultivars / Varieties - Chang Bai Giant		Chang Bai Giant		F	https://zszp.pl/en/bez-kategorii/actinidia-arguta-chang-bai-giant/
+Kiwiberry	V	Dumbarton Oaks		KWN	Online	Cultivars / Varieties - Dumbarton Oaks		Dumbarton Oaks		F	https://plants.ces.ncsu.edu/plants/actinidia-arguta/
+Kiwiberry	V	Geneva		KWC	Online	Cultivar descriptions - Geneva		Geneva		F	https://www.clematis.com.pl/fileadmin/foldery/pnacza_w_miescie/ClematisPnacza2021_internet96.pdf#page=59
+Kiwiberry	V	Geneva 3		KWN	Online	Cultivars / Varieties - Geneva 3		Geneva 3		F	https://npgsweb.ars-grin.gov/gringlobal/accessiondetail?id=1576954
+Kiwiberry	V	Hardy Red		KWN	Online	Cultivars / Varieties - Hardy Red		Hardy Red		F	https://npgsweb.ars-grin.gov/gringlobal/methodaccession?id1=240001&id2=494507
+Kiwiberry	V	Issai		KWC	Online	Cultivar descriptions - Issai		Issai		F	https://ishs.org/ishs-article/753_22/	P	https://ishs.org/ishs-article/753_22/
+Kiwiberry	V	Jumbo		KWC	Online	Cultivar descriptions - Jumbo		Jumbo		F	https://www.clematis.com.pl/en/vines-in-garden/climbers/507-actinidia0/
+Kiwiberry	V	Ken's Red	Kens Red	KWO	Online	Table 1 - Ken's Red		Ken's Red		F	https://www.rhs.org.uk/fruit/kiwi/grow-your-own?type=f
+Kiwiberry	V	Kokuwa		KWB	1999	Printed page - Kokuwa		Kokuwa		B?	https://www.rhs.org.uk/plants/357725/actinidia-arguta-kokuwa-s-p-f/details	P	https://www.pubs.ext.vt.edu/content/pubs_ext_vt_edu/en/SPES/SPES-317/spes-317.html
+Kiwiberry	V	Meader M	Meader male	KWN	Online	Cultivars / Varieties - Meader M		Meader M	MalePollinator	M	https://plants.ces.ncsu.edu/plants/actinidia-arguta/
+Kiwiberry	V	Michigan State		KWN	Online	Cultivars / Varieties - Michigan State		Michigan State		F	https://fedcoseeds.com/trees/kiwis
+Kiwiberry	V	Natasha		KWN	Online	Cultivars / Varieties - Natasha		Natasha		F	https://blog-fruit-vegetable-ipm.extension.umn.edu/2026/07/kiwiberry-production-in-minnesota-whats.html
+Kiwiberry	V	Tatyana		KWN	Online	Cultivars / Varieties - Tatyana		Tatyana		F	https://blog-fruit-vegetable-ipm.extension.umn.edu/2026/07/kiwiberry-production-in-minnesota-whats.html
+Kiwiberry	V	Rogów	Rogow	KWC	Online	Cultivar descriptions - Rogów		Rogów		F	https://www.clematis.com.pl/en/vines-in-garden/climbers/507-actinidia0/
+Kiwiberry	V	Scarlet September Kiwi	Mirzan	KWE	Online	Cultivar descriptions - Scarlet September Kiwi		Scarlet September Kiwi		F	https://www.clematis.com.pl/fileadmin/foldery/pnacza_w_miescie/ClematisPnacza2021_internet96.pdf#page=59
+Kiwiberry	V	Weiki F	Weiki female|Bayern Kiwi female	KWC	Online	Cultivar descriptions - Weiki F		Weiki F		F	https://www.clematis.com.pl/en/vines-in-garden/climbers/507-actinidia0/
+Kiwiberry	V	Weiki M	Weiki male|Bayern Kiwi male	KWC	Online	Cultivar descriptions - Weiki M		Weiki M	MalePollinator	M	https://www.clematis.com.pl/en/vines-in-garden/climbers/507-actinidia0/
+Kiwiberry	V	Vitikiwi		KWE	Online	Cultivar descriptions - Vitikiwi		Vitikiwi		F	https://www.clematis.com.pl/en/encyklopedia/?tx_plant_pi1%5Bplant%5D=871	P	https://www.clematis.com.pl/en/encyklopedia/?tx_plant_pi1%5Bplant%5D=871
+Kiwiberry	V	Hokey Pokey		KWH	Online	Cultivar profile - Hokey Pokey		Hokey Pokey		F	https://www.clematis.com.pl/informacje-o-roslinach/aktinidia-i-inne-owocowe/507-actinidia/	P	https://www.clematis.com.pl/informacje-o-roslinach/aktinidia-i-inne-owocowe/507-actinidia/
+Kiwiberry	V	Ambrosia		KWB	1999	Printed page - Ambrosia		Ambrosia		F	https://www.rhs.org.uk/plants/325844/actinidia-arguta-ambrosia-f-f/details
+Kiwiberry	V	Clamony		KWB	1999	Printed page - Clamony		Clamony		F?	https://www.bundessortenamt.de/bsa/media/Files/BSL/bsl_wildobst_1999.pdf#page=13
+Kiwiberry	V	Miss Green		KWB	1999	Printed page - Miss Green		Miss Green		F	https://www.nature.com/articles/s41598-023-43754-y
+Kiwiberry	V	Mykros		KWB	1999	Printed page - Mykros		Mykros		U	https://www.bundessortenamt.de/bsa/media/Files/BSL/bsl_wildobst_1999.pdf#page=14
+Kiwiberry	V	74-49		KWA	Online	Hardy kiwifruit cultivars - 74-49		74-49		F	https://horticulture.mgcafe.uky.edu/sites/horticulture.ca.uky.edu/files/HortFact_3002_2020.pdf#page=18
+Kiwiberry	V	Meader F	Meader female	KWOK	Online	Table 1 - Meader F		Meader F		F	https://extension.okstate.edu/fact-sheets/kiwifruit-production-in-oklahoma
+Kiwiberry	V	74-52 M	74-52 male	KWOP	Online	Cultivars - 74-52 M		74-52 M	MalePollinator	M	https://extension.oregonstate.edu/catalog/pub/pnw507
 Jujube	V	Alcalde #1	Qiyuexian|Autumn Beauty	JUG	2025	Guide H-340 - Alcalde #1		Alcalde #1
 Jujube	V	Fucuimi		JUG	2025	Guide H-340 - Fucuimi		Fucuimi
 Jujube	V	Honey Jar	Honeyjar|Fengmiguan	JUF	Online	Cultivar profile - Honey Jar		Honey Jar
@@ -2842,123 +2842,123 @@ Pecan	V	Moreland		PEUG	Online	Cultivar list - Moreland		Moreland
 Pecan	V	Syrup Mill		PEUG	Online	Cultivar list - Syrup Mill		Syrup Mill
 Pecan	V	Jenkins		PEUG	Online	Cultivar list - Jenkins		Jenkins
 Pecan	V	Carter		PEUG	Online	Cultivar list - Carter		Carter
-Pistachio	V	Kerman		PIUC	Online	California cultivars - Kerman		Kerman
-Pistachio	V	Golden Hills		PIUC	Online	California cultivars - Golden Hills		Golden Hills
-Pistachio	V	Lost Hills		PIUC	Online	California cultivars - Lost Hills		Lost Hills
-Pistachio	V	Gumdrop		PIFPS	Online	Pistachio scion cultivars - Gumdrop		Gumdrop
-Pistachio	V	Peters	Peter	PIUC	Online	California cultivars - Peters		Peters	MalePollinator
-Pistachio	V	Randy		PIUC	Online	California cultivars - Randy		Randy	MalePollinator
-Pistachio	V	Famoso		PIFPS	Online	Pistachio scion cultivars - Famoso		Famoso	MalePollinator
-Pistachio	V	UC Westside		PIFPS	Online	Pistachio scion cultivars - UC Westside		UC Westside	MalePollinator
-Pistachio	V	Tejon		PIFPS	Online	Pistachio scion cultivars - Tejon		Tejon	MalePollinator
-Pistachio	V	Zarand		PIUCR	2024	Bloom synchrony table - Zarand		Zarand	MalePollinator
-Pistachio	V	Kalehghouchi	Kaleh Ghoochi|Kalleh-Ghuchi|Kalleh Ghuchi	PIIR4	2021	Commercial cultivar types - Kalehghouchi		Kalehghouchi
-Pistachio	V	Pete 1 F	Pete 1 female	PICA	2020	Female and male cultivar list - Pete 1 F		Pete 1 F
-Pistachio	V	Pete 1 M	Pete 1 male	PICA	2020	Female and male cultivar list - Pete 1 M		Pete 1 M	MalePollinator
-Pistachio	V	Red Aleppo		PICA	2020	Female and male cultivar list - Red Aleppo		Red Aleppo
-Pistachio	V	Aria		PICA	2020	Female and male cultivar list - Aria		Aria
-Pistachio	V	Aegina		PIIF	2022	Female/male cultivar evaluation - Aegina		Aegina
-Pistachio	V	Avdat		PIIF	2022	Female/male cultivar evaluation - Avdat		Avdat
-Pistachio	V	Joley	Jolie	PIIF	2022	Female/male cultivar evaluation - Joley		Joley
-Pistachio	V	Kastel		PIIF	2022	Female/male cultivar evaluation - Kastel		Kastel
-Pistachio	V	Larnaka	Larnaca	PIIF	2022	Female/male cultivar evaluation - Larnaka		Larnaka
-Pistachio	V	Mateur		PIIF	2022	Female/male cultivar evaluation - Mateur		Mateur
-Pistachio	V	Sirora		PIIF	2022	Female/male cultivar evaluation - Sirora		Sirora
-Pistachio	V	Napoletana	Bianca	PICO	Online	Female and male cultivars - Napoletana		Napoletana
-Pistachio	V	Batoury		PICO	Online	Female and male cultivars - Batoury		Batoury
-Pistachio	V	Askar	Azkar	PICO	Online	Female and male cultivars - Askar		Askar	MalePollinator
-Pistachio	V	C-Especial		PICO	Online	Female and male cultivars - C-Especial		C-Especial	MalePollinator
-Pistachio	V	Egino		PICO	Online	Female and male cultivars - Egino		Egino	MalePollinator
-Pistachio	V	Chaparrillo		PICO	Online	Female and male cultivars - Chaparrillo		Chaparrillo	MalePollinator
-Pistachio	V	Guerrero		PICO	Online	Female and male cultivars - Guerrero		Guerrero	MalePollinator
-Pistachio	V	Mateur M	Mateur male	PICO	Online	Female and male cultivars - Mateur M		Mateur M	MalePollinator
-Pistachio	V	Nazar		PICO	Online	Female and male cultivars - Nazar		Nazar	MalePollinator
-Pistachio	V	02-18		PICO	Online	Female and male cultivars - 02-18		02-18	MalePollinator
-Pistachio	V	Ajamy		PIMED	1997	Tables 1-4 and flowering trial - Ajamy		Ajamy
-Pistachio	V	Ashoury		PIMED	1997	Tables 1-4 and flowering trial - Ashoury		Ashoury
-Pistachio	V	Avidon		PIMED	1997	Tables 1-4 and flowering trial - Avidon		Avidon
-Pistachio	V	Bianca Regina		PIMED	1997	Tables 1-4 and flowering trial - Bianca Regina		Bianca Regina
-Pistachio	V	Boundoky	Boundouky|Bondoki	PIMED	1997	Tables 1-4 and flowering trial - Boundoky		Boundoky
-Pistachio	V	Bronte		PIMED	1997	Tables 1-4 and flowering trial - Bronte		Bronte
-Pistachio	V	Cappuccia	Capuccia	PIMED	1997	Tables 1-4 and flowering trial - Cappuccia		Cappuccia
-Pistachio	V	Cerasola		PIMED	1997	Tables 1-4 and flowering trial - Cerasola		Cerasola
-Pistachio	V	Ghiandolara		PIMED	1997	Tables 1-4 and flowering trial - Ghiandolara		Ghiandolara
-Pistachio	V	Gialla		PIMED	1997	Tables 1-4 and flowering trial - Gialla		Gialla
-Pistachio	V	Insolia		PIMED	1997	Tables 1-4 and flowering trial - Insolia		Insolia
-Pistachio	V	Iraq		PIMED	1997	Tables 1-4 and flowering trial - Iraq		Iraq
-Pistachio	V	Lassen		PIMED	1997	Tables 1-4 and flowering trial - Lassen		Lassen
-Pistachio	V	Latwhardy	Lathwardy|Latwardy	PIMED	1997	Tables 1-4 and flowering trial - Latwhardy		Latwhardy
-Pistachio	V	Marawhy		PIMED	1997	Tables 1-4 and flowering trial - Marawhy		Marawhy
-Pistachio	V	Ouleimy	Oleimy	PIMED	1997	Tables 1-4 and flowering trial - Ouleimy		Ouleimy
-Pistachio	V	Pignatone		PIMED	1997	Tables 1-4 and flowering trial - Pignatone		Pignatone
-Pistachio	V	Red Jalap	Red Jalab	PIMED	1997	Tables 1-4 and flowering trial - Red Jalap		Red Jalap
-Pistachio	V	Sfax		PIMED	1997	Tables 1-4 and flowering trial - Sfax		Sfax
-Pistachio	V	Silvana		PIMED	1997	Tables 1-4 and flowering trial - Silvana		Silvana
-Pistachio	V	White Ouleimy		PIMED	1997	Tables 1-4 and flowering trial - White Ouleimy		White Ouleimy
-Pistachio	V	998		PIMED	1997	Tables 1-4 and flowering trial - 998		998
-Pistachio	V	Baglio		PIMED	1997	Tables 1-4 and flowering trial - Baglio		Baglio
-Pistachio	V	El Guetar		PIMED	1997	Tables 1-4 and flowering trial - El Guetar		El Guetar
-Pistachio	V	Irachena		PIMED	1997	Tables 1-4 and flowering trial - Irachena		Irachena
-Pistachio	V	Pontikis		PIMED	1997	Tables 1-4 and flowering trial - Pontikis		Pontikis
-Pistachio	V	Rahsti		PIMED	1997	Tables 1-4 and flowering trial - Rahsti		Rahsti
-Pistachio	V	Safeed		PIMED	1997	Tables 1-4 and flowering trial - Safeed		Safeed
-Pistachio	V	Tignusa		PIMED	1997	Tables 1-4 and flowering trial - Tignusa		Tignusa
-Pistachio	V	A		PIMED	1997	Tables 1-4 and flowering trial - A		A	MalePollinator
-Pistachio	V	Ask		PIMED	1997	Tables 1-4 and flowering trial - Ask		Ask	MalePollinator
-Pistachio	V	B		PIMED	1997	Tables 1-4 and flowering trial - B		B	MalePollinator
-Pistachio	V	C		PIMED	1997	Tables 1-4 and flowering trial - C		C	MalePollinator
-Pistachio	V	Enk		PIMED	1997	Tables 1-4 and flowering trial - Enk		Enk	MalePollinator
-Pistachio	V	M-11		PIMED	1997	Tables 1-4 and flowering trial - M-11		M-11	MalePollinator
-Pistachio	V	M-2		PIMED	1997	Tables 1-4 and flowering trial - M-2		M-2	MalePollinator
-Pistachio	V	M-25A		PIMED	1997	Tables 1-4 and flowering trial - M-25A		M-25A	MalePollinator
-Pistachio	V	M-3		PIMED	1997	Tables 1-4 and flowering trial - M-3		M-3	MalePollinator
-Pistachio	V	M-36		PIMED	1997	Tables 1-4 and flowering trial - M-36		M-36	MalePollinator
-Pistachio	V	M-37		PIMED	1997	Tables 1-4 and flowering trial - M-37		M-37	MalePollinator
-Pistachio	V	M-38		PIMED	1997	Tables 1-4 and flowering trial - M-38		M-38	MalePollinator
-Pistachio	V	M-47		PIMED	1997	Tables 1-4 and flowering trial - M-47		M-47	MalePollinator
-Pistachio	V	M-5		PIMED	1997	Tables 1-4 and flowering trial - M-5		M-5	MalePollinator
-Pistachio	V	M-502		PIMED	1997	Tables 1-4 and flowering trial - M-502		M-502	MalePollinator
-Pistachio	V	M-57		PIMED	1997	Tables 1-4 and flowering trial - M-57		M-57	MalePollinator
-Pistachio	V	M-8		PIMED	1997	Tables 1-4 and flowering trial - M-8		M-8	MalePollinator
-Pistachio	V	M-9		PIMED	1997	Tables 1-4 and flowering trial - M-9		M-9	MalePollinator
-Pistachio	V	M-P3		PIMED	1997	Tables 1-4 and flowering trial - M-P3		M-P3	MalePollinator
-Pistachio	V	M-P9		PIMED	1997	Tables 1-4 and flowering trial - M-P9		M-P9	MalePollinator
-Pistachio	V	Túnez	Tunez	PIMED	1997	Tables 1-4 and flowering trial - Túnez		Túnez	MalePollinator
-Pistachio	V	Chico		PIMED	1997	Tables 1-4 and flowering trial - Chico		Chico	MalePollinator
-Pistachio	V	Greco		PIMED	1997	Tables 1-4 and flowering trial - Greco		Greco	MalePollinator
-Pistachio	V	M-999		PIMED	1997	Tables 1-4 and flowering trial - M-999		M-999	MalePollinator
-Pistachio	V	Abbasiali	Abbas Ali|Abasali	PIIR	2025	Plant material - Abbasiali		Abbasiali
-Pistachio	V	Ahmad Aghaei	Ahmad-Aghaei	PIIR	2025	Plant material - Ahmad Aghaei		Ahmad Aghaei
-Pistachio	V	Akbari		PIIR	2025	Plant material - Akbari		Akbari
-Pistachio	V	Chrook	Chorook	PIIR	2025	Plant material - Chrook		Chrook
-Pistachio	V	Fandoghi	Owhadi|Ohadi	PIIR	2025	Plant material - Fandoghi		Fandoghi
-Pistachio	V	Momtaz		PIIR	2025	Plant material - Momtaz		Momtaz
+Pistachio	V	Kerman		PIUC	Online	California cultivars - Kerman		Kerman		F	https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2026.1844174/full
+Pistachio	V	Golden Hills		PIUC	Online	California cultivars - Golden Hills		Golden Hills		F	https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2026.1844174/full
+Pistachio	V	Lost Hills		PIUC	Online	California cultivars - Lost Hills		Lost Hills		F	https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2026.1844174/full
+Pistachio	V	Gumdrop		PIFPS	Online	Pistachio scion cultivars - Gumdrop		Gumdrop		F	https://ucanr.edu/sites/2020PistachioShortCourse/files/338549.pdf#page=1
+Pistachio	V	Peters	Peter	PIUC	Online	California cultivars - Peters		Peters	MalePollinator	M	https://www.ucanr.edu/site/california-pistachio-research/climate-cultivars
+Pistachio	V	Randy		PIUC	Online	California cultivars - Randy		Randy	MalePollinator	M	https://www.ucanr.edu/site/california-pistachio-research/climate-cultivars
+Pistachio	V	Famoso		PIFPS	Online	Pistachio scion cultivars - Famoso		Famoso	MalePollinator	M	https://fps.ucdavis.edu/pistachioscion.cfm
+Pistachio	V	UC Westside		PIFPS	Online	Pistachio scion cultivars - UC Westside		UC Westside	MalePollinator	M	https://fps.ucdavis.edu/pistachioscion.cfm
+Pistachio	V	Tejon		PIFPS	Online	Pistachio scion cultivars - Tejon		Tejon	MalePollinator	M	https://fps.ucdavis.edu/pistachioscion.cfm
+Pistachio	V	Zarand		PIUCR	2024	Bloom synchrony table - Zarand		Zarand	MalePollinator	M	https://ucanr.edu/sites/Kern22/files/321469.pdf#page=52
+Pistachio	V	Kalehghouchi	Kaleh Ghoochi|Kalleh-Ghuchi|Kalleh Ghuchi	PIIR4	2021	Commercial cultivar types - Kalehghouchi		Kalehghouchi		F	https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2026.1844174/full
+Pistachio	V	Pete 1 F	Pete 1 female	PICA	2020	Female and male cultivar list - Pete 1 F		Pete 1 F		F	https://ucanr.edu/sites/2020PistachioShortCourse/files/338549.pdf#page=1
+Pistachio	V	Pete 1 M	Pete 1 male	PICA	2020	Female and male cultivar list - Pete 1 M		Pete 1 M	MalePollinator	M	https://ucanr.edu/sites/2020PistachioShortCourse/files/338549.pdf#page=1
+Pistachio	V	Red Aleppo		PICA	2020	Female and male cultivar list - Red Aleppo		Red Aleppo		F	https://ucanr.edu/sites/2020PistachioShortCourse/files/338549.pdf#page=1
+Pistachio	V	Aria		PICA	2020	Female and male cultivar list - Aria		Aria		F	https://ucanr.edu/sites/2020PistachioShortCourse/files/338549.pdf#page=1
+Pistachio	V	Aegina		PIIF	2022	Female/male cultivar evaluation - Aegina		Aegina		F	https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2026.1844174/full
+Pistachio	V	Avdat		PIIF	2022	Female/male cultivar evaluation - Avdat		Avdat		F	https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2026.1844174/full
+Pistachio	V	Joley	Jolie	PIIF	2022	Female/male cultivar evaluation - Joley		Joley		F	https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2026.1844174/full
+Pistachio	V	Kastel		PIIF	2022	Female/male cultivar evaluation - Kastel		Kastel		F	https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2026.1844174/full
+Pistachio	V	Larnaka	Larnaca	PIIF	2022	Female/male cultivar evaluation - Larnaka		Larnaka		F	https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2026.1844174/full
+Pistachio	V	Mateur		PIIF	2022	Female/male cultivar evaluation - Mateur		Mateur		F	https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2026.1844174/full
+Pistachio	V	Sirora		PIIF	2022	Female/male cultivar evaluation - Sirora		Sirora		F	https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2026.1844174/full
+Pistachio	V	Napoletana	Bianca	PICO	Online	Female and male cultivars - Napoletana		Napoletana		F	https://agricultura.dipucordoba.es/wp-content/uploads/2022/05/INFORME-PISTACHERO-WEB-1.pdf#page=23
+Pistachio	V	Batoury		PICO	Online	Female and male cultivars - Batoury		Batoury		F	https://agricultura.dipucordoba.es/wp-content/uploads/2022/05/INFORME-PISTACHERO-WEB-1.pdf#page=23
+Pistachio	V	Askar	Azkar	PICO	Online	Female and male cultivars - Askar		Askar	MalePollinator	M	https://agricultura.dipucordoba.es/wp-content/uploads/2022/05/INFORME-PISTACHERO-WEB-1.pdf#page=23
+Pistachio	V	C-Especial		PICO	Online	Female and male cultivars - C-Especial		C-Especial	MalePollinator	M	https://agricultura.dipucordoba.es/wp-content/uploads/2022/05/INFORME-PISTACHERO-WEB-1.pdf#page=23
+Pistachio	V	Egino		PICO	Online	Female and male cultivars - Egino		Egino	MalePollinator	M	https://agricultura.dipucordoba.es/wp-content/uploads/2022/05/INFORME-PISTACHERO-WEB-1.pdf#page=23
+Pistachio	V	Chaparrillo		PICO	Online	Female and male cultivars - Chaparrillo		Chaparrillo	MalePollinator	M	https://agricultura.dipucordoba.es/wp-content/uploads/2022/05/INFORME-PISTACHERO-WEB-1.pdf#page=23
+Pistachio	V	Guerrero		PICO	Online	Female and male cultivars - Guerrero		Guerrero	MalePollinator	M	https://agricultura.dipucordoba.es/wp-content/uploads/2022/05/INFORME-PISTACHERO-WEB-1.pdf#page=23
+Pistachio	V	Mateur M	Mateur male	PICO	Online	Female and male cultivars - Mateur M		Mateur M	MalePollinator	M	https://agricultura.dipucordoba.es/wp-content/uploads/2022/05/INFORME-PISTACHERO-WEB-1.pdf#page=23
+Pistachio	V	Nazar		PICO	Online	Female and male cultivars - Nazar		Nazar	MalePollinator	M	https://agricultura.dipucordoba.es/wp-content/uploads/2022/05/INFORME-PISTACHERO-WEB-1.pdf#page=23
+Pistachio	V	02-18		PICO	Online	Female and male cultivars - 02-18		02-18	MalePollinator	M	https://agricultura.dipucordoba.es/wp-content/uploads/2022/05/INFORME-PISTACHERO-WEB-1.pdf#page=23
+Pistachio	V	Ajamy		PIMED	1997	Tables 1-4 and flowering trial - Ajamy		Ajamy		F	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	Ashoury		PIMED	1997	Tables 1-4 and flowering trial - Ashoury		Ashoury		F	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	Avidon		PIMED	1997	Tables 1-4 and flowering trial - Avidon		Avidon		F	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	Bianca Regina		PIMED	1997	Tables 1-4 and flowering trial - Bianca Regina		Bianca Regina		F	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	Boundoky	Boundouky|Bondoki	PIMED	1997	Tables 1-4 and flowering trial - Boundoky		Boundoky		F	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	Bronte		PIMED	1997	Tables 1-4 and flowering trial - Bronte		Bronte		F	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	Cappuccia	Capuccia	PIMED	1997	Tables 1-4 and flowering trial - Cappuccia		Cappuccia		F	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	Cerasola		PIMED	1997	Tables 1-4 and flowering trial - Cerasola		Cerasola		F	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	Ghiandolara		PIMED	1997	Tables 1-4 and flowering trial - Ghiandolara		Ghiandolara		F	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	Gialla		PIMED	1997	Tables 1-4 and flowering trial - Gialla		Gialla		F	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	Insolia		PIMED	1997	Tables 1-4 and flowering trial - Insolia		Insolia		F	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	Iraq		PIMED	1997	Tables 1-4 and flowering trial - Iraq		Iraq		F	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	Lassen		PIMED	1997	Tables 1-4 and flowering trial - Lassen		Lassen		F	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	Latwhardy	Lathwardy|Latwardy	PIMED	1997	Tables 1-4 and flowering trial - Latwhardy		Latwhardy		F	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	Marawhy		PIMED	1997	Tables 1-4 and flowering trial - Marawhy		Marawhy		F	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	Ouleimy	Oleimy	PIMED	1997	Tables 1-4 and flowering trial - Ouleimy		Ouleimy		F	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	Pignatone		PIMED	1997	Tables 1-4 and flowering trial - Pignatone		Pignatone		F	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	Red Jalap	Red Jalab	PIMED	1997	Tables 1-4 and flowering trial - Red Jalap		Red Jalap		F	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	Sfax		PIMED	1997	Tables 1-4 and flowering trial - Sfax		Sfax		F	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	Silvana		PIMED	1997	Tables 1-4 and flowering trial - Silvana		Silvana		F	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	White Ouleimy		PIMED	1997	Tables 1-4 and flowering trial - White Ouleimy		White Ouleimy		F	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	998		PIMED	1997	Tables 1-4 and flowering trial - 998		998		F	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	Baglio		PIMED	1997	Tables 1-4 and flowering trial - Baglio		Baglio		F	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	El Guetar		PIMED	1997	Tables 1-4 and flowering trial - El Guetar		El Guetar		F	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	Irachena		PIMED	1997	Tables 1-4 and flowering trial - Irachena		Irachena		F	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	Pontikis		PIMED	1997	Tables 1-4 and flowering trial - Pontikis		Pontikis		F	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	Rahsti		PIMED	1997	Tables 1-4 and flowering trial - Rahsti		Rahsti		F	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	Safeed		PIMED	1997	Tables 1-4 and flowering trial - Safeed		Safeed		F	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	Tignusa		PIMED	1997	Tables 1-4 and flowering trial - Tignusa		Tignusa		F	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	A		PIMED	1997	Tables 1-4 and flowering trial - A		A	MalePollinator	M	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	Ask		PIMED	1997	Tables 1-4 and flowering trial - Ask		Ask	MalePollinator	M	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	B		PIMED	1997	Tables 1-4 and flowering trial - B		B	MalePollinator	M	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	C		PIMED	1997	Tables 1-4 and flowering trial - C		C	MalePollinator	M	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	Enk		PIMED	1997	Tables 1-4 and flowering trial - Enk		Enk	MalePollinator	M	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	M-11		PIMED	1997	Tables 1-4 and flowering trial - M-11		M-11	MalePollinator	M	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	M-2		PIMED	1997	Tables 1-4 and flowering trial - M-2		M-2	MalePollinator	M	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	M-25A		PIMED	1997	Tables 1-4 and flowering trial - M-25A		M-25A	MalePollinator	M	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	M-3		PIMED	1997	Tables 1-4 and flowering trial - M-3		M-3	MalePollinator	M	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	M-36		PIMED	1997	Tables 1-4 and flowering trial - M-36		M-36	MalePollinator	M	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	M-37		PIMED	1997	Tables 1-4 and flowering trial - M-37		M-37	MalePollinator	M	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	M-38		PIMED	1997	Tables 1-4 and flowering trial - M-38		M-38	MalePollinator	M	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	M-47		PIMED	1997	Tables 1-4 and flowering trial - M-47		M-47	MalePollinator	M	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	M-5		PIMED	1997	Tables 1-4 and flowering trial - M-5		M-5	MalePollinator	M	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	M-502		PIMED	1997	Tables 1-4 and flowering trial - M-502		M-502	MalePollinator	M	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	M-57		PIMED	1997	Tables 1-4 and flowering trial - M-57		M-57	MalePollinator	M	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	M-8		PIMED	1997	Tables 1-4 and flowering trial - M-8		M-8	MalePollinator	M	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	M-9		PIMED	1997	Tables 1-4 and flowering trial - M-9		M-9	MalePollinator	M	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	M-P3		PIMED	1997	Tables 1-4 and flowering trial - M-P3		M-P3	MalePollinator	M	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	M-P9		PIMED	1997	Tables 1-4 and flowering trial - M-P9		M-P9	MalePollinator	M	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	Túnez	Tunez	PIMED	1997	Tables 1-4 and flowering trial - Túnez		Túnez	MalePollinator	M	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	Chico		PIMED	1997	Tables 1-4 and flowering trial - Chico		Chico	MalePollinator	M	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	Greco		PIMED	1997	Tables 1-4 and flowering trial - Greco		Greco	MalePollinator	M	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	M-999		PIMED	1997	Tables 1-4 and flowering trial - M-999		M-999	MalePollinator	M	https://om.ciheam.org/ressources/om/pdf/b16/97606103.pdf#page=9
+Pistachio	V	Abbasiali	Abbas Ali|Abasali	PIIR	2025	Plant material - Abbasiali		Abbasiali		F	https://www.magiran.com/paper/3025272/investigation-and-comparison-of-some-growth-indices-of-domestic-pistachio-cultivars-in-the-saman-region?lang=en
+Pistachio	V	Ahmad Aghaei	Ahmad-Aghaei	PIIR	2025	Plant material - Ahmad Aghaei		Ahmad Aghaei		F	https://www.magiran.com/paper/3025272/investigation-and-comparison-of-some-growth-indices-of-domestic-pistachio-cultivars-in-the-saman-region?lang=en
+Pistachio	V	Akbari		PIIR	2025	Plant material - Akbari		Akbari		F	https://www.magiran.com/paper/3025272/investigation-and-comparison-of-some-growth-indices-of-domestic-pistachio-cultivars-in-the-saman-region?lang=en
+Pistachio	V	Chrook	Chorook	PIIR	2025	Plant material - Chrook		Chrook		F	https://ishs.org/ishs-article/912_61/
+Pistachio	V	Fandoghi	Owhadi|Ohadi	PIIR	2025	Plant material - Fandoghi		Fandoghi		F	https://www.magiran.com/paper/3025272/investigation-and-comparison-of-some-growth-indices-of-domestic-pistachio-cultivars-in-the-saman-region?lang=en
+Pistachio	V	Momtaz		PIIR	2025	Plant material - Momtaz		Momtaz		F	https://ishs.org/ishs-article/912_61/
 Pistachio	V	Rezaei		PIIR	2025	Plant material - Rezaei		Rezaei
 Pistachio	V	Sefied		PIIR	2025	Plant material - Sefied		Sefied
-Pistachio	V	Shahpasand		PIIR	2025	Plant material - Shahpasand		Shahpasand
+Pistachio	V	Shahpasand		PIIR	2025	Plant material - Shahpasand		Shahpasand		F	https://agris.fao.org/search/en/providers/122649/records/647356d7e17b74d2224ff870
 Pistachio	V	Kalleh Bozi		PIIR2	2014	Cultivars studied - Kalleh Bozi		Kalleh Bozi
 Pistachio	V	Fandoghi 48		PIIR2	2014	Cultivars studied - Fandoghi 48		Fandoghi 48
-Pistachio	V	Badami Sefid		PIIR2	2014	Cultivars studied - Badami Sefid		Badami Sefid
+Pistachio	V	Badami Sefid		PIIR2	2014	Cultivars studied - Badami Sefid		Badami Sefid		F	https://www.magiran.com/paper/3025272/investigation-and-comparison-of-some-growth-indices-of-domestic-pistachio-cultivars-in-the-saman-region?lang=en
 Pistachio	V	Haratii		PIIR3	2011	Cultivars studied - Haratii		Haratii
 Pistachio	V	Rezaii Zoudras		PIIR3	2011	Cultivars studied - Rezaii Zoudras		Rezaii Zoudras
-Pistachio	V	Uzun		PITR	2007	Female cultivars and male trials - Uzun		Uzun
-Pistachio	V	Halebi		PITR	2007	Female cultivars and male trials - Halebi		Halebi
-Pistachio	V	Kırmızı	Kirmizi	PITR	2007	Female cultivars and male trials - Kırmızı		Kırmızı
-Pistachio	V	Siirt		PITR	2007	Female cultivars and male trials - Siirt		Siirt
-Pistachio	V	Haciserifi	Hacıserifi	PITB	2011	Named female and male parents - Haciserifi		Haciserifi
-Pistachio	V	Sel 14		PITB	2011	Named female and male parents - Sel 14		Sel 14
-Pistachio	V	Uygur		PITB	2011	Named female and male parents - Uygur		Uygur	MalePollinator
-Pistachio	V	Atlı	Atli	PITB	2011	Named female and male parents - Atlı		Atlı	MalePollinator
-Pistachio	V	Kaşka	Kaska	PITB	2011	Named female and male parents - Kaşka		Kaşka	MalePollinator
+Pistachio	V	Uzun		PITR	2007	Female cultivars and male trials - Uzun		Uzun		F	https://ishs.org/ishs-article/726_67/
+Pistachio	V	Halebi		PITR	2007	Female cultivars and male trials - Halebi		Halebi		F	https://ishs.org/ishs-article/726_67/
+Pistachio	V	Kırmızı	Kirmizi	PITR	2007	Female cultivars and male trials - Kırmızı		Kırmızı		F	https://ishs.org/ishs-article/726_67/
+Pistachio	V	Siirt		PITR	2007	Female cultivars and male trials - Siirt		Siirt		F	https://ishs.org/ishs-article/726_67/
+Pistachio	V	Haciserifi	Hacıserifi	PITB	2011	Named female and male parents - Haciserifi		Haciserifi		F	https://ishs.org/ishs-article/912_46/
+Pistachio	V	Sel 14		PITB	2011	Named female and male parents - Sel 14		Sel 14		F	https://ishs.org/ishs-article/912_46/
+Pistachio	V	Uygur		PITB	2011	Named female and male parents - Uygur		Uygur	MalePollinator	M	https://ishs.org/ishs-article/912_46/
+Pistachio	V	Atlı	Atli	PITB	2011	Named female and male parents - Atlı		Atlı	MalePollinator	M	https://ishs.org/ishs-article/912_46/
+Pistachio	V	Kaşka	Kaska	PITB	2011	Named female and male parents - Kaşka		Kaşka	MalePollinator	M	https://ishs.org/ishs-article/912_46/
 Pistachio	V	Tekin		PITG	2021	Turkish pistachio types - Tekin		Tekin
 Pistachio	V	Barak Yıldızı	Barak Yildizi	PITG	2021	Turkish pistachio types - Barak Yıldızı		Barak Yıldızı
 Pistachio	V	Beyaz Ben		PITG	2021	Turkish pistachio types - Beyaz Ben		Beyaz Ben
 Pistachio	V	Değirmi	Degirmi	PITG	2021	Turkish pistachio types - Değirmi		Değirmi
 Pistachio	V	Keten Gömleği	Keten Gomlegi	PITG	2021	Turkish pistachio types - Keten Gömleği		Keten Gömleği
 Pistachio	V	Sultani		PITG	2021	Turkish pistachio types - Sultani		Sultani
-Pistachio	V	Öztürk	Ozturk	PITG	2021	Turkish pistachio types - Öztürk		Öztürk	MalePollinator
-Pistachio	V	C-16		PIVL	Online	Male and female cultivars - C-16		C-16	MalePollinator
-Pistachio	V	K-13		PIVL	Online	Male and female cultivars - K-13		K-13	MalePollinator
+Pistachio	V	Öztürk	Ozturk	PITG	2021	Turkish pistachio types - Öztürk		Öztürk	MalePollinator	M	https://www.gto.org.tr/uploads/1637589419-469632.pdf#page=10
+Pistachio	V	C-16		PIVL	Online	Male and female cultivars - C-16		C-16	MalePollinator	M	https://portalagrari.gva.es/documents/366567370/373114989/CULTIVO%2Bdel%2BPISTACHERO.%2BFicha%2BT%C3%A9cnica..pdf/b3be907e-f691-4887-8dfe-1cef9f5b3086?t=1692786108237#page=3
+Pistachio	V	K-13		PIVL	Online	Male and female cultivars - K-13		K-13	MalePollinator	M	https://portalagrari.gva.es/documents/366567370/373114989/CULTIVO%2Bdel%2BPISTACHERO.%2BFicha%2BT%C3%A9cnica..pdf/b3be907e-f691-4887-8dfe-1cef9f5b3086?t=1692786108237#page=3
 Akebia	V	Mukagata No. 1	Mukagata 1|向方1号	AKJP	Online	Section 2, cultivar and selection list - Mukagata No. 1		Mukagata No. 1
 Akebia	V	Mukagata No. 2	Mukagata 2|向方2号	AKJP	Online	Section 2, cultivar and selection list - Mukagata No. 2		Mukagata No. 2
 Akebia	V	Shihō No. 1	Shiho No. 1|Shiho 1|紫宝No.1	AKJP	Online	Section 2, cultivar and selection list - Shihō No. 1		Shihō No. 1
@@ -3154,86 +3154,86 @@ Cranberry	V	Vose’s Pride	Voses Pride	CRUM	2008	pp. 72–84 - Vose’s Pride		V
 Cranberry	V	Wales Henry		CRUM	2008	pp. 72–84 - Wales Henry		Wales Henry
 Cranberry	V	Whittlesey		CRUM	2008	pp. 72–84 - Whittlesey		Whittlesey
 Cranberry	V	Woodman		CRUM	2008	pp. 72–84 - Woodman		Woodman
-Sea buckthorn	V	Afina	Афина	SBR1	Online	Cultivar descriptions - Afina		Afina
-Sea buckthorn	V	Aurelia	Aureliya|Аурелия	SBR1	Online	Cultivar descriptions - Aurelia		Aurelia
-Sea buckthorn	V	Avgustina	Avgustinka|Августина	SBR1	Online	Cultivar descriptions - Avgustina		Avgustina
-Sea buckthorn	V	Azhurnaya	Agurnaya|Ажурная	SBR1	Online	Cultivar descriptions - Azhurnaya		Azhurnaya
-Sea buckthorn	V	Altaiskaya	Altajskaja|Алтайская	SBR1	Online	Cultivar descriptions - Altaiskaya		Altaiskaya
-Sea buckthorn	V	Aley	Alej|Алей	SBR1	Online	Cultivar descriptions - Aley		Aley	MalePollinator
+Sea buckthorn	V	Afina	Афина	SBR1	Online	Cultivar descriptions - Afina		Afina		F	https://www.mdpi.com/2073-4425/14/12/2120
+Sea buckthorn	V	Aurelia	Aureliya|Аурелия	SBR1	Online	Cultivar descriptions - Aurelia		Aurelia		F	https://www.mdpi.com/2073-4425/14/12/2120
+Sea buckthorn	V	Avgustina	Avgustinka|Августина	SBR1	Online	Cultivar descriptions - Avgustina		Avgustina		F	https://www.mdpi.com/2073-4425/14/12/2120
+Sea buckthorn	V	Azhurnaya	Agurnaya|Ажурная	SBR1	Online	Cultivar descriptions - Azhurnaya		Azhurnaya		F	https://www.mdpi.com/2073-4425/14/12/2120
+Sea buckthorn	V	Altaiskaya	Altajskaja|Алтайская	SBR1	Online	Cultivar descriptions - Altaiskaya		Altaiskaya		F	https://www.mdpi.com/2073-4425/14/12/2120
+Sea buckthorn	V	Aley	Alej|Алей	SBR1	Online	Cultivar descriptions - Aley		Aley	MalePollinator	M	https://oblepiha22.ru/sbt_varieties_lisavenko_1.html
 Sea buckthorn	V	Aula	Аула	SBR2	Online	Cultivar descriptions - Aula		Aula
 Sea buckthorn	V	Velikan	Великан	SBR2	Online	Cultivar descriptions - Velikan		Velikan
-Sea buckthorn	V	Vitaminnaya	Vitaminnaja|Витаминная	SBR2	Online	Cultivar descriptions - Vitaminnaya		Vitaminnaya
-Sea buckthorn	V	Gnom	Gnome|Гном	SBR2	Online	Cultivar descriptions - Gnom		Gnom	MalePollinator
-Sea buckthorn	V	Dar Katuni	Дар Катуни	SBR2	Online	Cultivar descriptions - Dar Katuni		Dar Katuni
-Sea buckthorn	V	Dzhemovaya	Dzhemovaja|Джемовая	SBR2	Online	Cultivar descriptions - Dzhemovaya		Dzhemovaya
-Sea buckthorn	V	Elizaveta	Елизавета	SBR3	Online	Cultivar descriptions - Elizaveta		Elizaveta
-Sea buckthorn	V	Zhemchuzhnitsa	Жемчужница	SBR3	Online	Cultivar descriptions - Zhemchuzhnitsa		Zhemchuzhnitsa
+Sea buckthorn	V	Vitaminnaya	Vitaminnaja|Витаминная	SBR2	Online	Cultivar descriptions - Vitaminnaya		Vitaminnaya		F	https://www.mdpi.com/2073-4425/14/12/2120
+Sea buckthorn	V	Gnom	Gnome|Гном	SBR2	Online	Cultivar descriptions - Gnom		Gnom	MalePollinator	M	https://oblepiha22.ru/sbt_varieties_lisavenko_2.html
+Sea buckthorn	V	Dar Katuni	Дар Катуни	SBR2	Online	Cultivar descriptions - Dar Katuni		Dar Katuni		F	https://www.mdpi.com/2073-4425/14/12/2120
+Sea buckthorn	V	Dzhemovaya	Dzhemovaja|Джемовая	SBR2	Online	Cultivar descriptions - Dzhemovaya		Dzhemovaya		F	https://www.laas.lv/agrilink/wp-content/uploads/2022/01/Annual-Report-of-International-Seabuckthorn-Development-in-20204.54M.pdf#page=142
+Sea buckthorn	V	Elizaveta	Елизавета	SBR3	Online	Cultivar descriptions - Elizaveta		Elizaveta		F	https://www.mdpi.com/2073-4425/14/12/2120
+Sea buckthorn	V	Zhemchuzhnitsa	Жемчужница	SBR3	Online	Cultivar descriptions - Zhemchuzhnitsa		Zhemchuzhnitsa		F	https://www.mdpi.com/2073-4425/14/12/2120
 Sea buckthorn	V	Zhivko	Живко	SBR3	Online	Cultivar descriptions - Zhivko		Zhivko
-Sea buckthorn	V	Zlata	Злата	SBR3	Online	Cultivar descriptions - Zlata		Zlata
+Sea buckthorn	V	Zlata	Злата	SBR3	Online	Cultivar descriptions - Zlata		Zlata		F	https://www.mdpi.com/2073-4425/14/12/2120
 Sea buckthorn	V	Zolotistaya Sibiri	Золотистая Сибири	SBR3	Online	Cultivar descriptions - Zolotistaya Sibiri		Zolotistaya Sibiri
 Sea buckthorn	V	Zolotoy Pochatok	Zolotoi Pochatok|Золотой Початок	SBR3	Online	Cultivar descriptions - Zolotoy Pochatok		Zolotoy Pochatok
-Sea buckthorn	V	Inya	Иня	SBR4	Online	Cultivar descriptions - Inya		Inya
-Sea buckthorn	V	Klavdia	Klavdiya|Klavdija|Клавдия	SBR4	Online	Cultivar descriptions - Klavdia		Klavdia
+Sea buckthorn	V	Inya	Иня	SBR4	Online	Cultivar descriptions - Inya		Inya		F	https://www.mdpi.com/2073-4425/14/12/2120
+Sea buckthorn	V	Klavdia	Klavdiya|Klavdija|Клавдия	SBR4	Online	Cultivar descriptions - Klavdia		Klavdia		F	https://www.mdpi.com/2073-4425/14/12/2120
 Sea buckthorn	V	Luchezarnaya	Лучезарная	SBR4	Online	Cultivar descriptions - Luchezarnaya		Luchezarnaya
 Sea buckthorn	V	Lyubimaya	Lubimaya|Любимая	SBR4	Online	Cultivar descriptions - Lyubimaya		Lyubimaya
-Sea buckthorn	V	Maslichnaya	Масличная	SBR4	Online	Cultivar descriptions - Maslichnaya		Maslichnaya
-Sea buckthorn	V	Novost Altaya	Novost Altaja|Новость Алтая	SBR4	Online	Cultivar descriptions - Novost Altaya		Novost Altaya
+Sea buckthorn	V	Maslichnaya	Масличная	SBR4	Online	Cultivar descriptions - Maslichnaya		Maslichnaya		F	https://www.mdpi.com/2073-4425/14/12/2120
+Sea buckthorn	V	Novost Altaya	Novost Altaja|Новость Алтая	SBR4	Online	Cultivar descriptions - Novost Altaya		Novost Altaya		F	https://www.mdpi.com/2073-4425/14/12/2120
 Sea buckthorn	V	Obilnaya	Обильная	SBR5	Online	Cultivar descriptions - Obilnaya		Obilnaya
 Sea buckthorn	V	Obskaya	Обская	SBR5	Online	Cultivar descriptions - Obskaya		Obskaya
-Sea buckthorn	V	Ognivo	Огниво	SBR5	Online	Cultivar descriptions - Ognivo		Ognivo
-Sea buckthorn	V	Oranzhevaya	Orangenaya|Orangeveja|Оранжевая	SBR5	Online	Cultivar descriptions - Oranzhevaya		Oranzhevaya
-Sea buckthorn	V	Panteleevskaya	Пантелеевская	SBR5	Online	Cultivar descriptions - Panteleevskaya		Panteleevskaya
+Sea buckthorn	V	Ognivo	Огниво	SBR5	Online	Cultivar descriptions - Ognivo		Ognivo		F	https://www.mdpi.com/2073-4425/14/12/2120
+Sea buckthorn	V	Oranzhevaya	Orangenaya|Orangeveja|Оранжевая	SBR5	Online	Cultivar descriptions - Oranzhevaya		Oranzhevaya		F	https://www.mdpi.com/2073-4425/14/12/2120
+Sea buckthorn	V	Panteleevskaya	Пантелеевская	SBR5	Online	Cultivar descriptions - Panteleevskaya		Panteleevskaya		F	https://www.mdpi.com/2073-4425/14/12/2120
 Sea buckthorn	V	Prevoshodnaya	Prevoskhodnaya|Превосходная	SBR5	Online	Cultivar descriptions - Prevoshodnaya		Prevoshodnaya
 Sea buckthorn	V	Rosinka	Росинка	SBR6	Online	Cultivar descriptions - Rosinka		Rosinka
 Sea buckthorn	V	Samorodok	Самородок	SBR6	Online	Cultivar descriptions - Samorodok		Samorodok
 Sea buckthorn	V	Sibirskaya	Сибирская	SBR6	Online	Cultivar descriptions - Sibirskaya		Sibirskaya
-Sea buckthorn	V	Sudarushka	Sudaruschka|Сударушка	SBR6	Online	Cultivar descriptions - Sudarushka		Sudarushka
+Sea buckthorn	V	Sudarushka	Sudaruschka|Сударушка	SBR6	Online	Cultivar descriptions - Sudarushka		Sudarushka		F	https://www.mdpi.com/2073-4425/14/12/2120
 Sea buckthorn	V	Tenga	Тенга	SBR6	Online	Cultivar descriptions - Tenga		Tenga
 Sea buckthorn	V	Ulala	Улала	SBR7	Online	Cultivar descriptions - Ulala		Ulala
-Sea buckthorn	V	Chechek	Чечек	SBR7	Online	Cultivar descriptions - Chechek		Chechek
-Sea buckthorn	V	Chuyskaya	Chujskaja|Star of Altai|Чуйская	SBR7	Online	Cultivar descriptions - Chuyskaya		Chuyskaya
+Sea buckthorn	V	Chechek	Чечек	SBR7	Online	Cultivar descriptions - Chechek		Chechek		F	https://www.mdpi.com/2073-4425/14/12/2120
+Sea buckthorn	V	Chuyskaya	Chujskaja|Star of Altai|Чуйская	SBR7	Online	Cultivar descriptions - Chuyskaya		Chuyskaya		F	https://www.mdpi.com/2073-4425/14/12/2120
 Sea buckthorn	V	Chulyshmanka	Чулышманка	SBR7	Online	Cultivar descriptions - Chulyshmanka		Chulyshmanka
-Sea buckthorn	V	Essel	Эссель	SBR7	Online	Cultivar descriptions - Essel		Essel
-Sea buckthorn	V	Etna	Ethna|Этна	SBR8	Online	Cultivar descriptions - Etna		Etna
+Sea buckthorn	V	Essel	Эссель	SBR7	Online	Cultivar descriptions - Essel		Essel		F	https://www.mdpi.com/2073-4425/14/12/2120
+Sea buckthorn	V	Etna	Ethna|Этна	SBR8	Online	Cultivar descriptions - Etna		Etna		F	https://www.mdpi.com/2073-4425/14/12/2120
 Sea buckthorn	V	Yantarnaya	Янтарная	SBR8	Online	Cultivar descriptions - Yantarnaya		Yantarnaya
-Sea buckthorn	V	Askola		SBDE	1999	pp. 65–67 - Askola		Askola
-Sea buckthorn	V	Dorana		SBDE	1999	pp. 65–67 - Dorana		Dorana
-Sea buckthorn	V	Frugana		SBDE	1999	pp. 65–67 - Frugana		Frugana
-Sea buckthorn	V	Hergo		SBDE	1999	pp. 65–67 - Hergo		Hergo
-Sea buckthorn	V	Leikora		SBDE	1999	pp. 65–67 - Leikora		Leikora
-Sea buckthorn	V	Pollmix 1	Pollmix I|Poll Mix 1	SBDE	1999	pp. 65–67 - Pollmix 1		Pollmix 1	MalePollinator
-Sea buckthorn	V	Pollmix 3	Pollmix III|Poll Mix 3	SBDE	1999	pp. 65–67 - Pollmix 3		Pollmix 3	MalePollinator
-Sea buckthorn	V	Pollmix 4	Pollmix IV|Poll Mix 4	SBDE	1999	pp. 65–67 - Pollmix 4		Pollmix 4	MalePollinator
-Sea buckthorn	V	Harvest Moon		SBCA	2014	Cultivar and trials - Harvest Moon		Harvest Moon
-Sea buckthorn	V	Lotta	Balsgård Lotta|Balsgard Lotta	SBSE	Online	Cultivar list - Lotta		Lotta
-Sea buckthorn	V	Svenne	Balsgård Svenne|Balsgard Svenne	SBSE	Online	Cultivar list - Svenne		Svenne	MalePollinator
-Sea buckthorn	V	Sol		SBSE	Online	Cultivar list - Sol		Sol
-Sea buckthorn	V	Idun		SBSE	Online	Cultivar list - Idun		Idun
-Sea buckthorn	V	Torun		SBSE	Online	Cultivar list - Torun		Torun
-Sea buckthorn	V	Fenja		SBSE	Online	Cultivar list - Fenja		Fenja
-Sea buckthorn	V	Eir		SBSE	Online	Cultivar list - Eir		Eir
-Sea buckthorn	V	Terhi		SBFIN	Online	Cultivars - Terhi		Terhi
-Sea buckthorn	V	Tytti		SBFIN	Online	Cultivars - Tytti		Tytti
-Sea buckthorn	V	Tarmo		SBFIN	Online	Cultivars - Tarmo		Tarmo	MalePollinator
-Sea buckthorn	V	Lord		SBLAT	Online	Plant cultivar description - Lord		Lord	MalePollinator
-Sea buckthorn	V	Star		SBSTAR	Online	Cultivar description - Star		Star	MalePollinator
-Sea buckthorn	V	Gustoj Tuman	T-2-82 (1-24) III	SBALT	2024	Male selections - Gustoj Tuman		Gustoj Tuman	MalePollinator
-Sea buckthorn	V	Krasavchik	K-8-82 (1-34) III	SBALT	2024	Male selections - Krasavchik		Krasavchik	MalePollinator
+Sea buckthorn	V	Askola		SBDE	1999	pp. 65–67 - Askola		Askola		F	https://www.mdpi.com/2073-4425/14/12/2120
+Sea buckthorn	V	Dorana		SBDE	1999	pp. 65–67 - Dorana		Dorana		F	https://www.mdpi.com/2073-4425/14/12/2120
+Sea buckthorn	V	Frugana		SBDE	1999	pp. 65–67 - Frugana		Frugana		F	https://www.mdpi.com/2073-4425/14/12/2120
+Sea buckthorn	V	Hergo		SBDE	1999	pp. 65–67 - Hergo		Hergo		F	https://www.mdpi.com/2073-4425/14/12/2120
+Sea buckthorn	V	Leikora		SBDE	1999	pp. 65–67 - Leikora		Leikora		F	https://www.mdpi.com/2073-4425/14/12/2120
+Sea buckthorn	V	Pollmix 1	Pollmix I|Poll Mix 1	SBDE	1999	pp. 65–67 - Pollmix 1		Pollmix 1	MalePollinator	M	https://www.bundessortenamt.de/bsa/media/Files/BSL/bsl_wildobst_1999.pdf#page=66
+Sea buckthorn	V	Pollmix 3	Pollmix III|Poll Mix 3	SBDE	1999	pp. 65–67 - Pollmix 3		Pollmix 3	MalePollinator	M	https://www.bundessortenamt.de/bsa/media/Files/BSL/bsl_wildobst_1999.pdf#page=66
+Sea buckthorn	V	Pollmix 4	Pollmix IV|Poll Mix 4	SBDE	1999	pp. 65–67 - Pollmix 4		Pollmix 4	MalePollinator	M	https://www.bundessortenamt.de/bsa/media/Files/BSL/bsl_wildobst_1999.pdf#page=66
+Sea buckthorn	V	Harvest Moon		SBCA	2014	Cultivar and trials - Harvest Moon		Harvest Moon		F	https://www.mdpi.com/2073-4425/14/12/2120
+Sea buckthorn	V	Lotta	Balsgård Lotta|Balsgard Lotta	SBSE	Online	Cultivar list - Lotta		Lotta		F	https://www.mdpi.com/2073-4425/14/12/2120
+Sea buckthorn	V	Svenne	Balsgård Svenne|Balsgard Svenne	SBSE	Online	Cultivar list - Svenne		Svenne	MalePollinator	M	https://internt.slu.se/en/cv-originals/kimmo-rumpunen/
+Sea buckthorn	V	Sol		SBSE	Online	Cultivar list - Sol		Sol		F	https://www.mdpi.com/2073-4425/14/12/2120
+Sea buckthorn	V	Idun		SBSE	Online	Cultivar list - Idun		Idun		F	https://www.mdpi.com/2073-4425/14/12/2120
+Sea buckthorn	V	Torun		SBSE	Online	Cultivar list - Torun		Torun		F	https://www.mdpi.com/2073-4425/14/12/2120
+Sea buckthorn	V	Fenja		SBSE	Online	Cultivar list - Fenja		Fenja		F	https://www.mdpi.com/2073-4425/14/12/2120
+Sea buckthorn	V	Eir		SBSE	Online	Cultivar list - Eir		Eir		F	https://www.mdpi.com/2073-4425/14/12/2120
+Sea buckthorn	V	Terhi		SBFIN	Online	Cultivars - Terhi		Terhi		F	https://www.mdpi.com/2073-4425/14/12/2120
+Sea buckthorn	V	Tytti		SBFIN	Online	Cultivars - Tytti		Tytti		F	https://www.mdpi.com/2073-4425/14/12/2120
+Sea buckthorn	V	Tarmo		SBFIN	Online	Cultivars - Tarmo		Tarmo	MalePollinator	M	https://www.sanddorn.net/abstracts/SailaKarhu.htm
+Sea buckthorn	V	Lord		SBLAT	Online	Plant cultivar description - Lord		Lord	MalePollinator	M	https://gardumi.lv/en/plants
+Sea buckthorn	V	Star		SBSTAR	Online	Cultivar description - Star		Star	MalePollinator	M	https://pubs.ub.ro/article/4872
+Sea buckthorn	V	Gustoj Tuman	T-2-82 (1-24) III	SBALT	2024	Male selections - Gustoj Tuman		Gustoj Tuman	MalePollinator	M	https://www.smujo.id/biodiv/article/view/17520
+Sea buckthorn	V	Krasavchik	K-8-82 (1-34) III	SBALT	2024	Male selections - Krasavchik		Krasavchik	MalePollinator	M	https://www.smujo.id/biodiv/article/view/17520
 Sea buckthorn	V	Anastasiya	Anastasija|Анастасия	SBGEN	2025	Table 1 - Anastasiya		Anastasiya
 Sea buckthorn	V	Dunayskaya	Dunajskaja|Дунайская	SBGEN	2025	Table 1 - Dunayskaya		Dunayskaya
 Sea buckthorn	V	Triada	Триада	SBGEN	2025	Table 1 - Triada		Triada
 Sea buckthorn	V	Triumf	Triumph|Триумф	SBGEN	2025	Table 1 - Triumf		Triumf
 Sea buckthorn	V	Yantarnaya Yagoda	Янтарная ягода	SBGEN	2025	Table 1 - Yantarnaya Yagoda		Yantarnaya Yagoda
-Sea buckthorn	V	Zarnitsa	Зарница	SBGEN	2025	Table 1 - Zarnitsa		Zarnitsa
-Sea buckthorn	V	Habego	Orange Energy	SBBRA	2013	p. 48 - Habego		Habego
-Sea buckthorn	V	Sirola		SBBRA	2013	p. 48 - Sirola		Sirola
-Sea buckthorn	V	Mary	Marija|Marija Brūvele|Marija Bruvele	SBLV	2023	Latvia report - Mary		Mary
-Sea buckthorn	V	Tatjana	Tatiana	SBLV	2023	Latvia report - Tatjana		Tatjana
+Sea buckthorn	V	Zarnitsa	Зарница	SBGEN	2025	Table 1 - Zarnitsa		Zarnitsa		F	https://www.mdpi.com/2073-4425/14/12/2120
+Sea buckthorn	V	Habego	Orange Energy	SBBRA	2013	p. 48 - Habego		Habego		F	https://www.mdpi.com/2073-4425/14/12/2120
+Sea buckthorn	V	Sirola		SBBRA	2013	p. 48 - Sirola		Sirola		F	https://www.mdpi.com/2073-4425/14/12/2120
+Sea buckthorn	V	Mary	Marija|Marija Brūvele|Marija Bruvele	SBLV	2023	Latvia report - Mary		Mary		F	https://www.mdpi.com/2073-4425/14/12/2120
+Sea buckthorn	V	Tatjana	Tatiana	SBLV	2023	Latvia report - Tatjana		Tatjana		F	https://www.mdpi.com/2073-4425/14/12/2120
 Sea buckthorn	V	Autumn Glow	AC Autumn Glow	SBAU	Online	Cultivar details - Autumn Glow		Autumn Glow
 Sea buckthorn	V	Prairie Sunset	AC Prairie Sunset	SBPS	Online	Cultivar details - Prairie Sunset		Prairie Sunset
 Sea buckthorn	V	Orange September		SBOS	Online	Cultivar details - Orange September		Orange September
 Sea buckthorn	V	Indian Summer	Indian-Summer	SBCA	2014	Cultivar and trials - Indian Summer		Indian Summer
-Sea buckthorn	V	Pollmix 2	Pollmix II|Poll Mix 2	SBRHS	Online	Plant name and sex - Pollmix 2		Pollmix 2	MalePollinator
+Sea buckthorn	V	Pollmix 2	Pollmix II|Poll Mix 2	SBRHS	Online	Plant name and sex - Pollmix 2		Pollmix 2	MalePollinator	M	https://www.rhs.org.uk/plants/378465/hippophae-rhamnoides-pollmix-2-m/details
 Japanese rose hip	V	Alba	Rosa rugosa Alba|White Japanese rose	JRH_ALBA	Online	Plant profile		Alba
 Japanese rose hip	V	Rubra	Rosa rugosa Rubra|Red Japanese rose	JRH_RUBRA	Online	Plant profile		Rubra
 Japanese rose hip	V	Scabrosa		JRH_SCAB	Online	Plant profile		Scabrosa
@@ -3259,22 +3259,22 @@ Japanese rose hip	V	Xihu No. 2	Xihu No.2|Xihu 2	JRH_CN	2025	Sampling		Xihu No. 2
 Japanese rose hip	V	Xiangshui		JRH_CN	2025	Sampling		Xiangshui
 Japanese rose hip	V	Hybrid danbanhong	Hybrid Danbanhong	JRH_CN	2025	Sampling		Hybrid danbanhong
 Japanese rose hip	V	Roseraie de l'Hay	Roseraie de L'Haÿ|De La Haye	JRH_COUB	Online	Rugosa hybrids		Roseraie de l'Hay
-Carob	V	A-19		RC26_001	2020	Article 32		A-19
+Carob	V	A-19		RC26_001	2020	Article 32		A-19		B	https://ishs.org/ishs-article/1280_32/
 Carob	V	Abílio		RC26_002	2020	p. 36		Abílio
-Carob	V	Aguilucho		RC26_003	2008	Table 2, p. 42		Aguilucho
+Carob	V	Aguilucho		RC26_003	2008	Table 2, p. 42		Aguilucho		F	https://www.iris.unict.it/retrieve/dfe4d227-a734-bb0a-e053-d805fe0a78d9/15.3-2008-6.pdf#page=4
 Carob	V	Aida		RC26_004	1997	p. 81		Aida
-Carob	V	Albarcara		RC26_005	2008	Trial abstract		Albarcara
+Carob	V	Albarcara		RC26_005	2008	Trial abstract		Albarcara		F	https://eurekamag.com/research/031/508/031508175.php
 Carob	V	Alfa		RC26_002	2020	p. 26		Alfa
 Carob	V	Alfarroba de Burro		RC26_004	1997	p. 81		Alfarroba de Burro
-Carob	V	Amele di Bari	Amele|Mele	RC26_004	1997	Appendix I, pp. 79–86		Amele di Bari
+Carob	V	Amele di Bari	Amele|Mele	RC26_004	1997	Appendix I, pp. 79–86		Amele di Bari		F	https://www.growables.org/information/TropicalFruit/documents/CarobIPGRI.pdf
 Carob	V	Arrifes		RC26_002	2020	p. 47		Arrifes
 Carob	V	Bajoca		RC26_006	2025	Materials and methods		Bajoca
-Carob	V	Banya de Cabra		RC26_004	1997	Appendix I, pp. 79–86		Banya de Cabra
-Carob	V	Banyeta		RC26_007		Tables 1–3, pp. 17–21		Banyeta
+Carob	V	Banya de Cabra		RC26_004	1997	Appendix I, pp. 79–86		Banya de Cabra		F	https://www.growables.org/information/TropicalFruit/documents/CarobIPGRI.pdf
+Carob	V	Banyeta		RC26_007		Tables 1–3, pp. 17–21		Banyeta		B	https://www.irfap.org/wp-content/uploads/2024/05/QA009_Prospeccion_de_variedades_de_algarrobo.pdf
 Carob	V	Bauçana		RC26_006	2025	Materials and methods		Bauçana
 Carob	V	Bela		RC26_002	2020	p. 24		Bela
-Carob	V	Bolser	Horne|Nichols	RC26_004	1997	Appendix I, pp. 79–86		Bolser
-Carob	V	Bonifacio		RC26_004	1997	Appendix I, pp. 79–86		Bonifacio
+Carob	V	Bolser	Horne|Nichols	RC26_004	1997	Appendix I, pp. 79–86		Bolser		B	https://www.growables.org/information/TropicalFruit/documents/CarobIPGRI.pdf
+Carob	V	Bonifacio		RC26_004	1997	Appendix I, pp. 79–86		Bonifacio		B	https://www.growables.org/information/TropicalFruit/documents/CarobIPGRI.pdf
 Carob	V	Bonita		RC26_004	1997	p. 81		Bonita
 Carob	V	Boval		RC26_007		Tables 1–3, pp. 17–21		Boval
 Carob	V	Brava de Lagoa		RC26_002	2020	p. 18		Brava de Lagoa
@@ -3288,10 +3288,10 @@ Carob	V	Cardeira		RC26_002	2020	p. 40		Cardeira
 Carob	V	Casares		RC26_008	1995	Tables 1–3		Casares
 Carob	V	Castanha		RC26_002	2020	p. 38		Castanha
 Carob	V	Castiça		RC26_004	1997	p. 81		Castiça
-Carob	V	Casuda		RC26_004	1997	Appendix I, pp. 79–86		Casuda
+Carob	V	Casuda		RC26_004	1997	Appendix I, pp. 79–86		Casuda		F	https://www.growables.org/information/TropicalFruit/documents/CarobIPGRI.pdf
 Carob	V	Cavi		RC26_002	2020	p. 29		Cavi
-Carob	V	Chaparrita		RC26_003	2008	Table 2, p. 42		Chaparrita
-Carob	V	Clifford		RC26_004	1997	Appendix I, pp. 79–86		Clifford
+Carob	V	Chaparrita		RC26_003	2008	Table 2, p. 42		Chaparrita		F	https://www.iris.unict.it/retrieve/dfe4d227-a734-bb0a-e053-d805fe0a78d9/15.3-2008-6.pdf#page=4
+Carob	V	Clifford		RC26_004	1997	Appendix I, pp. 79–86		Clifford		B	https://www.growables.org/information/TropicalFruit/documents/CarobIPGRI.pdf
 Carob	V	Clone Mulata (MFO)	MFO	RC26_002	2020	p. 12		Clone Mulata (MFO)
 Carob	V	Comprida		RC26_002	2020	p. 35		Comprida
 Carob	V	Costela de Vaca		RC26_004	1997	p. 81		Costela de Vaca
@@ -3300,103 +3300,103 @@ Carob	V	Costella d'ase		RC26_007		Tables 1–3, pp. 17–21		Costella d'ase
 Carob	V	Cueca		RC26_002	2020	p. 39		Cueca
 Carob	V	D'en Pau		RC26_007		Tables 1–3, pp. 17–21		D'en Pau
 Carob	V	Da Lapa		RC26_004	1997	p. 81		Da Lapa
-Carob	V	De la Mel	Negrillo	RC26_004	1997	Appendix I, pp. 79–86		De la Mel
+Carob	V	De la Mel	Negrillo	RC26_004	1997	Appendix I, pp. 79–86		De la Mel		F	https://www.growables.org/information/TropicalFruit/documents/CarobIPGRI.pdf
 Carob	V	De Ramell	Da Ramell	RC26_007		Tables 1–3, pp. 17–21		De Ramell
 Carob	V	Des Canonet		RC26_007		Tables 1–3, pp. 17–21		Des Canonet
-Carob	V	Des Mestre		RC26_007		Tables 1–3, pp. 17–21		Des Mestre
+Carob	V	Des Mestre		RC26_007		Tables 1–3, pp. 17–21		Des Mestre		B	https://www.irfap.org/wp-content/uploads/2024/05/QA009_Prospeccion_de_variedades_de_algarrobo.pdf
 Carob	V	Dolores		RC26_002	2020	p. 34		Dolores
-Carob	V	Duraió	Durajó|De Durayo|Duraiona	RC26_004	1997	Appendix I, pp. 79–86		Duraió
-Carob	V	E-13P	H2-12|13P	RC26_001	2020	Article 32		E-13P
-Carob	V	E-18		RC26_001	2020	Article 32		E-18
-Carob	V	E-19		RC26_001	2020	Article 32		E-19
-Carob	V	E-26		RC26_001	2020	Article 32		E-26
-Carob	V	E-3		RC26_001	2020	Article 32		E-3
-Carob	V	E-4		RC26_001	2020	Article 32		E-4
-Carob	V	Ermafrodita 1		RC26_003	2008	Table 2, p. 42		Ermafrodita 1
-Carob	V	Ermafrodita 2		RC26_003	2008	Table 2, p. 42		Ermafrodita 2
-Carob	V	Ermafrodita Gerratana		RC26_003	2008	Table 2, p. 42		Ermafrodita Gerratana
-Carob	V	Fina	Mojonera	RC26_004	1997	Appendix I, pp. 79–86		Fina
-Carob	V	Florite		RC26_007		Tables 1–3, pp. 17–21		Florite
-Carob	V	Fulla de Raor		RC26_007		Tables 1–3, pp. 17–21		Fulla de Raor
+Carob	V	Duraió	Durajó|De Durayo|Duraiona	RC26_004	1997	Appendix I, pp. 79–86		Duraió		F	https://www.growables.org/information/TropicalFruit/documents/CarobIPGRI.pdf
+Carob	V	E-13P	H2-12|13P	RC26_001	2020	Article 32		E-13P		B	https://ishs.org/ishs-article/1280_32/
+Carob	V	E-18		RC26_001	2020	Article 32		E-18		F	https://ishs.org/ishs-article/1280_32/
+Carob	V	E-19		RC26_001	2020	Article 32		E-19		F	https://ishs.org/ishs-article/1280_32/
+Carob	V	E-26		RC26_001	2020	Article 32		E-26		F	https://ishs.org/ishs-article/1280_32/
+Carob	V	E-3		RC26_001	2020	Article 32		E-3		F	https://ishs.org/ishs-article/1280_32/
+Carob	V	E-4		RC26_001	2020	Article 32		E-4		F	https://ishs.org/ishs-article/1280_32/
+Carob	V	Ermafrodita 1		RC26_003	2008	Table 2, p. 42		Ermafrodita 1		B	https://www.iris.unict.it/retrieve/dfe4d227-a734-bb0a-e053-d805fe0a78d9/15.3-2008-6.pdf#page=4
+Carob	V	Ermafrodita 2		RC26_003	2008	Table 2, p. 42		Ermafrodita 2		B	https://www.iris.unict.it/retrieve/dfe4d227-a734-bb0a-e053-d805fe0a78d9/15.3-2008-6.pdf#page=4
+Carob	V	Ermafrodita Gerratana		RC26_003	2008	Table 2, p. 42		Ermafrodita Gerratana		B	https://www.iris.unict.it/retrieve/dfe4d227-a734-bb0a-e053-d805fe0a78d9/15.3-2008-6.pdf#page=4
+Carob	V	Fina	Mojonera	RC26_004	1997	Appendix I, pp. 79–86		Fina		F	https://www.growables.org/information/TropicalFruit/documents/CarobIPGRI.pdf
+Carob	V	Florite		RC26_007		Tables 1–3, pp. 17–21		Florite		B	https://www.irfap.org/wp-content/uploads/2024/05/QA009_Prospeccion_de_variedades_de_algarrobo.pdf
+Carob	V	Fulla de Raor		RC26_007		Tables 1–3, pp. 17–21		Fulla de Raor		B	https://www.irfap.org/wp-content/uploads/2024/05/QA009_Prospeccion_de_variedades_de_algarrobo.pdf
 Carob	V	Galhó		RC26_002	2020	p. 20		Galhó
-Carob	V	Galhosa		RC26_004	1997	Appendix I, pp. 79–86		Galhosa
+Carob	V	Galhosa		RC26_004	1997	Appendix I, pp. 79–86		Galhosa		F	https://www.growables.org/information/TropicalFruit/documents/CarobIPGRI.pdf
 Carob	V	Galhosa da Amendoeira		RC26_002	2020	p. 32		Galhosa da Amendoeira
 Carob	V	Galhosa Grado		RC26_002	2020	p. 41		Galhosa Grado
-Carob	V	Galli		RC26_003	2008	Table 2, p. 42		Galli
-Carob	V	Gasparinha		RC26_004	1997	p. 81		Gasparinha
+Carob	V	Galli		RC26_003	2008	Table 2, p. 42		Galli		F	https://www.iris.unict.it/retrieve/dfe4d227-a734-bb0a-e053-d805fe0a78d9/15.3-2008-6.pdf#page=4
+Carob	V	Gasparinha		RC26_004	1997	p. 81		Gasparinha		F	https://www.growables.org/information/TropicalFruit/documents/CarobIPGRI.pdf
 Carob	V	Gastor-1	Gastor 1	RC26_005	2008	Trial abstract		Gastor-1
-Carob	V	Gaucin-1	Gaucín-1	RC26_005	2008	Trial abstract		Gaucin-1
-Carob	V	Gibiliana	Giubiliana|Latinissima|Cipriana	RC26_004	1997	Appendix I, pp. 79–86		Gibiliana
+Carob	V	Gaucin-1	Gaucín-1	RC26_005	2008	Trial abstract		Gaucin-1		F	https://eurekamag.com/research/031/508/031508175.php
+Carob	V	Gibiliana	Giubiliana|Latinissima|Cipriana	RC26_004	1997	Appendix I, pp. 79–86		Gibiliana		F	https://www.growables.org/information/TropicalFruit/documents/CarobIPGRI.pdf
 Carob	V	Gordinha		RC26_002	2020	p. 45		Gordinha
 Carob	V	Granja		RC26_010		Cultivar announcement		Granja
 Carob	V	Grossa		RC26_002	2020	p. 25		Grossa
 Carob	V	Herta		RC26_008	1995	Tables 1–3		Herta
-Carob	V	Ibla		RC26_003	2008	Table 2, p. 42		Ibla
-Carob	V	Imida D-2		RC26_003	2008	Table 2, p. 42		Imida D-2
+Carob	V	Ibla		RC26_003	2008	Table 2, p. 42		Ibla		F	https://www.iris.unict.it/retrieve/dfe4d227-a734-bb0a-e053-d805fe0a78d9/15.3-2008-6.pdf#page=4
+Carob	V	Imida D-2		RC26_003	2008	Table 2, p. 42		Imida D-2		F	https://www.iris.unict.it/retrieve/dfe4d227-a734-bb0a-e053-d805fe0a78d9/15.3-2008-6.pdf#page=4
 Carob	V	Istán		RC26_008	1995	Tables 1–3		Istán
-Carob	V	Koumbota	Koumpota	RC26_004	1997	Appendix I, pp. 79–86		Koumbota
-Carob	V	Koundourka	Kountourka	RC26_004	1997	Appendix I, pp. 79–86		Koundourka
+Carob	V	Koumbota	Koumpota	RC26_004	1997	Appendix I, pp. 79–86		Koumbota		F	https://www.growables.org/information/TropicalFruit/documents/CarobIPGRI.pdf
+Carob	V	Koundourka	Kountourka	RC26_004	1997	Appendix I, pp. 79–86		Koundourka		F	https://www.growables.org/information/TropicalFruit/documents/CarobIPGRI.pdf
 Carob	V	La Canal		RC26_007		Tables 1–3, pp. 17–21		La Canal
 Carob	V	Lagoinha		RC26_011	2008	Cultivated accessions		Lagoinha
 Carob	V	Lami		RC26_002	2020	p. 28		Lami
 Carob	V	Lentiscal		RC26_002	2020	p. 43		Lentiscal
 Carob	V	Lisa		RC26_004	1997	p. 81		Lisa
-Carob	V	Lloseta		RC26_007		Tables 1–3, pp. 17–21		Lloseta
-Carob	V	Manflorite		RC26_007		Tables 1–3, pp. 17–21		Manflorite
-Carob	V	Matalafera	Matalafra|Matalafam|Matalfera	RC26_004	1997	Appendix I, pp. 79–86		Matalafera
+Carob	V	Lloseta		RC26_007		Tables 1–3, pp. 17–21		Lloseta		B	https://www.irfap.org/wp-content/uploads/2024/05/QA009_Prospeccion_de_variedades_de_algarrobo.pdf
+Carob	V	Manflorite		RC26_007		Tables 1–3, pp. 17–21		Manflorite		B	https://www.irfap.org/wp-content/uploads/2024/05/QA009_Prospeccion_de_variedades_de_algarrobo.pdf
+Carob	V	Matalafera	Matalafra|Matalafam|Matalfera	RC26_004	1997	Appendix I, pp. 79–86		Matalafera		F	https://www.growables.org/information/TropicalFruit/documents/CarobIPGRI.pdf
 Carob	V	Mausulín		RC26_007		Tables 1–3, pp. 17–21		Mausulín
 Carob	V	Mijas		RC26_008	1995	Tables 1–3		Mijas
-Carob	V	Mollar	Melar	RC26_004	1997	Appendix I, pp. 79–86		Mollar
-Carob	V	Mollar 1		RC26_003	2008	Table 2, p. 42		Mollar 1
-Carob	V	Mollar El Mirador		RC26_003	2008	Table 2, p. 42		Mollar El Mirador
+Carob	V	Mollar	Melar	RC26_004	1997	Appendix I, pp. 79–86		Mollar		F	https://www.growables.org/information/TropicalFruit/documents/CarobIPGRI.pdf
+Carob	V	Mollar 1		RC26_003	2008	Table 2, p. 42		Mollar 1		B	https://www.iris.unict.it/retrieve/dfe4d227-a734-bb0a-e053-d805fe0a78d9/15.3-2008-6.pdf#page=4
+Carob	V	Mollar El Mirador		RC26_003	2008	Table 2, p. 42		Mollar El Mirador		F	https://www.iris.unict.it/retrieve/dfe4d227-a734-bb0a-e053-d805fe0a78d9/15.3-2008-6.pdf#page=4
 Carob	V	Muchamiel		RC26_007		Tables 1–3, pp. 17–21		Muchamiel
-Carob	V	Mulata		RC26_004	1997	Appendix I, pp. 79–86		Mulata
+Carob	V	Mulata		RC26_004	1997	Appendix I, pp. 79–86		Mulata		F	https://www.growables.org/information/TropicalFruit/documents/CarobIPGRI.pdf
 Carob	V	Mulata da Parra		RC26_002	2020	p. 52		Mulata da Parra
 Carob	V	Mulata Grado		RC26_002	2020	p. 42		Mulata Grado
-Carob	V	Negra	Negreta|Negral|Del país	RC26_004	1997	Appendix I, pp. 79–86		Negra
+Carob	V	Negra	Negreta|Negral|Del país	RC26_004	1997	Appendix I, pp. 79–86		Negra		F	https://www.growables.org/information/TropicalFruit/documents/CarobIPGRI.pdf
 Carob	V	Negrill		RC26_006	2025	Materials and methods		Negrill
 Carob	V	Negrilla		RC26_006	2025	Materials and methods		Negrilla
 Carob	V	Ordines		RC26_007		Tables 1–3, pp. 17–21		Ordines
-Carob	V	Pampaneira		RC26_003	2008	Table 2, p. 42		Pampaneira
+Carob	V	Pampaneira		RC26_003	2008	Table 2, p. 42		Pampaneira		F	https://www.iris.unict.it/retrieve/dfe4d227-a734-bb0a-e053-d805fe0a78d9/15.3-2008-6.pdf#page=4
 Carob	V	Panesca	Rodona|Rodó	RC26_007		Tables 1–3, pp. 17–21		Panesca
 Carob	V	Parda		RC26_004	1997	p. 81		Parda
-Carob	V	Pasta		RC26_003	2008	Table 2, p. 42		Pasta
+Carob	V	Pasta		RC26_003	2008	Table 2, p. 42		Pasta		F	https://www.iris.unict.it/retrieve/dfe4d227-a734-bb0a-e053-d805fe0a78d9/15.3-2008-6.pdf#page=4
 Carob	V	Pasta Negra		RC26_007		Tables 1–3, pp. 17–21		Pasta Negra
 Carob	V	Paulo Santos		RC26_002	2020	p. 50		Paulo Santos
 Carob	V	Pé Comprido		RC26_002	2020	p. 49		Pé Comprido
 Carob	V	Pic d'abella		RC26_007		Tables 1–3, pp. 17–21		Pic d'abella
 Carob	V	Picota		RC26_002	2020	p. 44		Picota
-Carob	V	Preta de Lagos		RC26_003	2008	Table 2, p. 42		Preta de Lagos
-Carob	V	Racemosa	Moresca|Carruba Spada|Sciabulara	RC26_004	1997	Appendix I, pp. 79–86		Racemosa
-Carob	V	Ralladora		RC26_004	1997	Appendix I, pp. 79–86		Ralladora
-Carob	V	Ramillete		RC26_004	1997	Appendix I, pp. 79–86		Ramillete
+Carob	V	Preta de Lagos		RC26_003	2008	Table 2, p. 42		Preta de Lagos		F	https://www.iris.unict.it/retrieve/dfe4d227-a734-bb0a-e053-d805fe0a78d9/15.3-2008-6.pdf#page=4
+Carob	V	Racemosa	Moresca|Carruba Spada|Sciabulara	RC26_004	1997	Appendix I, pp. 79–86		Racemosa		F	https://www.growables.org/information/TropicalFruit/documents/CarobIPGRI.pdf
+Carob	V	Ralladora		RC26_004	1997	Appendix I, pp. 79–86		Ralladora		F	https://www.growables.org/information/TropicalFruit/documents/CarobIPGRI.pdf
+Carob	V	Ramillete		RC26_004	1997	Appendix I, pp. 79–86		Ramillete		B	https://www.growables.org/information/TropicalFruit/documents/CarobIPGRI.pdf
 Carob	V	Roja (Mallorca)		RC26_007		Tables 1–3, pp. 17–21		Roja (Mallorca)
-Carob	V	Rojal		RC26_004	1997	Appendix I, pp. 79–86		Rojal
-Carob	V	Rojali		RC26_003	2008	Table 2, p. 42		Rojali
+Carob	V	Rojal		RC26_004	1997	Appendix I, pp. 79–86		Rojal		F	https://www.growables.org/information/TropicalFruit/documents/CarobIPGRI.pdf
+Carob	V	Rojali		RC26_003	2008	Table 2, p. 42		Rojali		B	https://www.iris.unict.it/retrieve/dfe4d227-a734-bb0a-e053-d805fe0a78d9/15.3-2008-6.pdf#page=4
 Carob	V	Rossa		RC26_007		Tables 1–3, pp. 17–21		Rossa
-Carob	V	Rotja		RC26_007		Tables 1–3, pp. 17–21		Rotja
+Carob	V	Rotja		RC26_007		Tables 1–3, pp. 17–21		Rotja		B	https://www.irfap.org/wp-content/uploads/2024/05/QA009_Prospeccion_de_variedades_de_algarrobo.pdf
 Carob	V	Roxa		RC26_004	1997	p. 81		Roxa
 Carob	V	Rubia		RC26_012	2022	Ceratonia siliqua		Rubia
-Carob	V	Sa Llebre		RC26_013	2022–2023	Carob cultivar trial, p. 522		Sa Llebre
-Carob	V	Saccarata	Latina|Fimminedda|Milara	RC26_004	1997	Appendix I, pp. 79–86		Saccarata
+Carob	V	Sa Llebre		RC26_013	2022–2023	Carob cultivar trial, p. 522		Sa Llebre		B	https://jornades.shnb.org/wp-content/uploads/2022/11/Llibre-VIII-Jornades-de-Medi-Ambient-de-les-Illes-Balears.pdf#page=525
+Carob	V	Saccarata	Latina|Fimminedda|Milara	RC26_004	1997	Appendix I, pp. 79–86		Saccarata		F	https://www.growables.org/information/TropicalFruit/documents/CarobIPGRI.pdf
 Carob	V	Sandalawi		RC26_004	1997	p. 35		Sandalawi
-Carob	V	Sangimignana		RC26_003	2008	Table 2, p. 42		Sangimignana
-Carob	V	Santa Fe		RC26_004	1997	Appendix I, pp. 79–86		Santa Fe
+Carob	V	Sangimignana		RC26_003	2008	Table 2, p. 42		Sangimignana		B	https://www.iris.unict.it/retrieve/dfe4d227-a734-bb0a-e053-d805fe0a78d9/15.3-2008-6.pdf#page=4
+Carob	V	Santa Fe		RC26_004	1997	Appendix I, pp. 79–86		Santa Fe		B	https://www.growables.org/information/TropicalFruit/documents/CarobIPGRI.pdf
 Carob	V	Santa Maria		RC26_006	2025	Materials and methods		Santa Maria
-Carob	V	Sayalonga		RC26_008	1995	Tables 1–3		Sayalonga
-Carob	V	Sciovinesca		RC26_003	2008	Table 2, p. 42		Sciovinesca
-Carob	V	SdC		RC26_001	2020	Article 32		SdC
-Carob	V	Sfax		RC26_004	1997	Appendix I, pp. 79–86		Sfax
+Carob	V	Sayalonga		RC26_008	1995	Tables 1–3		Sayalonga		F	https://aida-itea.org/aida-itea/files/itea/revistas/1995/91V-3/91V-3_03.pdf
+Carob	V	Sciovinesca		RC26_003	2008	Table 2, p. 42		Sciovinesca		F	https://www.iris.unict.it/retrieve/dfe4d227-a734-bb0a-e053-d805fe0a78d9/15.3-2008-6.pdf#page=4
+Carob	V	SdC		RC26_001	2020	Article 32		SdC		F	https://ishs.org/ishs-article/1280_32/
+Carob	V	Sfax		RC26_004	1997	Appendix I, pp. 79–86		Sfax		F	https://www.growables.org/information/TropicalFruit/documents/CarobIPGRI.pdf
 Carob	V	Sisam		RC26_004	1997	p. 32		Sisam
 Carob	V	Sousa		RC26_002	2020	p. 37		Sousa
 Carob	V	Spargale	Mulata do Espargal	RC26_011	2008	Cultivated accessions		Spargale
-Carob	V	Surera		RC26_003	2008	Table 2, p. 42		Surera
-Carob	V	Surera 2		RC26_003	2008	Table 2, p. 42		Surera 2
-Carob	V	Tantillo		RC26_004	1997	Appendix I, pp. 79–86		Tantillo
-Carob	V	Targia		RC26_003	2008	Table 2, p. 42		Targia
-Carob	V	Triggianese		RC26_003	2008	Table 2, p. 42		Triggianese
-Carob	V	Turis		RC26_001	2020	Article 32		Turis
-Carob	V	Tylliria	Tillyria|Saradjinica|Vakles|Vaklaes	RC26_004	1997	Appendix I, pp. 79–86		Tylliria
+Carob	V	Surera		RC26_003	2008	Table 2, p. 42		Surera		B	https://www.iris.unict.it/retrieve/dfe4d227-a734-bb0a-e053-d805fe0a78d9/15.3-2008-6.pdf#page=4
+Carob	V	Surera 2		RC26_003	2008	Table 2, p. 42		Surera 2		F	https://www.iris.unict.it/retrieve/dfe4d227-a734-bb0a-e053-d805fe0a78d9/15.3-2008-6.pdf#page=4
+Carob	V	Tantillo		RC26_004	1997	Appendix I, pp. 79–86		Tantillo		B	https://www.growables.org/information/TropicalFruit/documents/CarobIPGRI.pdf
+Carob	V	Targia		RC26_003	2008	Table 2, p. 42		Targia		F	https://www.iris.unict.it/retrieve/dfe4d227-a734-bb0a-e053-d805fe0a78d9/15.3-2008-6.pdf#page=4
+Carob	V	Triggianese		RC26_003	2008	Table 2, p. 42		Triggianese		F	https://www.iris.unict.it/retrieve/dfe4d227-a734-bb0a-e053-d805fe0a78d9/15.3-2008-6.pdf#page=4
+Carob	V	Turis		RC26_001	2020	Article 32		Turis		B	https://ishs.org/ishs-article/1280_32/
+Carob	V	Tylliria	Tillyria|Saradjinica|Vakles|Vaklaes	RC26_004	1997	Appendix I, pp. 79–86		Tylliria		F	https://www.growables.org/information/TropicalFruit/documents/CarobIPGRI.pdf
 Carob	V	Uraiona	Orellona	RC26_007		Tables 1–3, pp. 17–21		Uraiona
 Carob	V	Vera		RC26_007		Tables 1–3, pp. 17–21		Vera
 Carob	V	Vermella		RC26_007		Tables 1–3, pp. 17–21		Vermella
@@ -4638,3 +4638,146 @@ Strawberry tree	V	Red Grange		RC26_195	Online	Cultivar / selection		Red Grange
 Strawberry tree	V	Rubra	f. rubra	RC26_195	Online	Cultivar / selection		Rubra
 Strawberry tree	V	UL1		RC26_197	Online	Cultivar / selection		UL1
 Strawberry tree	V	YV3		RC26_197	Online	Cultivar / selection		YV3
+Persimmon	V	Kaki Tipo	Tipo	POMK_KAKI_TIPO	Online	Cultivar profile		Kaki Tipo
+Persimmon	V	Hachiya		POMK_HACHIYA	Online	Cultivar profile		Hachiya
+Persimmon	V	Rojo Brillante		POMK_ROJO_BRILLANTE	Online	Cultivar profile		Rojo Brillante
+Persimmon	V	Triumph		POMK_TRIUMPH	Online	Cultivar profile		Triumph
+Persimmon	V	Jiro		POMK_JIRO	Online	Cultivar profile		Jiro
+Persimmon	V	Cioccolatino	Čokolatino	POMK_CIOCCOLATINO	Online	Cultivar profile		Cioccolatino
+Persimmon	V	Fuyu	Fuyugaki	POMK_FUYU	Online	Cultivar profile		Fuyu		F	https://ucanr.edu/sites/default/files/2015-03/208392.pdf#page=13	P	https://era.daf.qld.gov.au/2210/5/Chapter_04i.pdf#page=32
+Persimmon	V	Suruga		POMK_SURUGA	Online	Cultivar profile		Suruga		F	https://ucanr.edu/sites/default/files/2015-03/208392.pdf#page=13	P	https://era.daf.qld.gov.au/2210/5/Chapter_04i.pdf#page=32
+Persimmon	V	Meader	Virginiana Meader|Diospyros virginiana Meader	POMK_VIRGINIANA_MEADER	Online	Cultivar profile		Meader		B	https://journal.subtropras.ru/en/archive/94/10/	P	https://plants.ces.ncsu.edu/plants/diospyros-virginiana-meader/
+Persimmon	V	Vaniglia di Misilmeri	Kaki di Misilmeri|Cachi di Misilmeri	POMK_VANIGLIA_DI_MISILMERI	Online	Cultivar profile		Vaniglia di Misilmeri		F?	https://pomology.eu/varieties/vaniglia-di-misilmeri	P	https://pomology.eu/varieties/vaniglia-di-misilmeri
+Avocado	V	Bacon	Aguacate Bacon	POM26_BACON_FUERTE	Online	Cultivar profile		Bacon
+Avocado	V	Fuerte	Aguacate Fuerte	POM26_BACON_FUERTE	Online	Cultivar profile		Fuerte
+Avocado	R	Sejanec	Seedling|Sämling	N22R_AVOCADO	Online	Propagation		Sejanec
+Mango	R	Sejanec	Seedling|Sämling	N22R_MANGO	Online	Propagation		Sejanec
+Lychee	R	Lastne korenine	Own roots|Own-rooted|Wurzelecht	N22R_LAYER	Online	Air-layering		Lastne korenine
+Longan	R	Lastne korenine	Own roots|Own-rooted|Wurzelecht	N22R_LAYER	Online	Air-layering		Lastne korenine
+Cherimoya	R	Sejanec	Seedling|Sämling	N22R_ANNONA	Online	Propagation		Sejanec
+Amla	R	Sejanec	Seedling|Sämling	N22R_AMLA	Online	Aonla		Sejanec
+Argan	R	Lastne korenine	Own roots|Own-rooted|Wurzelecht	N22R_ARGAN	Online	Seed germination		Lastne korenine
+Jaboticaba	R	Lastne korenine	Own roots|Own-rooted|Wurzelecht	N22R_JABOTICABA	Online	Propagation		Lastne korenine
+Jambolan	R	Lastne korenine	Own roots|Own-rooted|Wurzelecht	N22R_JAMBOLAN	Online	Syzygium cumini		Lastne korenine
+Lucuma	R	Sejanec	Seedling|Sämling	N22R_LUCUMA	Online	Propagation		Sejanec
+Pitanga	R	Lastne korenine	Own roots|Own-rooted|Wurzelecht	N22R_PITANGA	Online	Eugenia uniflora		Lastne korenine
+Sapodilla	R	Sejanec	Seedling|Sämling	N22R_SAPODILLA	Online	Propagation		Sejanec
+White sapote	R	Sejanec	Seedling|Sämling	N22R_WHITESAPOTE	Online	Propagation		Sejanec
+Trifoliate orange	V	Flying Dragon	Hiryu|Hiryo|Flying Dragon trifoliate|Hiryu Flying Dragon|Poncirus trifoliata var. monstrosa	N6V_FLYINGDRAGON	Online	Accession		Flying Dragon
+Trifoliate orange	V	Rubidoux	Rubidoux trifoliate	N6V_RUBIDOUX	Online	Accession		Rubidoux
+Trifoliate orange	V	Pomeroy	Pomeroy trifoliate	N6V_POMEROY	Online	Accession		Pomeroy
+Trifoliate orange	V	Rich 16-6	Rich 16-6 trifoliate	N6V_RICH166	Online	Accession		Rich 16-6
+Trifoliate orange	V	English Dwarf	English Dwarf trifoliate	N6V_ENGLISHDWARF	Online	Accession		English Dwarf
+Trifoliate orange	V	Benecke	Beneckie|Benecke trifoliate	N6V_BENECKE	Online	Accession		Benecke
+Trifoliate orange	V	Webber-Fawcett #22	Webber-Fawcett 22|Webber-Fawcett #22 trifoliate	N6V_WEBBERFAWCETT22	Online	Accession		Webber-Fawcett #22
+Pomelo	R	Carrizo	Carrizo citrange|Citranž Carrizo	N5R_CHANDLER	Online	Rootstocks of accession		Carrizo
+Pomelo	R	C35	C-35|C 35|C35 citrange	N5R_CHANDLER	Online	Rootstocks of accession		C35
+Citron	R	Alemow	Citrus macrophylla	N5R_DIAMANTE	Online	Rootstock of accession		Alemow
+Citron	R	Lastne korenine	Own roots|Own-rooted|Wurzelecht	N5R_ETROG	Online	Ritual trees grown on own roots		Lastne korenine
+Bergamot	R	Grenki pomarančevec	Citrus aurantium|Sour orange|Bitterorange|Pomeranze	N5R_BERGAMOT	Online	Experimental graft rootstocks		Grenki pomarančevec
+Bergamot	R	Carrizo	Carrizo citrange|Citranž Carrizo	N5R_BERGAMOT	Online	Experimental graft rootstocks		Carrizo
+Bergamot	R	Trolistna divja pomaranča	Poncirus trifoliata|Citrus trifoliata|Trifoliate orange|Dreiblättrige Orange|Bitterzitrone|Trilistni citronovec|Trolistni citronovec|sibirska limona	N5R_BERGAMOT	Online	Experimental graft rootstocks		Trolistna divja pomaranča
+Bergamot	R	Alemow	Citrus macrophylla	N5R_BERGAMOT	Online	Experimental graft rootstocks		Alemow
+Bergamot	R	Volkameriana	Volkamer lemon|Citrus volkameriana|Volkamer-Zitrone	N5R_BERGAMOT	Online	Experimental graft rootstocks		Volkameriana
+Bergamot	R	Troyer	Troyer citrange|Citranž Troyer	N5R_BERGAMOT	Online	Experimental graft rootstocks		Troyer
+Bitter orange	R	Carrizo	Carrizo citrange|Citranž Carrizo	N5R_SEVILLE	Online	Rootstocks of accession		Carrizo
+Bitter orange	R	C35	C-35|C 35|C35 citrange	N5R_SEVILLE	Online	Rootstocks of accession		C35
+Calamondin	R	Lastne korenine	Own roots|Own-rooted|Wurzelecht	N5R_CALAMONDIN	Online	Rootstocks of accession		Lastne korenine
+Trifoliate orange	R	Carrizo	Carrizo citrange|Citranž Carrizo	N6R_POMEROY	Online	Rootstocks of accession		Carrizo
+Trifoliate orange	R	C35	C-35|C 35|C35 citrange	N6R_POMEROY	Online	Rootstocks of accession		C35
+Strawberry guava	R	Lastne korenine	Own roots|Own-rooted|Wurzelecht	RTSTGU	Online	Propagation		Seed or air layering
+Cas guava	R	Lastne korenine	Own roots|Own-rooted|Wurzelecht	RTCASGU	Online	Seedling accession		Seed-grown plant
+Table grape	V	Barbera		RAJ2021	2021	Appendix 2		Barbera
+Table grape	V	Bela žlahtnina	Chasselas blanc|Gutedel|Chasselas|Chasselas doré|Chasselas Doré de Fontainebleau	RAJ2021	2021	Appendix 2		Bela žlahtnina
+Table grape	V	Beli pinot	Pinot blanc|Pinot bianco|Weissburgunder|Weißer Burgunder	RAJ2021	2021	Appendix 2		Beli pinot
+Table grape	V	Cabernet Franc		RAJ2021	2021	Appendix 2		Cabernet franc
+Table grape	V	Cabernet Sauvignon		RAJ2021	2021	Appendix 2		Cabernet sauvignon
+Table grape	V	Chardonnay		RAJ2021	2021	Appendix 2		Chardonnay
+Table grape	V	Cipro	Likvor|Muškat ruža|Rdeča muškateljka|Rdeči muškat	RAJ2021	2021	Appendix 2		Cipro		F	https://ekoci.si/wp-content/uploads/2015/02/Opis-avtohtonih-in-tradicionalnih-sort31.pdf
+Table grape	V	Dornfelder		RAJ2021	2021	Appendix 2		Dornfelder
+Table grape	V	Fleurtai		RAJ2021	2021	Appendix 2		Fleurtai
+Table grape	V	Gamay		RAJ2021	2021	Appendix 2		Gamay
+Table grape	V	Glera		RAJ2021	2021	Appendix 2		Glera
+Table grape	V	Johanniter		RAJ2021	2021	Appendix 2		Johanniter
+Table grape	V	Kerner		RAJ2021	2021	Appendix 2		Kerner
+Table grape	V	Klarnica		RAJ2021	2021	Appendix 2		Klarnica
+Table grape	V	Kraljevina	Königstraube	RAJ2021	2021	Appendix 2		Kraljevina
+Table grape	V	Laški rizling	Graševina|Riesling italico|Welschriesling	RAJ2021	2021	Appendix 2		Laški rizling
+Table grape	V	Maločrn	Picolla nera|Piccola nera	RAJ2021	2021	Appendix 2		Maločrn
+Table grape	V	Malvazija	Malvasia Istriana	RAJ2021	2021	Appendix 2		Malvazija
+Table grape	V	Marselan		RAJ2021	2021	Appendix 2		Marselan
+Table grape	V	Merlot	Merlot Noir	RAJ2021	2021	Appendix 2		Merlot
+Table grape	V	Merlot kanthus		RAJ2021	2021	Appendix 2		Merlot kanthus
+Table grape	V	Modra frankinja	Blaufränkisch|Frankinja|Frankovka	RAJ2021	2021	Appendix 2		Modra frankinja
+Table grape	V	Modri pinot	Blauburgunder|Blauer Spätburgunder|Pinot Nero|Pinot noir	RAJ2021	2021	Appendix 2		Modri pinot
+Table grape	V	Monarch		RAJ2021	2021	Appendix 2		Monarch
+Table grape	V	Muscaris		RAJ2021	2021	Appendix 2		Muscaris
+Table grape	V	Muškat ottonel	Muscat Ottonel|Moscato Ottonel	RAJ2021	2021	Appendix 2		Muškat ottonel
+Table grape	V	Pergolin		RAJ2021	2021	Appendix 2		Pergolin
+Table grape	V	Pikolit	Picolit	RAJ2021	2021	Appendix 2		Pikolit		F	https://ishs.org/ishs-article/603_59/
+Table grape	V	Pinela	Pinella	RAJ2021	2021	Appendix 2		Pinela
+Table grape	V	Pokalca	Črna rebula|Pokalza|Ribolla nera|Scioppettino|Schioppettino	RAJ2021	2021	Appendix 2		Pokalca
+Table grape	V	Poljšakica		RAJ2021	2021	Appendix 2		Poljšakica
+Table grape	V	Portugalka	Blauer Portugieser|Portoghese	RAJ2021	2021	Appendix 2		Portugalka
+Table grape	V	Ranfol	Štajerska belina	RAJ2021	2021	Appendix 2		Ranfol
+Table grape	V	Ranina	Bouvier|Bouviertraube|Radgonska ranina	RAJ2021	2021	Appendix 2		Ranina
+Table grape	V	Rdeča žlahtnina	Chasselas Rose|Roter Gutedel	RAJ2021	2021	Appendix 2		Rdeča žlahtnina
+Table grape	V	Rebula	Ribolla Gialla|Ribolla|Ribuele	RAJ2021	2021	Appendix 2		Rebula
+Table grape	V	Refošk	Refosco|Refosco d' Istria	RAJ2021	2021	Appendix 2		Refošk
+Table grape	V	Renski rizling	Rheinriesling|Riesling|Weisser Riesling	RAJ2021	2021	Appendix 2		Renski rizling
+Table grape	V	Rizvanec	Müller-Thurgau	RAJ2021	2021	Appendix 2		Rizvanec
+Table grape	V	Rumeni muškat (Moscato Bianco)	Gelber Muskateller|Muscat a petits grains|Moscato bianco|Muscat blanc de frontignan|Muscat Blanc à Petits Grains	RAJ2021	2021	Appendix 2		Rumeni muškat
+Table grape	V	Rumeni plavec		RAJ2021	2021	Appendix 2		Rumeni plavec
+Table grape	V	Sauvignon Blanc	Sauvignon blanc	RAJ2021	2021	Appendix 2		Sauvignon
+Table grape	V	Scheurebe		RAJ2021	2021	Appendix 2		Scheurebe
+Table grape	V	Sivi pinot	Pinot grigio|Pinot gris|Ruländer	RAJ2021	2021	Appendix 2		Sivi pinot
+Table grape	V	Solaris		RAJ2021	2021	Appendix 2		Solaris
+Table grape	V	Soreli		RAJ2021	2021	Appendix 2		Soreli
+Table grape	V	Souvignier gris		RAJ2021	2021	Appendix 2		Souvignier gris
+Table grape	V	Syrah	Shiraz	RAJ2021	2021	Appendix 2		Syrah
+Table grape	V	Šentlovrenka	Saint Laurent	RAJ2021	2021	Appendix 2		Šentlovrenka
+Table grape	V	Šipon	Furmint	RAJ2021	2021	Appendix 2		Šipon
+Table grape	V	Tannat		RAJ2021	2021	Appendix 2		Tannat
+Table grape	V	Dišeči traminec	Dišeči traminec|Gewürztraminer|Rdeči traminec|Roter traminer|Traminer	RAJ2021	2021	Appendix 2		Traminec
+Table grape	V	Verduc		RAJ2021	2021	Appendix 2		Verduc
+Table grape	V	Viognier		RAJ2021	2021	Appendix 2		Viognier
+Table grape	V	Vitovska grganja	Grganja|Vitouska|Vitovska	RAJ2021	2021	Appendix 2		Vitovska grganja
+Table grape	V	Zelen		RAJ2021	2021	Appendix 2		Zelen
+Table grape	V	Zeleni silvanec	Grüner silvaner|Sylvaner	RAJ2021	2021	Appendix 2		Zeleni silvanec
+Table grape	V	Zeleni sauvignon	Sauvignonasse|Friulano|Tocai Friulano	RAJ2021	2021	Appendix 2		Zeleni sauvignon
+Table grape	V	Zweigelt	Rotburger	RAJ2021	2021	Appendix 2		Zweigelt
+Table grape	V	Žametovka	Kavčina|Kölner Blauer|Žametna črnina	RAJ2021	2021	Appendix 2		Žametovka
+Table grape	V	Bela jurka	Bela jorka	SAD_JUR		Variety profile		Bela jurka
+Table grape	V	Bela šmarnica	Noah|Šmarnica	SAD_SHM		Variety profile		Bela šmarnica
+Table grape	V	Galahad		SAD_GAL		Variety profile		Galahad
+Table grape	V	Jupiter	Arkansas 1985	SAD_JUP		Variety profile		Jupiter
+Table grape	V	Lakemont	Lakemont Seedless|New York 15305	SAD_CORN		Variety profile		Lakemont
+Table grape	V	Mia		SAD_MIA		Variety profile		Mia
+Table grape	V	New York Muscat	Muškat New York|NY Muscat|N.Y. Muscat	SAD_NYM		Variety profile		New York Muscat
+Table grape	V	Plavi Francoz	Modri Francoz	SAD_PLA		Variety profile		Plavi Francoz
+Table grape	V	Pološki muškat	Pölöskei muskotály|Poloskei Muskotaly|Peleski Muskat	SAD_POL		Variety profile		Pološki muškat
+Table grape	V	Reliance	Reliance Seedless	SAD_CORN		Variety profile		Reliance
+Table grape	V	St. Martin	St Martin	SAD_STM		Variety profile		St. Martin
+Table grape	V	Stock Blue	3 Stock Blue	SAD_STK		Variety profile		Stock Blue
+Table grape	V	Talisman	Talizman|Kesha-1|Kesha 1	SAD_TAL		Variety profile		Talisman		F	https://repository.utm.md/bitstream/handle/5014/23540/JAS-2019-N2-p60-66.pdf?sequence=1#page=1
+Table grape	V	Tereza	Teréz|Terez	SAD_TER		Variety profile		Tereza
+Table grape	V	Venus	Venus Seedless	SAD_CORN		Variety profile		Venus
+Table grape	V	Bela jurka		SAD_OFFER	2026	Grapevine assortment		Bela jurka
+Table grape	V	Bela šmarnica		SAD_OFFER	2026	Grapevine assortment		Bela šmarnica
+Table grape	V	Galahad		SAD_OFFER	2026	Grapevine assortment		Galahad
+Table grape	V	Jupiter		SAD_OFFER	2026	Grapevine assortment		Jupiter
+Table grape	V	Lakemont		SAD_OFFER	2026	Grapevine assortment		Lakemont
+Table grape	V	Mia		SAD_OFFER	2026	Grapevine assortment		Mia
+Table grape	V	New York Muscat		SAD_OFFER	2026	Grapevine assortment		New York Muscat
+Table grape	V	Plavi Francoz		SAD_OFFER	2026	Grapevine assortment		Plavi Francoz
+Table grape	V	Pološki muškat		SAD_OFFER	2026	Grapevine assortment		Pološki muškat
+Table grape	V	Reliance		SAD_OFFER	2026	Grapevine assortment		Reliance
+Table grape	V	St. Martin		SAD_OFFER	2026	Grapevine assortment		St. Martin
+Table grape	V	Stock Blue		SAD_OFFER	2026	Grapevine assortment		Stock Blue
+Table grape	V	Talisman		SAD_OFFER	2026	Grapevine assortment		Talisman
+Table grape	V	Tereza		SAD_OFFER	2026	Grapevine assortment		Tereza
+Table grape	V	Venus		SAD_OFFER	2026	Grapevine assortment		Venus
+Table grape	V	Bela šmarnica		SAD_NOAH_EU		Article 81		Noah
+Table grape	V	Bela šmarnica		SAD_NOAH_NAME	2007	p. 92		Noah
+Table grape	V	Refošk	Teran|Terrano	RAJ_GENO_TERAN	2020	Refošk / Teran / Terrano		Refošk
+Table grape	V	Refošk	Teranovka	RAJ_FRAN_TERAN		Refošk / teranovka		Refošk

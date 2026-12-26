@@ -18,10 +18,32 @@ namespace Orchard
         static readonly Suggestion allSpecies=new Suggestion("All fruit species"){Category="All plants"};
         readonly TextBox field,species;
         readonly Button arrow;
+        readonly Palette palette;
+        readonly TextBlock sexBadge,parthenoBadge;
+        internal TextBlock SexBadge {get{return sexBadge;}}
+        internal TextBlock ParthenoBadge {get{return parthenoBadge;}}
+        void UpdateSexBadge()
+        {
+            if(sexBadge==null) return;
+            string sex=catalog.SexFor(species.Text,field.Text);
+            bool parthenocarpic=catalog.ParthenocarpyFor(species.Text,field.Text);
+            sexBadge.Text=CultivarSex.Glyph(sex,false);
+            sexBadge.Visibility=sex==""?Visibility.Collapsed:Visibility.Visible;
+            sexBadge.Width=sex.EndsWith("?")?29:20;
+            sexBadge.Foreground=palette.SexBrush(sex);
+            sexBadge.ToolTip=sex==""?null:CultivarSex.Label(sex);
+            parthenoBadge.Visibility=parthenocarpic?Visibility.Visible:Visibility.Collapsed;
+            parthenoBadge.ToolTip=parthenocarpic?CultivarSex.ParthenocarpyLabel(true):null;
+            System.Windows.Automation.AutomationProperties.SetName(sexBadge,CultivarSex.Label(sex));
+            System.Windows.Automation.AutomationProperties.SetName(parthenoBadge,CultivarSex.ParthenocarpyLabel(parthenocarpic));
+            System.Windows.Automation.AutomationProperties.SetHelpText(field,CultivarSex.ReproductiveLabel(sex,parthenocarpic));
+            field.Padding=new Thickness(11,8,35+(sex==""?0:sexBadge.Width+4)+(parthenocarpic?19:0),8);
+        }
         internal void Translate()
         {
             arrow.ToolTip=Lang.T("Browse suggestions (Alt+Down)");
             System.Windows.Automation.AutomationProperties.SetName(arrow,Lang.T(kind=="S"?"Browse species":kind=="V"?"Browse varieties":"Browse rootstocks"));
+            UpdateSexBadge();
         }
         readonly string kind;
         readonly Catalog catalog;
@@ -30,13 +52,14 @@ namespace Orchard
         readonly ListBox menu=new ListBox{MaxHeight=237,BorderThickness=new Thickness(0),Focusable=false,HorizontalContentAlignment=HorizontalAlignment.Stretch};
         readonly TextBlock hint=new TextBlock{FontSize=12,Margin=new Thickness(9,7,9,7),TextWrapping=TextWrapping.Wrap};
         bool ignore;
-        string query;
+        string query, committedText;
         readonly Func<string,bool> confirm;
+        internal Func<string> GrapeFilter;
         public bool Visible {get{return popup.IsOpen;}}
         public void Close() {popup.IsOpen=false;}
         public SuggestBox(Palette theme,Window win,TextBox input,TextBox fruit,string type,Store data,Func<string,bool> ask)
         {
-            field=input; species=fruit; kind=type; store=data; catalog=data.Catalog; confirm=ask;
+            field=input; species=fruit; kind=type; store=data; catalog=data.Catalog; confirm=ask; palette=theme;
             var parent=(Panel)input.Parent;
             int index=parent.Children.IndexOf(input);
             parent.Children.RemoveAt(index);
@@ -48,6 +71,21 @@ namespace Orchard
                 Margin=new Thickness(0,4,4,4),BorderThickness=new Thickness(0),Padding=new Thickness(0),Background=Brushes.Transparent,
                 Content=new TextBlock{FontFamily=new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"),Text="\uE70D",FontSize=13},
                 ToolTip="Browse suggestions (Alt+Down)"};
+            if(kind=="V") {
+                sexBadge=new TextBlock{FontFamily=new FontFamily("Segoe UI Symbol"),
+                    FontSize=17,FontWeight=FontWeights.SemiBold,HorizontalAlignment=HorizontalAlignment.Right,
+                    VerticalAlignment=VerticalAlignment.Center,TextAlignment=TextAlignment.Center,
+                    Width=20,Visibility=Visibility.Collapsed};
+                parthenoBadge=new TextBlock{Text="P",FontFamily=new FontFamily("Segoe UI"),FontSize=12,
+                    FontWeight=FontWeights.SemiBold,Foreground=theme["Muted"],VerticalAlignment=VerticalAlignment.Center,
+                    TextAlignment=TextAlignment.Center,Width=15,Margin=new Thickness(4,0,0,0),Visibility=Visibility.Collapsed};
+                var badges=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right,
+                    VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,0,36,0)};
+                badges.Children.Add(sexBadge); badges.Children.Add(parthenoBadge);
+                container.Children.Add(badges);
+                input.TextChanged+=(s,e)=>UpdateSexBadge();
+                species.TextChanged+=(s,e)=>UpdateSexBadge();
+            }
             Translate();
             container.Children.Add(arrow);
             var body=new DockPanel();
@@ -83,12 +121,13 @@ namespace Orchard
                 e.Handled=true;
                 Remove(button.DataContext as Suggestion);
             }));
-            arrow.Click+=(s,e)=>{
-                if(Visible) { Close(); return; }
-                input.Focus(); input.SelectAll(); Open("");
+            arrow.Click+=(s,e)=>ToggleBrowse();
+            input.TextChanged+=(s,e)=>{
+                if(ignore) return;
+                committedText=input.IsKeyboardFocusWithin?null:input.Text;
+                if(input.IsKeyboardFocusWithin && input.IsVisible && input.IsEnabled) Open(input.Text);
             };
-            input.TextChanged+=(s,e)=>{ if(!ignore && input.IsKeyboardFocused && input.IsVisible && input.IsEnabled) Open(input.Text); };
-            input.LostKeyboardFocus+=(s,e)=>Close();
+            input.IsKeyboardFocusWithinChanged+=(s,e)=>{ if(!input.IsKeyboardFocusWithin) Close(); };
             input.IsVisibleChanged+=(s,e)=>{ if(!input.IsVisible) Close(); };
             input.PreviewKeyDown+=(s,e)=>{
                 var key=e.Key==Key.System?e.SystemKey:e.Key;
@@ -97,7 +136,7 @@ namespace Orchard
                     Remove(menu.SelectedItem as Suggestion);
                 } else if(key==Key.Down || key==Key.Up) {
                     e.Handled=true;
-                    if(!Visible || Keyboard.Modifiers==ModifierKeys.Alt) Open(Keyboard.Modifiers==ModifierKeys.Alt?"":input.Text);
+                    if(!Visible || Keyboard.Modifiers==ModifierKeys.Alt) Open(Keyboard.Modifiers==ModifierKeys.Alt?BrowseText():input.Text);
                     if(menu.Items.Count==0) return;
                     int i=menu.SelectedIndex;
                     menu.SelectedIndex=key==Key.Down?Math.Min(i+1,menu.Items.Count-1):(i<=0?menu.Items.Count-1:i-1);
@@ -135,8 +174,29 @@ namespace Orchard
         internal void Accept(Suggestion choice)
         {
             ignore=true;
-            try { Close(); field.Text=choice==allSpecies?"":choice.DisplayName; field.Focus(); field.CaretIndex=field.Text.Length; }
+            try { Close(); field.Text=choice==allSpecies?"":choice.DisplayName; committedText=field.Text; field.Focus(); field.CaretIndex=field.Text.Length; }
             finally { ignore=false; }
+        }
+        // Browsing an accepted value may show the whole list; reopening an
+        // unfinished search must never silently discard the query.
+        internal string BrowseText()
+        {
+            string text=field.Text;
+            if(String.IsNullOrWhiteSpace(text)) return "";
+            if(text==committedText && Suggestions(text).Exists(o=>
+                String.Equals(o.DisplayName,text,StringComparison.OrdinalIgnoreCase) ||
+                String.Equals(o.Name,text,StringComparison.OrdinalIgnoreCase))) return "";
+            return text;
+        }
+        internal int VisibleResultCount { get { return menu.Items.Count; } }
+        internal string ActiveQuery { get { return query; } }
+        internal void ToggleBrowse()
+        {
+            if(Visible) { Close(); return; }
+            string text=BrowseText();
+            field.Focus();
+            if(text=="") field.SelectAll();
+            Open(text);
         }
         internal List<Suggestion> Suggestions(string text)
         {
@@ -148,6 +208,11 @@ namespace Orchard
             if(kind=="R" && !catalog.ShowsRootstock(species.Text)) return new List<Suggestion>();
             var results=catalog.Search(species.Text,kind,text,store.UserOptions);
             if(kind=="V") {
+                string filter=GrapeFilter==null?"":GrapeFilter();
+                if(catalog.IsGrapevine(species.Text) && filter!="") {
+                    results.RemoveAll(o=>!o.MatchesGrapeUse(filter));
+                    return results;
+                }
                 int rank=seedling.Rank(Catalog.Fold(text));
                 if(rank==0) results.Insert(0,seedling);
                 else if(rank<99) results.Add(seedling);
@@ -192,8 +257,19 @@ namespace Orchard
             boxes.Add(new SuggestBox(theme,win,Input("SpeciesFilter"),fruit,"S",db,Ask));
             boxes.Add(new SuggestBox(theme,win,fruit,fruit,"S",db,Ask));
             boxes.Add(new SuggestBox(theme,win,Input("VarietyInput"),fruit,"V",db,Ask));
+            boxes[2].GrapeFilter=()=>grapeFilter;
+            var grapeUsage=UI<ComboBox>("GrapeUsageFilter");
+            grapeUsage.SelectionChanged+=(s,e)=>{
+                var selected=e.AddedItems.Count>0?e.AddedItems[0] as ComboBoxItem:null;
+                string code=selected==null?null:selected.Tag as string;
+                if(code!=null) SetGrapeFilter(code=="A"?"":code);
+            };
             boxes.Add(new SuggestBox(theme,win,Input("RootInput"),fruit,"R",db,Ask));
-            UI<ScrollViewer>("EditScroll").ScrollChanged+=(s,e)=>{if(e.VerticalChange!=0) CloseSuggestions();};
+            var editScroll=UI<ScrollViewer>("EditScroll");
+            editScroll.ScrollChanged+=(s,e)=>{
+                // Nested TextBox content scrolling during typing is not editor scrolling.
+                if(ReferenceEquals(e.OriginalSource,editScroll) && e.VerticalChange!=0) CloseSuggestions();
+            };
             Click("References",()=>References(true));
             Click("CloseLibrary",()=>References(false));
             Click("Open2022",()=>OpenPDF(2022));

@@ -90,14 +90,28 @@ namespace Orchard
         public static string Fruit(string value)
         {
             string name;
+            if(value!=null && (String.Equals(value,"Table grape",StringComparison.OrdinalIgnoreCase) ||
+                String.Equals(value,"Grapevine",StringComparison.OrdinalIgnoreCase) ||
+                String.Equals(value,"Namizno grozdje",StringComparison.OrdinalIgnoreCase) ||
+                String.Equals(value,"Vinska trta",StringComparison.OrdinalIgnoreCase) ||
+                String.Equals(value,"Tafeltraube",StringComparison.OrdinalIgnoreCase) ||
+                String.Equals(value,"Weinrebe",StringComparison.OrdinalIgnoreCase)))
+                return Translated?Current.Fruit["Table grape"]:"Grapevine";
             return Translated && value!=null && Current.Fruit.TryGetValue(value,out name)?name:value;
         }
-        public static string Variety(string value) { return value==SuggestBox.ChanceSeedling?T(value):value; }
+        // Capitalize the visible cultivar/rootstock label only. Preserve the
+        // exact stored name, historical citation, acronym and cultivar code.
+        public static string InitialCapital(string value)
+        {
+            if(String.IsNullOrEmpty(value) || !Char.IsLower(value[0])) return value;
+            return Char.ToUpperInvariant(value[0])+value.Substring(1);
+        }
+        public static string Variety(string value) { return InitialCapital(value==SuggestBox.ChanceSeedling?T(value):value); }
         // Keep the existing catalog value on disk across all interface languages.
         public const string OwnRoots="Lastne korenine";
         public static string Rootstock(string value)
         {
-            return value==OwnRoots?T("Own roots")+" "+T("(ungrafted)"):Special(value);
+            return InitialCapital(value==OwnRoots?T("Own roots")+" "+T("(ungrafted)"):Special(value));
         }
         public static string StoredRootstock(string value)
         {

@@ -1,4 +1,4 @@
-My Garden Planner 0.9.1 for Windows 11
+My Garden Planner 0.9.2 for Windows 11
 
 Getting started
 The top bar shows the running version beside My Garden Planner.
@@ -8,7 +8,7 @@ in a folder where you have permission to save files. Keep
 Catalog and references beside the executable. WebView2 bridge DLLs are stored in Data after first start; incoming releases can stage them beside the EXE. The app stores My Orchard.assets.zip under Data after first start; it contains offline images and search indexes and is excluded from journal backups. A new release may initially place it beside the EXE for compatibility.
 
 Upgrading from 0.9.0 or earlier
-Install 0.9.1 manually. Older versions check downloads against the
+Install 0.9.2 manually (or 0.9.1 as an intermediate step). Older versions check downloads against the
 previous GitHub repository address. Use Backups > Export backup in
 the old app, then close it. Save any custom catalog files separately.
 Extract the new ZIP to a separate writable folder. Open My Garden
@@ -65,6 +65,10 @@ Adding and editing plants
   press Shift+Delete. Confirm to remove only the suggestion. Existing
   plant records and built-in choices are unchanged.
 • Variety and Rootstock suggestions depend on the selected fruit species.
+  For documented kiwi, kiwiberry, sea buckthorn, pistachio, carob, persimmon
+  and grapevine cultivars, a small blue ♂, rose ♀ or two-color ⚥ appears beside the
+  name. A question mark indicates uncertain or unknown sex; P marks
+  documented parthenocarpy, independently of sex. Hover for localization.
   Changing the variety does not restrict the rootstock list. Suggestions
   do not indicate graft compatibility. Rootstock is hidden for some species,
   including currants and cranberries. Hidden rootstocks are not saved.
@@ -85,7 +89,12 @@ Adding and editing plants
   the suggestions. Press Enter to select one or Tab to accept the highlighted
   entry and move to the next field. To keep your own text, press Esc without
   selecting a suggestion. If you do not know the rootstock, choose Unknown.
-  Hover over a suggestion to see its sources.
+  As you type, suggestions open and filter automatically. Hover over a
+  suggestion to see its sources.
+• For Grapevine, use the compact selector near Variety to show All, Table,
+  Wine or Both. The catalog has 189 cultivar choices. For all 60 Slovenian
+  vine selection cultivars, the reference details show recommended and
+  permitted regions as listed in the supplied Appendix 2.
 • Choose Planned for a tree you intend to plant or Planted for a tree
   already in the ground.
 • Select Save plant or press Ctrl+S to save the record. To update a tree,
@@ -151,7 +160,7 @@ Finding plants and varieties
   than one word to search across fields. For example, try Gala M9.
 
 Plant card images
-All 75 catalog species have AI-generated header illustrations (ChatGPT,
+All 106 catalog species have AI-generated header illustrations (ChatGPT,
 December 2026). Custom species use the orchard illustration. A matching
 cultivar photograph appears separately below the variety details. Hover
 over an image for its source. Your personal photos stay in Photos.
@@ -171,7 +180,7 @@ file you imported stays intact.
 
 Updates
 The app quietly checks GitHub Releases when it starts. In Settings,
-choose Check now to check manually. A circled red arrow by the Settings icon
+select the circular arrow to check manually. A red dot on Settings and beside Updates
 indicates a newer version. Update now shows release notes and requests
 confirmation before downloading. When a smaller package is available
 for the installed version, only changed distribution files are downloaded.
