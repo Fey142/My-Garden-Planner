@@ -34,6 +34,7 @@
 !/src/Slovenian.tsv
 !/src/German.tsv
 !/src/Rootstocks.tsv
+!/src/CultivarNames.tsv
 !/src/Descriptions.de.tsv
 !/src/Descriptions.sl.tsv
 !/src/PlantingDate.cs

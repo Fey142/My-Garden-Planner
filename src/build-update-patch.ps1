@@ -8,22 +8,25 @@
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-if($BaseVersion -notmatch '^\d+\.\d+\.\d+$' -or $TargetVersion -notmatch '^\d+\.\d+\.\d+$' -or [version]$BaseVersion -ge [version]$TargetVersion){throw 'Invalid patch version range.'}
-if([IO.Path]::GetFileName($BaseZip) -cnotin @("My-Orchard-$BaseVersion-Windows.zip","My-Orchard-$BaseVersion-Windows-split.zip") -or [IO.Path]::GetFileName($TargetZip) -cnotin @("My-Orchard-$TargetVersion-Windows.zip","My-Orchard-$TargetVersion-Windows-split.zip")){throw 'Use the verified full release archives, not an installed orchard.'}
+if($BaseVersion -notmatch '^\d+\.\d+\.\d+$' -or $TargetVersion -notmatch '^\d+\.\d+\.\d+$' -or [version]$BaseVersion -lt [version]"0.9.1" -or [version]$BaseVersion -ge [version]$TargetVersion){throw 'Invalid patch version range.'}
+if([IO.Path]::GetFileName($BaseZip) -cne "My-Garden-Planner-$BaseVersion-Windows.zip" -or [IO.Path]::GetFileName($TargetZip) -cne "My-Garden-Planner-$TargetVersion-Windows.zip"){throw 'Use the verified full release archives, not an installed orchard.'}
 $required=@(Get-Content -LiteralPath (Join-Path $PSScriptRoot 'distribution-files.txt') -Encoding UTF8)
 if(!$required.Count -or ($required | Sort-Object -Unique).Count -ne $required.Count){throw 'Invalid distribution file list.'}
 foreach($entry in $required){
     if($entry -notmatch '^(?:Catalog/|references/(?:fruit-icons/)?)?[^/:\\]+$' -or $entry -match '[. ]$'){throw "Invalid distribution path: $entry"}
 }
-function Get-Distribution($archive,[bool]$legacyCatalog){
-    $expected=if($legacyCatalog){$required -replace '^Catalog/variety-details[.]tsv$','Catalog/saskatoon-details.tsv'}else{$required}
+function Get-Distribution($archive){
+    $expected=$required
     if($archive.Entries.Count -ne $expected.Count){throw 'Unexpected entry count.'}
     $map=[Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
     $hash=[Security.Cryptography.SHA256]::Create()
     try {
         foreach($entry in $archive.Entries){
-            if(!$entry.FullName.StartsWith('My Orchard/',[StringComparison]::Ordinal)){throw 'Invalid archive root.'}
-            $name=$entry.FullName.Substring(11)
+            $prefix='My Garden Planner/'
+            if(!$entry.FullName.StartsWith($prefix,[StringComparison]::Ordinal)){throw 'Invalid archive root.'}
+            $name=$entry.FullName.Substring($prefix.Length)
+            if($name -ceq 'My Orchard.exe'){throw 'Legacy executable in branded package.'}
+            if($name -ceq 'My Garden Planner.exe'){$name='My Orchard.exe'} # stable internal allowlist key
             if($name -cnotin $expected -or $map.ContainsKey($name) -or (($entry.ExternalAttributes -shr 16) -band 0xf000) -eq 0xa000 -or ($entry.ExternalAttributes -band 0x400)){throw 'Unexpected archive entry.'}
             $from=$entry.Open()
             try {$digest=[BitConverter]::ToString($hash.ComputeHash($from)).Replace('-','').ToLowerInvariant()} finally {$from.Dispose()}
@@ -35,8 +38,8 @@ function Get-Distribution($archive,[bool]$legacyCatalog){
 $base=[IO.Compression.ZipFile]::OpenRead((Resolve-Path -LiteralPath $BaseZip).Path)
 $target=[IO.Compression.ZipFile]::OpenRead((Resolve-Path -LiteralPath $TargetZip).Path)
 try{
-    $old=Get-Distribution $base ([version]$BaseVersion -lt [version]"0.9.1")
-    $new=Get-Distribution $target $false
+    $old=Get-Distribution $base
+    $new=Get-Distribution $target
     $changed=@($required|Where-Object {!$old.ContainsKey($_) -or $old[$_].Hash -ne $new[$_].Hash})
     if('My Orchard.exe' -cnotin $changed){throw 'Expected a changed executable in the target release.'}
     $manifest=@("my-orchard-patch-v1`t$BaseVersion`t$TargetVersion")
@@ -46,7 +49,7 @@ try{
         $manifest+=($item.Hash+"`t"+$item.Length.ToString([Globalization.CultureInfo]::InvariantCulture)+"`t"+$flag+"`t"+$name)
     }
     $dir=(Resolve-Path -LiteralPath $OutputDirectory).Path
-    $filename="My-Orchard-$BaseVersion-to-$TargetVersion-Update.zip"
+    $filename="My-Garden-Planner-$BaseVersion-to-$TargetVersion-Update.zip"
     $patch=Join-Path $dir $filename
     $stream=[IO.File]::Open($patch,[IO.FileMode]::CreateNew)
     try{

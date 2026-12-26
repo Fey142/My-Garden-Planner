@@ -9,7 +9,7 @@ Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 if($Version -notmatch '^\d+\.\d+\.\d+$'){throw 'Invalid release version.'}
 if([bool]$BaseZip -ne [bool]$BaseVersion){throw 'Supply both BaseZip and BaseVersion or neither.'}
-if($BaseVersion -and ($BaseVersion -notmatch '^\d+\.\d+\.\d+$' -or [version]$BaseVersion -ge [version]$Version)){throw 'Invalid base release version.'}
+if($BaseVersion -and ($BaseVersion -notmatch '^\d+\.\d+\.\d+$' -or [version]$BaseVersion -lt [version]"0.9.1" -or [version]$BaseVersion -ge [version]$Version)){throw 'Invalid base release version.'}
 $root=(Resolve-Path -LiteralPath (Split-Path $PSScriptRoot)).Path
 $output=(Resolve-Path -LiteralPath $OutputDirectory).Path
 $exe=Join-Path $root 'My Garden Planner.exe'
@@ -28,20 +28,19 @@ foreach($name in $required){
     $inputs[$name]=$resolved
     $hashes[$name]=(Get-FileHash -LiteralPath $resolved -Algorithm SHA256).Hash
 }
-$legacy=Join-Path $output "My-Orchard-$Version-Windows.zip"
 $branded=Join-Path $output "My-Garden-Planner-$Version-Windows.zip"
 $checks=Join-Path $output 'SHA256SUMS.txt'
-$expected=@($legacy,$branded,$checks)
-if($BaseZip){$expected+=Join-Path $output "My-Orchard-$BaseVersion-to-$Version-Update.zip"}
+$expected=@($branded,$checks)
+if($BaseZip){$expected+=Join-Path $output "My-Garden-Planner-$BaseVersion-to-$Version-Update.zip"}
 foreach($p in $expected){if(Test-Path -LiteralPath $p){throw "Output already exists: $p"}}
-function Write-Distribution([string]$path,[bool]$newBrand){
+function Write-Distribution([string]$path){
     $stream=[IO.File]::Open($path,[IO.FileMode]::CreateNew)
     try{
         $a=New-Object IO.Compression.ZipArchive($stream,[IO.Compression.ZipArchiveMode]::Create,$true)
         try{
             foreach($name in $required){
-                $entryName=if($newBrand -and $name -eq 'My Orchard.exe'){'My Garden Planner.exe'}else{$name}
-                $prefix=if($newBrand){'My Garden Planner/'}else{'My Orchard/'}
+                $entryName=if($name -eq 'My Orchard.exe'){'My Garden Planner.exe'}else{$name}
+                $prefix='My Garden Planner/'
                 $compression=if($name -eq 'My Orchard.assets.zip'){[IO.Compression.CompressionLevel]::NoCompression}else{[IO.Compression.CompressionLevel]::Optimal}
                 $e=[IO.Compression.ZipFileExtensions]::CreateEntryFromFile($a,$inputs[$name],$prefix+$entryName,$compression)
                 $e.ExternalAttributes=0
@@ -52,8 +51,8 @@ function Write-Distribution([string]$path,[bool]$newBrand){
     try{
         if($a.Entries.Count -ne $required.Count){throw 'Distribution entry count mismatch.'}
         foreach($name in $required){
-            $entryName=if($newBrand -and $name -eq 'My Orchard.exe'){'My Garden Planner.exe'}else{$name}
-            $prefix=if($newBrand){'My Garden Planner/'}else{'My Orchard/'}
+            $entryName=if($name -eq 'My Orchard.exe'){'My Garden Planner.exe'}else{$name}
+            $prefix='My Garden Planner/'
             $e=$a.GetEntry($prefix+$entryName)
             if(!$e){throw "Missing file: $name"}
             $sha=[Security.Cryptography.SHA256]::Create();$input=$e.Open()
@@ -62,12 +61,11 @@ function Write-Distribution([string]$path,[bool]$newBrand){
         }
     }finally{$a.Dispose()}
 }
-# Keep the legacy executable name for existing shortcuts and the patch protocol.
-Write-Distribution $legacy $false
-Write-Distribution $branded $true
-$packages=@($branded,$legacy)
+# Only the My Garden Planner branded package is a public release asset.
+Write-Distribution $branded
+$packages=@($branded)
 if($BaseZip){
-    $result= & (Join-Path $PSScriptRoot 'build-update-patch.ps1') -BaseZip $BaseZip -TargetZip $legacy -OutputDirectory $output -BaseVersion $BaseVersion -TargetVersion $Version
+    $result= & (Join-Path $PSScriptRoot 'build-update-patch.ps1') -BaseZip $BaseZip -TargetZip $branded -OutputDirectory $output -BaseVersion $BaseVersion -TargetVersion $Version
     if($result.Bytes -lt $result.FullBytes){$packages+=$result.Patch}else{Write-Warning 'Delta is not smaller than full ZIP; omit it.'}
 }
 $lines=@(foreach($p in $packages){(Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant()+'  '+[IO.Path]::GetFileName($p)})

@@ -6,6 +6,8 @@ Resource	English	Slovenian
 -	Reported male and female reproductive flowers - unconfirmed	Možno dvospolna sorta – nepotrjeno
 -	Cultivar sex unknown	Spol sorte ni znan
 -	Parthenocarpic cultivar - fruit develops without fertilization	Partenokarpna sorta – plodovi se razvijejo brez oploditve
+UiLastChangelog	Last update changelog	Novosti zadnje posodobitve
+-	No release notes for this version.	Za to različico ni opisa sprememb.
 UiUpdates	Updates	Posodobitve
 UiCurrentVersion	Current:	Trenutna:
 UiCheckUpdates	Check for updates	Preveri posodobitve
@@ -317,6 +319,12 @@ UiCultivarPhoto	Cultivar photo	Fotografija sorte
 -	Berries	Jagodičje
 -	Nuts	Lupinarji
 -	Other fruit	Druge sadne vrste
+-	Fruit vines	Sadne vzpenjavke
+-	Citrus	Citrusi
+-	Mediterranean fruit	Sredozemsko sadje
+-	Uncommon temperate fruit	Posebne sadne vrste zmernega pasu
+-	Guavas and relatives	Guave in sorodne vrste
+-	Tropical and subtropical fruit	Tropsko in subtropsko sadje
 -	My species	Moje vrste
 -	Own roots	Lastne korenine
 -	(ungrafted)	(necepljena)

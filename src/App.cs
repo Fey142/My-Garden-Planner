@@ -26,7 +26,7 @@ namespace Orchard
         public string Sex {get;set;}
         public string SexGlyph {get{return CultivarSex.Glyph(Sex);}}
         public string SexTooltip {get{return CultivarSex.Label(Sex);}}
-        public string VarietyLabel {get{return Lang.Variety(Data.Variety);}}
+        public string VarietyLabel {get;set;}
         public string LocationSuffix {get{return String.IsNullOrWhiteSpace(Data.Location)?"":(String.IsNullOrWhiteSpace(Data.Variety)?"":" · ")+Data.Location;}}
         public bool Parthenocarpic {get;set;}
         public string ParthenocarpyGlyph {get{return Parthenocarpic?" P":"";}}
@@ -36,7 +36,7 @@ namespace Orchard
             return Subtitle+(label==""?"":", "+label);
         }}
         public string Subtitle {
-            get { return String.Join(" · ", new[]{Lang.Variety(Data.Variety), Data.Location}.Where(s=>!String.IsNullOrWhiteSpace(s))); }
+            get { return String.Join(" · ", new[]{VarietyLabel, Data.Location}.Where(s=>!String.IsNullOrWhiteSpace(s))); }
         }
         public Brush Dot {get {return Art.Ink(Data.Status=="Planted"?"4B8A53":"DC983A");}}
         internal string Icon;
@@ -57,7 +57,7 @@ namespace Orchard
             AppContext.SetSwitch("Switch.System.Net.DontEnableSchUseStrongCrypto",false);
         }
 
-        internal const string ReleaseVersion="0.9.2";
+        internal const string ReleaseVersion="0.9.3";
         readonly Window win;
         readonly Store db;
         readonly ListBox list;
@@ -277,7 +277,7 @@ namespace Orchard
             var names=StringComparer.CurrentCultureIgnoreCase;
             var rows=source.OrderBy(r=>PlantSortKey(r.Data,order))
                 .ThenBy(r=>catalog.SpeciesSortName(r.Data.Species),names)
-                .ThenBy(r=>r.Data.Variety,names)
+                .ThenBy(r=>r.VarietyLabel,names)
                 .ThenBy(r=>r.Data.Location,names).ToList();
             changing=true;
             list.ItemsSource=rows;
@@ -375,7 +375,7 @@ namespace Orchard
             UI<System.Windows.Shapes.Ellipse>("Dot").Fill=row.Dot;
             Text("Title").Text=Lang.Fruit(current.Species); Text("Title").ToolTip=Text("Title").Text;
             var kind=Text("Kind");
-            string varietyLabel=Lang.Variety(current.Variety), sex=catalog.SexFor(current.Species,current.Variety);
+            string varietyLabel=catalog.VarietyLabel(current.Species,current.Variety), sex=catalog.SexFor(current.Species,current.Variety);
             kind.Text=varietyLabel;
             kind.ToolTip=varietyLabel;
             if(sex!="") {
@@ -711,7 +711,7 @@ namespace Orchard
             loadingPlant=true;
             try {
                 Input("SpeciesInput").Text=Lang.Fruit(original.Species);
-                Input("VarietyInput").Text=Lang.Variety(original.Variety);
+                Input("VarietyInput").Text=catalog.VarietyLabel(original.Species,original.Variety);
                 UpdateRootstock();
                 Input("RootInput").Text=catalog.ShowsRootstock(original.Species)?catalog.RootstockLabel(original.Species,original.Rootstock):"";
                 automaticSeedlingRootstock=original.AutomaticSeedlingRootstock && Input("RootInput").Text==Lang.T(SuggestBox.ChanceSeedling);
@@ -735,11 +735,11 @@ namespace Orchard
         Tree Draft()
         {
             string fruit=catalog.StoredFruit(Input("SpeciesInput").Text.Trim());
-            string variety=Lang.Stored(Input("VarietyInput").Text.Trim(),SuggestBox.ChanceSeedling);
+            string variety=catalog.StoredVariety(fruit,Input("VarietyInput").Text.Trim());
             string root=catalog.StoredRootstock(fruit,Input("RootInput").Text.Trim());
             // Keep the exact original spelling when the displayed value was not edited.
             if(Input("SpeciesInput").Text==Lang.Fruit(original.Species)) fruit=original.Species;
-            if(Input("VarietyInput").Text==Lang.Variety(original.Variety)) variety=original.Variety;
+            if(Input("VarietyInput").Text==catalog.VarietyLabel(original.Species,original.Variety)) variety=original.Variety;
             if(Input("RootInput").Text==catalog.RootstockLabel(original.Species,original.Rootstock)) root=original.Rootstock;
             bool showRootstock=catalog.ShowsRootstock(fruit);
             // Editing a period must not reproject an unchanged geographic location.

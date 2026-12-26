@@ -6,6 +6,8 @@ Resource	English	German
 -	Reported male and female reproductive flowers - unconfirmed	Möglicherweise zwittrige Sorte – unbestätigt
 -	Cultivar sex unknown	Geschlecht der Sorte unbekannt
 -	Parthenocarpic cultivar - fruit develops without fertilization	Parthenokarpe Sorte – Früchte entwickeln sich ohne Befruchtung
+UiLastChangelog	Last update changelog	Änderungen im letzten Update
+-	No release notes for this version.	Für diese Version sind keine Änderungen aufgeführt.
 UiUpdates	Updates	Updates
 UiCurrentVersion	Current:	Aktuell:
 UiCheckUpdates	Check for updates	Nach Updates suchen
@@ -317,6 +319,12 @@ UiCultivarPhoto	Cultivar photo	Sortenfoto
 -	Berries	Beerenobst
 -	Nuts	Schalenobst
 -	Other fruit	Sonstiges Obst
+-	Fruit vines	Kletterobst
+-	Citrus	Zitrusfrüchte
+-	Mediterranean fruit	Mediterranes Obst
+-	Uncommon temperate fruit	Seltene Obstarten der gemäßigten Zone
+-	Guavas and relatives	Guaven und Verwandte
+-	Tropical and subtropical fruit	Tropisches und subtropisches Obst
 -	My species	Eigene Obstarten
 -	Own roots	Wurzelecht
 -	(ungrafted)	(unveredelt)

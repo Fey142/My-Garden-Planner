@@ -1,4 +1,4 @@
-My Garden Planner 0.9.2 — Local catalog
+My Garden Planner 0.9.3 — Local catalog
 
 Editing the catalog
 Catalog tables are UTF-8 plain text files with tab-separated columns.

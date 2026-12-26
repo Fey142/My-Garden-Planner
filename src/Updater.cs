@@ -35,8 +35,7 @@ namespace Orchard
         [DataMember(Name="body")] public string Notes { get; set; }
         [DataMember(Name="assets")] public List<ReleaseAsset> Assets { get; set; }
         internal Version Version { get { return OrchardUpdater.VersionOf(Tag); } }
-        internal string ZipName { get { return "My-Orchard-"+Tag.TrimStart('v','V')+"-Windows.zip"; } }
-        internal string BrandedZipName { get { return "My-Garden-Planner-"+Tag.TrimStart('v','V')+"-Windows.zip"; } }
+        internal string ZipName { get { return "My-Garden-Planner-"+Tag.TrimStart('v','V')+"-Windows.zip"; } }
     }
 
     internal static partial class OrchardUpdater
@@ -392,6 +391,11 @@ namespace Orchard
         void SetupUpdates()
         {
             Text("UpdateCurrent").Text="v"+ReleaseVersion;
+            Click("LastChangelog",()=>{
+                var dialog=InstalledChangelog();
+                dialog.Owner=win;
+                dialog.ShowDialog();
+            });
             Click("CheckUpdate",()=>CheckUpdate(false));
             Click("InstallUpdate",InstallUpdate);
             RefreshUpdateStatus();
@@ -407,6 +411,7 @@ namespace Orchard
             Btn("Settings").ToolTip=Lang.T(updateAvailable?"Update available":"Settings");
             Show("UpdateBadge",updateAvailable);
             Show("InstallUpdate",updateAvailable);
+            Btn("LastChangelog").IsEnabled=!updateWorking;
             Btn("CheckUpdate").IsEnabled=!updateChecking&&!updateWorking;
             Btn("InstallUpdate").IsEnabled=!updateChecking&&!updateWorking;
             Btn("CloseSettings").IsEnabled=!updateWorking;
@@ -433,6 +438,80 @@ namespace Orchard
                 RefreshUpdateStatus();
             }
         }
+        Window InstalledChangelog()
+        {
+            // Always show the installed build, even while a newer release is available.
+            var notes=new List<string>();
+            using(var reader=new StreamReader(typeof(App).Assembly.GetManifestResourceStream("CHANGELOG.md"))) {
+                bool active=false;
+                string line;
+                while((line=reader.ReadLine())!=null) {
+                    if(line.StartsWith("## ",StringComparison.Ordinal)) {
+                        if(active)break;
+                        active=line.Substring(3).Trim()==ReleaseVersion;
+                    } else if(active)notes.Add(line);
+                }
+            }
+            string text=String.Join("\n",notes).Trim();
+            if(text.Length==0)text=Lang.T("No release notes for this version.");
+            return UpdateDialog(new OrchardRelease{Tag=ReleaseVersion,Notes=text},null,true);
+        }
+        Window UpdateDialog(OrchardRelease release,string size,bool installed=false)
+        {
+            string dialogTitle=Lang.T(installed?"Last update changelog":"Update available");
+            var panel=(FrameworkElement)((DataTemplate)win.Resources["UpdateConfirmation"]).LoadContent();
+            var dialog=new Window {
+                Title="My Garden Planner · "+dialogTitle,Content=panel,
+                WindowStyle=WindowStyle.None,ResizeMode=ResizeMode.NoResize,AllowsTransparency=true,
+                Background=System.Windows.Media.Brushes.Transparent,Foreground=theme["Text"],
+                FontFamily=win.FontFamily,FontSize=14,ShowInTaskbar=false,UseLayoutRounding=true,
+                WindowStartupLocation=WindowStartupLocation.CenterOwner,
+                Width=Math.Min(650,SystemParameters.WorkArea.Width-24),
+                Height=Math.Min(670,SystemParameters.WorkArea.Height-32)
+            };
+            dialog.Resources.MergedDictionaries.Add(win.Resources);
+            ((TextBlock)panel.FindName("ReleaseTitle")).Text=dialogTitle+"  v"+release.Version.ToString(3);
+            ((TextBlock)panel.FindName("DownloadSize")).Text=size;
+            ((TextBlock)panel.FindName("InstallQuestion")).Text=Lang.T("Install update")+"?";
+            var confirm=(Button)panel.FindName("ConfirmDownload");
+            var cancel=(Button)panel.FindName("CancelDownload");
+            foreach(var button in new[]{confirm,cancel}) {
+                string label=Lang.T(button==confirm?"Install update":installed?"Close":"Cancel");
+                button.ToolTip=label;
+                System.Windows.Automation.AutomationProperties.SetName(button,label);
+            }
+            if(installed) {
+                ((StackPanel)cancel.Parent).Children.Remove(cancel);
+                cancel.ClearValue(Button.ContentProperty);
+                cancel.ClearValue(Button.WidthProperty);
+                cancel.ClearValue(Button.HeightProperty);
+                cancel.ClearValue(Button.PaddingProperty);
+                cancel.Style=Btn("CloseSettings").Style;
+                cancel.Margin=new Thickness(0,16,20,0);
+                ((StackPanel)panel.FindName("HistoryActions")).Children.Add(cancel);
+                ((FrameworkElement)panel.FindName("InstallFooter")).Visibility=Visibility.Collapsed;
+                ((FrameworkElement)panel.FindName("DownloadSize")).Visibility=Visibility.Collapsed;
+            } else confirm.Click+=(s,e)=>dialog.DialogResult=true;
+            ((FrameworkElement)panel.FindName("DialogHeading")).MouseLeftButtonDown+=(s,e)=>dialog.DragMove();
+            var body=(StackPanel)panel.FindName("NotesBody");
+            // Release text is untrusted. Render plain text only, never XAML or active links.
+            foreach(string raw in (release.Notes??"").Replace("\r","").Split('\n')) {
+                string line=raw.Trim();
+                if(line.Length==0)continue;
+                bool heading=line.StartsWith("#");
+                bool bullet=line.StartsWith("- ")||line.StartsWith("* ");
+                if(heading)line=line.TrimStart('#',' ');
+                if(bullet)line=line.Substring(2);
+                var row=new DockPanel{Margin=new Thickness(0,heading?12:5,0,2)};
+                if(bullet)row.Children.Add(new TextBlock{Text="•",Width=18,Foreground=theme["Planted"],FontSize=16});
+                row.Children.Add(new TextBlock{Text=line.Replace("**",""),TextWrapping=TextWrapping.Wrap,
+                    FontSize=heading?18:14,FontWeight=heading?FontWeights.SemiBold:FontWeights.Normal,LineHeight=heading?25:21});
+                body.Children.Add(row);
+            }
+            var scroll=(ScrollViewer)panel.FindName("NotesScroll");
+            dialog.Loaded+=(s,e)=>scroll.Focus();
+            return dialog;
+        }
         async void InstallUpdate()
         {
             if(updateChecking||updateWorking||!updateAvailable||updateRelease==null)return;
@@ -443,8 +522,10 @@ namespace Orchard
             string stage=null;
             try{
                 var a=OrchardUpdater.FullAsset(r); var patch=OrchardUpdater.PatchAsset(r,ReleaseVersion);
-                string notes=OrchardUpdater.CompactNotes(r.Notes,r.Version); string size=patch==null?Math.Round(a.Size/1000000.0)+" MB":Math.Round(patch.Size/1000000.0)+" MB; "+Lang.T("full download if needed")+": "+Math.Round(a.Size/1000000.0)+" MB";
-                if(!Ask(Lang.T("Install update")+" v"+r.Version.ToString(3)+" ("+size+")?"+(notes.Length==0?"":"\n\n"+notes)))return;
+                string size=patch==null?Math.Round(a.Size/1000000.0)+" MB":Math.Round(patch.Size/1000000.0)+" MB; "+Lang.T("full download if needed")+": "+Math.Round(a.Size/1000000.0)+" MB";
+                var confirmation=UpdateDialog(r,size);
+                confirmation.Owner=win;
+                if(confirmation.ShowDialog()!=true)return;
                 updateWorking=true;Busy(true);updateStatus="Downloading update...";RefreshUpdateStatus();Show("UpdateProgress",true);
                 stage=OrchardUpdater.CreateStage();
                 var package=await OrchardUpdater.DownloadUpdateAsync(r,stage,root,ReleaseVersion,new Progress<UpdateTransfer>(p=>{

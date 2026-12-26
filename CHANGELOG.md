@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## 0.9.3
+
+- Show documented English, Slovenian and German cultivar names in suggestions, plant records and the calendar. Search across aliases without accents. Keep original spellings in saved records and fall back to catalog names when no local name is documented.
+
+- Open the installed version’s changelog offline from the document icon beside the update check. Close it with the top-right X or Esc.
+
+- Review the full release notes in a themed, scrollable confirmation window. Use the download icon to install, or cancel with the cross or Esc.
+
+- Split Other fruit into six groups and move Schisandra from Berries to Fruit vines. Add plant and Edit plant now show counts for ten groups and sort species by their displayed names in English, Slovenian and German. Search still spans all groups. Existing species IDs and saved plants are unchanged.
+
+- Use My Garden Planner filenames for full and incremental updates. Versions 0.9.1 and 0.9.2 use the full Windows ZIP. Earlier versions require a manual upgrade.
+
 ## 0.9.2
 
 - Preserve the 0.9.1 portable update file manifest by embedding the new Pomology and grape-use tables in the executable. Source tables remain available in the repository.

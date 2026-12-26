@@ -13,7 +13,7 @@ namespace Orchard
         {
             string folder=Path.Combine(root,"updater-"+Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(folder);
-            byte[] json=Encoding.UTF8.GetBytes("{\"tag_name\":\"0.10.0\",\"draft\":false,\"prerelease\":false,\"body\":\"Test\",\"assets\":[{\"name\":\"My-Orchard-0.10.0-Windows.zip\",\"browser_download_url\":\"https://github.com/Fey142/My-Garden-Planner/releases/download/0.10.0/My-Orchard-0.10.0-Windows.zip\",\"size\":123}]}");
+            byte[] json=Encoding.UTF8.GetBytes("{\"tag_name\":\"0.10.0\",\"draft\":false,\"prerelease\":false,\"body\":\"Test\",\"assets\":[{\"name\":\"My-Garden-Planner-0.10.0-Windows.zip\",\"browser_download_url\":\"https://github.com/Fey142/My-Garden-Planner/releases/download/0.10.0/My-Garden-Planner-0.10.0-Windows.zip\",\"size\":123}]}");
             OrchardRelease release;
             using(var s=new MemoryStream(json))release=OrchardUpdater.ParseRelease(s);
             Check(OrchardUpdater.IsNewer(release,"0.9.9")&&!OrchardUpdater.IsNewer(release,"0.10.0")&&!OrchardUpdater.IsNewer(release,"1.0.0"),"update numeric version comparison");
@@ -126,28 +126,56 @@ namespace Orchard
                   File.ReadAllText(Path.Combine(dest,"Data","orchard.json"))=="fictional plant","branded install changes only its executable");
             tx.Rollback();
             Check(File.ReadAllText(newExe)=="old branded binary","branded rollback restores previous executable");
-            var next=new OrchardRelease{Tag="0.9.0",Assets=new System.Collections.Generic.List<ReleaseAsset>{
-                new ReleaseAsset{Name="My-Orchard-0.9.0-Windows.zip",Size=500,Url="https://github.com/Fey142/My-Garden-Planner/releases/download/0.9.0/My-Orchard-0.9.0-Windows.zip"},
-                new ReleaseAsset{Name="My-Orchard-0.8.2-to-0.9.0-Update.zip",Size=120,Url="https://github.com/Fey142/My-Garden-Planner/releases/download/0.9.0/My-Orchard-0.8.2-to-0.9.0-Update.zip"}}};
-            Check(OrchardUpdater.PatchAsset(next,"0.8.2").Size==120,"prefer compatible smaller patch");
+            var next=new OrchardRelease{Tag="0.9.3",Assets=new System.Collections.Generic.List<ReleaseAsset>{
+                new ReleaseAsset{Name="My-Garden-Planner-0.9.3-Windows.zip",Size=500,Url="https://github.com/Fey142/My-Garden-Planner/releases/download/0.9.3/My-Garden-Planner-0.9.3-Windows.zip"},
+                new ReleaseAsset{Name="My-Garden-Planner-0.9.2-to-0.9.3-Update.zip",Size=120,Url="https://github.com/Fey142/My-Garden-Planner/releases/download/0.9.3/My-Garden-Planner-0.9.2-to-0.9.3-Update.zip"}}};
+            Check(OrchardUpdater.PatchAsset(next,"0.9.2").Size==120,"prefer compatible branded smaller patch");
             Check(OrchardUpdater.Allowed("My Orchard.assets.zip")&&!OrchardUpdater.Allowed("Assets/unknown.dll"),"allow only the distributed asset pack");
-            Check(OrchardUpdater.FullAsset(next).Name==next.ZipName,"legacy full release remains supported");
-            next.Assets.Add(new ReleaseAsset{Name=next.BrandedZipName,Size=500,Url="https://github.com/Fey142/My-Garden-Planner/releases/download/0.9.0/"+next.BrandedZipName});
-            Check(OrchardUpdater.FullAsset(next).Name==next.BrandedZipName,"new branded full archive preferred");
-            next.Assets.RemoveAt(next.Assets.Count-1);
-            next.Assets.Add(new ReleaseAsset{Name="My-Orchard-0.9.0-Windows-split.zip",Size=499,Url="https://github.com/Fey142/My-Garden-Planner/releases/download/0.9.0/My-Orchard-0.9.0-Windows-split.zip"});
-            Check(OrchardUpdater.FullAsset(next).Name.EndsWith("-split.zip"),"prefer compatible split distribution over legacy full ZIP");
-            next.Assets.RemoveAt(2);
-            Check(OrchardUpdater.PatchAsset(next,"0.8.1")==null,"skipped release uses full ZIP without intermediate upgrades");
+            Check(OrchardUpdater.FullAsset(next).Name==next.ZipName,"only the branded full archive is required");
+            next.Assets.Add(new ReleaseAsset{Name="My-Orchard-0.9.3-Windows.zip",Size=499,Url="https://github.com/Fey142/My-Garden-Planner/releases/download/0.9.3/My-Orchard-0.9.3-Windows.zip"});
+            Check(OrchardUpdater.FullAsset(next).Name==next.ZipName,"ignore legacy duplicate full archive");
+            var brandedAsset=next.Assets[0];
+            next.Assets.RemoveAt(0);
+            rejected=false;try{OrchardUpdater.FullAsset(next);}catch(InvalidDataException){rejected=true;}
+            Check(rejected,"no legacy full-package fallback");
+            next.Assets.Insert(0,brandedAsset);
+            Check(OrchardUpdater.PatchName("0.9.0",next.Version)==null &&
+                OrchardUpdater.PatchName("0.9.1",next.Version)=="My-Garden-Planner-0.9.1-to-0.9.3-Update.zip",
+                "0.9.1 minimum supported automatic update baseline");
+            Check(OrchardUpdater.PatchAsset(next,"0.9.1")==null,"skipped release uses full ZIP without intermediate upgrades");
             next.Assets[1].Url="https://example.com/patch.zip";
-            Check(OrchardUpdater.PatchAsset(next,"0.8.2")==null,"untrusted optional patch falls back to full release");
-            next.Assets[1].Url="https://github.com/Fey142/My-Garden-Planner/releases/download/0.9.0/My-Orchard-0.8.2-to-0.9.0-Update.zip";next.Assets[1].Size=501;
-            Check(OrchardUpdater.PatchAsset(next,"0.8.2")==null,"larger patch falls back to full release");
-            Check(OrchardUpdater.CompactNotes("### Plants\n- **Fixed** filters.\n\n### Windows download\nExtract ZIP.\n[Guide](https://example.com)",new Version(0,9,0))=="Plants\n- Fixed filters.","update dialog omits installation instructions and links");
-            Check(OrchardUpdater.CompactNotes("## 0.9.0\n- New\n## 0.8.2\n- Old",new Version(0,9,0))=="- New","update dialog excludes older version notes");
+            Check(OrchardUpdater.PatchAsset(next,"0.9.2")==null,"untrusted optional patch falls back to full release");
+            next.Assets[1].Url="https://github.com/Fey142/My-Garden-Planner/releases/download/0.9.3/My-Garden-Planner-0.9.2-to-0.9.3-Update.zip";next.Assets[1].Size=501;
+            Check(OrchardUpdater.PatchAsset(next,"0.9.2")==null,"larger patch falls back to full release");
             Check(new UpdateTransfer{Received=1250000,Total=2500000,Seconds=1}.Percent==50,"real byte download progress");
             using(var store=new Store(Path.Combine(folder,"ui-data"))) {
                 var app=new App(store);
+                var preview=app.UpdateDialog(new OrchardRelease{Tag="99.0.0",Notes="## Changes\n"+String.Concat(Enumerable.Repeat("- Test change with details\n",90))+"### Installation\nLast line"},"259 MB");
+                var panel=(FrameworkElement)preview.Content;
+                var scroll=(System.Windows.Controls.ScrollViewer)panel.FindName("NotesScroll");
+                preview.Opacity=0;
+                preview.ShowActivated=false;
+                preview.Show();
+                preview.UpdateLayout();
+                scroll.ScrollToEnd();
+                preview.UpdateLayout();
+                var body=(System.Windows.Controls.StackPanel)scroll.Content;
+                var last=(System.Windows.Controls.DockPanel)body.Children[body.Children.Count-1];
+                Check(scroll.ScrollableHeight>0 && scroll.VerticalOffset==scroll.ScrollableHeight &&
+                    ((System.Windows.Controls.TextBlock)last.Children[0]).Text=="Last line","full scrollable release notes");
+                Check(((System.Windows.Controls.Button)panel.FindName("CancelDownload")).IsCancel,"Escape cancels update");
+                preview.Close();
+                var history=app.InstalledChangelog();
+                var content=(FrameworkElement)history.Content;
+                Check(((System.Windows.Controls.TextBlock)content.FindName("ReleaseTitle")).Text.EndsWith("v"+ReleaseVersion) &&
+                    ((System.Windows.Controls.StackPanel)content.FindName("NotesBody")).Children.Count>1 &&
+                    ((FrameworkElement)content.FindName("InstallFooter")).Visibility==Visibility.Collapsed &&
+                    ((FrameworkElement)content.FindName("CancelDownload")).Parent==content.FindName("HistoryActions") &&
+                    ((System.Windows.Controls.Button)content.FindName("CancelDownload")).IsCancel,"offline installed changelog is read-only");
+                var closeHistory=(System.Windows.Controls.Button)content.FindName("CancelDownload");
+                Check(closeHistory.Style==app.Btn("CloseSettings").Style && closeHistory.Width==app.Btn("CloseSettings").Width &&
+                    closeHistory.Height==app.Btn("CloseSettings").Height,"history matches settings close button");
+                history.Close();
                 Check(app.win.Title=="My Garden Planner" && app.Text("BrandTitle").Text=="My Garden Planner" &&
                     app.Text("AppVersion").Text=="v"+ReleaseVersion,"branded title, header and version");
                 foreach(var language in new[]{"en","sl","de"}){

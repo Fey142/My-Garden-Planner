@@ -1120,6 +1120,9 @@ namespace Orchard
                 Check(Lang.Code=="en" && ui.Text("EditTitle").Text=="Edit plant" && ui.Input("SpeciesInput").Text=="Apple" &&
                     ui.Draft().Notes=="Neshranjeni zapiski" && ui.Draft().Date.ToString()=="13 Jul 2025" &&
                     ui.Draft().Ripening.ToString()=="13–19 Jul","live English switch preserves draft and dates");
+                Check(ui.Input("VarietyInput").Text=="White Transparent" && ui.Draft().Variety=="Beličnik","English draft retains cultivar identity");
+                click("German");
+                Check(ui.Input("VarietyInput").Text=="Klarapfel" && ui.Draft().Variety=="Beličnik","German draft retains cultivar identity");
                 click("Slovenian"); click("CloseSettings");
                 ui.Mode(false);
                 ui.ShowHarvest();
@@ -2409,10 +2412,10 @@ namespace Orchard
                     Check(catalog.Search("Apple","V","gala").Count(x=>x.Name=="Gala")==1 && catalog.Search("Apple","V","gala").First().Source.Contains("SI 2010"),"existing Gala has an added citation");
                     Check(catalog.Search("Pear","V","trevuška").Any(x=>x.Source.Contains("SI 2010") && !x.Source.Contains("SI 2026")),"earlier fruit selection kept separate");
                     Check(catalog.Search("Apple","V","Gloster").First().Name=="Gloster" && catalog.Search("Apple","V","Cigančica").First().Name=="Rdeči jesenski kalvil","exact name and synonym before partial");
-                    var abc=StringComparer.Create(System.Globalization.CultureInfo.GetCultureInfo("sl-SI"),true);
+                    var abc=StringComparer.Create(Lang.Culture,true);
                     foreach(var q in new[]{"","a","re","gold"}) {
                         var options=catalog.Search("Apple","V",q);
-                        Check(options.SequenceEqual(options.OrderBy(x=>Math.Min(2,x.Rank(q))).ThenByDescending(x=>x.Selection).ThenBy(x=>x.Name,abc)),"selection then alphabetical order: "+q);
+                        Check(options.SequenceEqual(options.OrderBy(x=>Math.Min(2,x.Rank(q))).ThenBy(x=>x.DisplayName,abc)),"localized alphabetical order: "+q);
                     }
                     CheckDescription(root,args[0]=="create");
                     CheckRootstock(ui,root);
@@ -2440,6 +2443,51 @@ namespace Orchard
                     CheckPlantSort(root);
                     CheckCultivarCapitalization(root);
                     var types=catalog.Search("","S","");
+                    string pickerLanguage=Lang.Code;
+                    foreach(string locale in new[]{"en","sl","de"}) {
+                        Lang.Code=locale;
+                        string expected=locale=="en"?"White Transparent":locale=="sl"?"Beličnik":"Klarapfel";
+                        var savedOptions=new System.Collections.Generic.List<UserOption>();
+                        var tree=new Tree{Species="Apple",Variety="Beličnik",Ripening=RipeningPeriod.Week(7,12)};
+                        var originalPhoto=catalog.PhotoFor(tree);
+                        var timeline=new HarvestGroup(catalog,"Apple",new[]{tree});
+                        Check(catalog.PlantRow(tree).VarietyLabel==expected && timeline.Hint(tree.Ripening.Value.Start).Contains(expected),
+                            "localized list and harvest "+locale);
+                        foreach(var line in File.ReadLines(@"CultivarNames.tsv").Skip(1)) {
+                            var r=line.Split('\t');
+                            var label=r[locale=="sl"?3:locale=="de"?4:2];
+                            if(label=="")label=Lang.InitialCapital(r[1]);
+                            Check(catalog.VarietyLabel(r[0],r[1])==label && r.Skip(2).Take(3).Where(x=>x!="").All(x=>
+                                catalog.Search(r[0],"V",Catalog.Fold(x),savedOptions).Any(o=>o.Name==r[1] && o.DisplayName==label)),
+                                "translated and searchable "+locale+" "+r[0]+" "+r[1]);
+                        }
+                        foreach(var query in new[]{"belicnik","White Transparent","Klarapfel","Petrovaca"}) {
+                            var hit=catalog.Search("Apple","V",query,savedOptions).Single(o=>o.Name=="Beličnik");
+                            Check(hit.DisplayName==expected && hit.Subtitle.Contains(locale=="sl"?"White Transparent":"Beličnik") &&
+                                catalog.Matches(tree,query) && catalog.StoredVariety("Apple",expected)=="Beličnik" &&
+                                catalog.Describe("Apple",expected).SequenceEqual(catalog.Describe("Apple","Beličnik")) &&
+                                catalog.PhotoFor(new Tree{Species="Apple",Variety=expected})[2]==originalPhoto[2],"localized apple "+locale+" "+query);
+                        }
+                        Check(catalog.PhotoFor(new Tree{Species="Apple",Variety="Golden Delicious"})[2]==catalog.PhotoFor(new Tree{Species="Apple",Variety="Zlati delišes"})[2] &&
+                            catalog.HarvestVarietyKey(new Tree{Species="Apple",Variety="Zlati delišes"})==catalog.HarvestVarietyKey(new Tree{Species="Apple",Variety="Golden Delicious"}),
+                            "paired names share photo and harvest identity "+locale);
+                        var all=catalog.Search("Apple","V","",savedOptions);
+                        Check(all.SequenceEqual(all.OrderBy(x=>x.DisplayName,StringComparer.Create(Lang.Culture,true))) &&
+                            catalog.Search("Apple","V","Golden Delicious",savedOptions).Count(x=>x.Name=="Zlati delišes" || x.Name=="Golden Delicious")==1 &&
+                            catalog.VarietyLabel("Pear","Beličnik")=="Beličnik" && tree.Variety=="Beličnik","localized order and identity "+locale);
+                    }
+                    Lang.Code=pickerLanguage;
+                    foreach(string locale in new[]{"en","sl","de"}) {
+                        Lang.Code=locale;
+                        var categories=catalog.Search("","S","").GroupBy(o=>o.DisplayCategory).ToList();
+                        Check(categories.Select(g=>g.Count()).SequenceEqual(new[]{11,11,27,6,6,12,9,3,7,14}) &&
+                            categories.All(g=>locale=="en" || g.Key!=g.First().Category),"ten localized species groups "+locale);
+                        Check(categories.All(g=>g.SequenceEqual(g.OrderBy(o=>o.DisplayPicker,StringComparer.Create(Lang.Culture,true)))),
+                            "alphabetical species labels "+locale);
+                        Check(catalog.Search("","S","sisandra").Any(o=>o.Name=="Schisandra" && o.Category=="Fruit vines") &&
+                            catalog.Search("","S","apple").Select(o=>o.Category).Distinct().Count()>=2,"search across species groups "+locale);
+                    }
+                    Lang.Code=pickerLanguage;
                     Check(catalog.PlantRow(new Tree{Species="Saskatoon"}).ScientificSuffix.Trim()=="Amelanchier spp." &&
                         catalog.PlantRow(new Tree{Species="Šmarna hrušica"}).ScientificSuffix.Trim()=="Amelanchier spp." &&
                         catalog.PlantRow(new Tree{Species="Apple"}).ScientificSuffix.Trim()=="Malus domestica",
@@ -2491,10 +2539,10 @@ namespace Orchard
                     Check(types.Single(x=>x.Name=="Guava").OtherNames=="" &&
                         catalog.Search("","S","Psidium guajava").Count==0,"no redundant alias or extra scientific search keys");
                     var images=Directory.GetFiles(@"..\references\fruit-icons","*.png");
-                    Check(types.Count==106 && types.Select(x=>x.Category).Distinct().Count()==5 && images.Length==106 &&
+                    Check(types.Count==106 && types.Select(x=>x.Category).Distinct().Count()==10 && images.Length==106 &&
                         images.All(path=>types.Count(x=>catalog.Icon(x.Name)==Path.GetFileNameWithoutExtension(path))==1 &&
                         Art.Fruit(Path.GetFileNameWithoutExtension(path)) is BitmapImage &&
-                        SameFile(path,"Fruit."+Path.GetFileName(path))),"all 106 embedded PNGs match the supplied set, 106 choices in five groups");
+                        SameFile(path,"Fruit."+Path.GetFileName(path))),"all 106 embedded PNGs match the supplied set, 106 choices in ten groups");
                     Check(catalog.Icon("Japanese rose hip")=="japanese-rosehip" && catalog.Icon("Rose hip")=="rosehip" && !Object.ReferenceEquals(Art.Fruit("japanese-rosehip"),Art.Fruit("rosehip")),"distinct Japanese and ordinary rose hip icons");
                     Check(catalog.Icon("asimina")=="pawpaw" && catalog.Icon("josta")=="jostaberry" &&
                         catalog.Icon("lesnika")=="crabapple" && catalog.Icon("leska")=="hazelnut" &&

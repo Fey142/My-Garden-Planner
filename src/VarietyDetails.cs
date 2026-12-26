@@ -107,8 +107,9 @@ namespace Orchard
         {
             string key=VarietyKey(fruit,variety,descriptions.ContainsKey);
             List<VarietyNote> notes;
-            if(key!=null && descriptions.TryGetValue(key,out notes))
-                foreach(var note in notes.OrderByDescending(n=>n.Edition)) yield return note;
+            foreach(string candidate in new[]{key}.Concat(LinkedKeys(fruit,variety)).Distinct(StringComparer.OrdinalIgnoreCase))
+                if(candidate!=null && descriptions.TryGetValue(candidate,out notes))
+                    foreach(var note in notes.OrderByDescending(n=>n.Edition)) yield return note;
         }
     }
 

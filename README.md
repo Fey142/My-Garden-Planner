@@ -8,9 +8,9 @@
 
 [Wiki](https://github.com/Fey142/My-Garden-Planner/wiki) · [Plant archive](#plant-archive) · [Calendar](#calendar) · [Screenshots](#screenshots) · [Installation](#installation) · [Getting started](#getting-started) · [User guide](Instructions.txt) · [Catalog guide](Catalog/Instructions.txt) · [Catalog](#supported-fruit-species-and-cultivar-database) · [Contributing](#contributing)
 
-> **Latest release: [My Garden Planner 0.9.2](https://github.com/Fey142/My-Garden-Planner/releases/tag/0.9.2)** · [Changelog](CHANGELOG.md) · [Build from source](#build-and-run-from-source)
+> **Latest release: [My Garden Planner 0.9.3](https://github.com/Fey142/My-Garden-Planner/releases/tag/0.9.3)** · [Changelog](CHANGELOG.md) · [Build from source](#build-and-run-from-source)
 >
-> [Download the Windows ZIP](https://github.com/Fey142/My-Garden-Planner/releases/download/0.9.2/My-Garden-Planner-0.9.2-Windows.zip) · [SHA-256 checksum](https://github.com/Fey142/My-Garden-Planner/releases/download/0.9.2/SHA256SUMS.txt) · [Upgrade instructions](#windows-11-portable-app)
+> [Download the Windows ZIP](https://github.com/Fey142/My-Garden-Planner/releases/download/0.9.3/My-Garden-Planner-0.9.3-Windows.zip) · [SHA-256 checksum](https://github.com/Fey142/My-Garden-Planner/releases/download/0.9.3/SHA256SUMS.txt) · [Upgrade instructions](#windows-11-portable-app)
 >
 > Extract the ZIP to a writable folder and open **My Garden Planner.exe**. Original project code is [MIT licensed](LICENSE). [Third-party material](THIRD_PARTY_NOTICES.md) has separate terms. The [reference books](#reference-books) are included in the repository as separate PDFs.
 
@@ -18,7 +18,7 @@
 
 *The Gala card in My Garden Planner 0.9.2, using the Charcoal Grove theme and fictional plant records. The archive and delete controls stay at the bottom of the card as you scroll.*
 
-**New in 0.9.2** · 106 fruit choices with dedicated illustrations and icons, a major catalog expansion, 189 grape cultivars with usage filters and Slovenian regional selection, localized cultivar sex indicators, faster live suggestions, and clearer update notifications.
+**New in 0.9.3** · Browse 106 fruit choices in ten groups, search cultivar synonyms across three languages, and read the complete release notes in a scrollable window. The document icon in Settings opens the installed changelog offline.
 
 ## About My Garden Planner
 
@@ -40,23 +40,32 @@ The project has a particular interest in Slovenian and Central European fruit gr
 - Place trees on a local orthophoto and open a tree record from its marker.
 - Select **+** beside **Photos** to add pictures to a plant card. Use **Undo** within five seconds to restore a removed photo.
 - Export and restore the orchard as a ZIP backup.
-- Check GitHub Releases in **Settings → Updates**. A red dot on **Settings** and beside **Updates** indicates a new stable release. Choose **Update now** to review the changes and install it. Compatible smaller update packages download only changed files; otherwise the full ZIP is used.
+- Check GitHub Releases in **Settings → Updates**. The document icon beside the refresh arrow opens **Last update changelog** for the installed version, even offline. A red dot on **Settings** and beside **Updates** indicates a new stable release. Choose **Update now** to review the changes and install it. Compatible smaller update packages download only changed files; otherwise the full ZIP is used.
 
 ## Supported fruit species and cultivar database
 
-The [species catalog](Catalog/species.tsv) offers **106 choices in five groups**. These are practical categories for growers. Some choices, such as flat peach and nectarine, distinguish fruit types within a botanical species.
+The [species catalog](Catalog/species.tsv) offers **106 choices in ten groups**. These are practical categories for growers. Some choices, such as flat peach and nectarine, distinguish fruit types within a botanical species.
 
-| Group | Choices | Examples |
+| Group | Choices | Fruit species in the picker |
 | --- | ---: | --- |
-| Pome fruit | 11 | Apple, pear, nashi, quince, medlar |
-| Stone fruit | 11 | Cherry, sour cherry, apricot, peach, plum |
-| Berries | 28 | Black currant, gooseberry, haskap, raspberry, strawberry |
-| Nuts | 6 | Almond, chestnut, hazelnut, pecan, pistachio, walnut |
-| Other fruit | 50 | Citrus, tropical fruit, fig, kiwi, olive, grapevine |
+| Pome fruit | 11 | Apple, European crabapple, Japanese quince, Loquat, Medlar, Nashi, Pear, Quince, Rowan, Saskatoon, Service tree |
+| Stone fruit | 11 | Apricot, Cherry, Cherry plum, Cornelian cherry, Flat peach, Nanking cherry, Nectarine, Peach, Plum, Sloe, Sour cherry |
+| Berries | 27 | Aronia, Autumn olive, Bilberry, Black currant, Black raspberry, Blackberry, Blueberry, Boysenberry, Cloudberry, Cranberry, Elderberry, Goji, Gooseberry, Haskap, Japanese rose hip, Japanese wineberry, Jostaberry, Lingonberry, Loganberry, Mulberry, Raspberry, Red currant, Rose hip, Sea buckthorn, Strawberry, Tayberry, White currant |
+| Nuts | 6 | Almond, Chestnut, Hazelnut, Pecan, Pistachio, Walnut |
+| Fruit vines | 6 | Akebia, Grapevine, Kiwi, Kiwiberry, Passionfruit, Schisandra |
+| Citrus | 12 | Bergamot, Bitter orange, Calamondin, Citron, Grapefruit, Kumquat, Lemon, Lime, Mandarin, Orange, Pomelo, Trifoliate orange |
+| Mediterranean fruit | 9 | Argan, Caper, Carob, Date, Fig, Olive, Pomegranate, Prickly pear, Strawberry tree |
+| Uncommon temperate fruit | 3 | Jujube, Pawpaw, Persimmon |
+| Guavas and relatives | 7 | Cas guava, Feijoa, Guava, Jaboticaba, Jambolan, Pitanga, Strawberry guava |
+| Tropical and subtropical fruit | 14 | Amla, Avocado, Banana, Cherimoya, Dragon fruit, Longan, Lucuma, Lychee, Mango, Papaya, Pineapple, Sapodilla, Tamarillo, White sapote |
+
+In Add plant and Edit plant, open the species list to see the number of choices in each group. Names are sorted alphabetically in the selected language. Typing searches all groups at once.
 
 Browse the [catalog entries](Catalog/entries.tsv) and [sources](Catalog/sources.tsv). Coverage varies by species. Image-backed suggestions cite their individual source records. The catalog is incomplete; the [Pomology overlay](Catalog/pomology.tsv) adds a separately attributed CC BY-SA 4.0 comparison of 2,670 public fruit profiles across existing and 30 newly added species (1,992 additional cultivar choices, including two individually documented avocado cultivars). Trifoliate orange adds seven independently sourced selections as a separate species. Strawberry guava includes red and yellow forms; Cas guava is a separately attributed species rather than a cultivar. Grapevine combines 87 existing table grape choices and 45 new wine grape cultivars under the unchanged stored species key, with table, wine and dual-purpose filters and usage on plant cards. The supplied [Slovenian vine selection, Appendix 2](https://pisrs.si/api/datoteke/integracije/358406863) adds 42 distinct cultivars and documents all 60 listed cultivars by recommended or permitted region, bringing the grapevine catalogue to 174 choices. A comparison with the Sadika na dom assortment adds 15 further cultivars (189 choices total), with attributed descriptions, without duplicating five existing varieties. Search for **Crimson Seedless** under **Grapevine** using its alias `C 102-26`. The grape catalogue has 92 table-only, 86 wine-only and 11 dual-use choices. The Pomology overlay and grape-use table are embedded in the executable in portable releases for compatibility with the 0.9.1 updater; their editable source tables remain available in the repository.
 
 ### Finding a cultivar
+
+Search by any catalog synonym in all three interface languages. For example, **White Transparent**, **Beličnik** and **Klarapfel** lead to the same apple. The picker sorts by the current language and lists other names below the preferred label. [Cultivar names](src/CultivarNames.tsv) records verified preferences by species. Missing labels fall back to the catalog name. Changing languages leaves stored plant records intact.
 
 Choose **Apple** and type `Gal` to find **Gala**. Under **Grapevine**, type `Crimson` to find **Crimson Seedless**. Use the arrow keys to navigate suggestions and **Enter** to select one.
 
@@ -162,7 +171,7 @@ The [Gala tree record](docs/screenshots/tree-details.png) uses a catalog photogr
 
 The version number appears beside **My Garden Planner** in the top bar. The portable app uses .NET Framework 4.8 or 4.8.1 with WPF on x64 Windows 11. The executable is unsigned. The WebView2 bridge is stored under Data; the updater may initially stage both DLLs beside the executable and moves the verified copies after startup. New CLSS downloads require the Microsoft Edge WebView2 Runtime. Your trees and personal photos are stored in the **Data** folder beside the executable. Export a backup before replacing or moving an existing installation. Reference books open offline inside My Garden Planner using the built-in Windows PDF renderer. Press **Ctrl + F** to search the current book. The search indexes in `Catalog/pdf-search-*.gz` are derived from the text layers of the seven PDFs and follow the same terms as the source books. If a PDF changes, update `references/books.csv`, run `python src/prepare-pdf-search.py` with `pypdfium2` installed and rebuild. Normal builds use the prepared indexes.
 
-**Upgrading from 0.9.0 or earlier** — Install 0.9.2 manually (or use 0.9.1 as an intermediate upgrade). Older installers check downloads against the previous GitHub repository address.
+**Upgrading from 0.9.0 or earlier** — Install 0.9.3 manually (or use 0.9.1 as an intermediate upgrade). Older installers check downloads against the previous GitHub repository address.
 
 1. Export a ZIP with **Backups → Export backup** and close the old app. Save any custom catalog files separately.
 2. Extract the new Windows ZIP into a separate writable folder and run **My Garden Planner.exe**.
@@ -307,13 +316,13 @@ The app stores images and offline search indexes in **Data/My Orchard.assets.zip
 
 ## Preparing update packages
 
-Build the executable from a clean checkout without private location settings. Both ZIP layouts and the in-app updater use [one distribution file list](src/distribution-files.txt). From the repository root, provide an empty output folder.
+Build the executable from a clean checkout without private location settings. The branded ZIP and the in-app updater use [one distribution file list](src/distribution-files.txt). From the repository root, provide an empty output folder.
 
 ```powershell
-.\src\build-distribution.ps1 -Version 0.9.2 -OutputDirectory .\release
+.\src\build-distribution.ps1 -Version 0.9.3 -OutputDirectory .\release
 ```
 
-The script generates both portable ZIPs and **SHA256SUMS.txt**. The branded ZIP uses **My Garden Planner.exe**. The compatibility ZIP retains **My Orchard.exe** for existing shortcuts. To prepare a delta as well, pass `-BaseVersion` and `-BaseZip` with the previous verified **My-Orchard** ZIP. The script recognizes the old catalog filename in 0.9.0. Users of 0.9.0 still need a manual upgrade because of the repository rename.
+The script generates only **My-Garden-Planner-<version>-Windows.zip** and **SHA256SUMS.txt**. To prepare a smaller optional delta, pass `-BaseVersion` (0.9.1 or later) and `-BaseZip` with the previous verified My Garden Planner ZIP. The delta uses the name My-Garden-Planner-<base>-to-<target>-Update.zip. The installed 0.9.1 and 0.9.2 updaters fall back to the full branded ZIP if they cannot find the renamed delta. Earlier installations require manual migration.
 
 ## Contributing
 

@@ -169,7 +169,7 @@ namespace Orchard
             bool automatic=automaticSeedlingRootstock;
             if(editing) {
                 species=species==Lang.Fruit(original.Species)?original.Species:catalog.StoredFruit(species);
-                variety=variety==Lang.Variety(original.Variety)?original.Variety:Lang.Stored(variety,SuggestBox.ChanceSeedling);
+                variety=variety==catalog.VarietyLabel(original.Species,original.Variety)?original.Variety:catalog.StoredVariety(species,variety);
                 root=root==catalog.RootstockLabel(original.Species,original.Rootstock)?original.Rootstock:catalog.StoredRootstock(species,root);
             }
             Lang.Code=code;
@@ -194,7 +194,7 @@ namespace Orchard
                 loadingPlant=true;
                 try {
                     Input("SpeciesInput").Text=Lang.Fruit(species);
-                    Input("VarietyInput").Text=Lang.Variety(variety);
+                    Input("VarietyInput").Text=catalog.VarietyLabel(species,variety);
                     Input("RootInput").Text=catalog.RootstockLabel(species,root);
                     automaticSeedlingRootstock=automatic;
                 } finally { loadingPlant=false; }

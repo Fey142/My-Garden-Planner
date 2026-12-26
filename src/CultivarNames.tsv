@@ -1,0 +1,87 @@
+Species	Canonical	English	Slovenian	German	Evidence
+Apple	Beličnik	White Transparent	Beličnik	Klarapfel	entries.tsv
+Apple	Zlati delišes	Golden Delicious	Zlati delišes	Golden Delicious	variety-photos.tsv
+Apple	Rdeči delišes	Red Delicious	Rdeči delišes	Red Delicious	entries.tsv
+Apple	Zlata parmena	King of the Pippins	Zlata parmena	Goldparmäne	entries.tsv
+Apple	Rumena lepocvetka	Yellow Bellflower	Rumena lepocvetka	Gelber Bellefleur	entries.tsv
+Apple	Jonatan	Jonathan	Jonatan	Jonathan	entries.tsv
+Apple	Carska reneta	The Queen	Carska reneta	Königinapfel	entries.tsv
+Apple	Boskopski kosmač	Boskop	Boskopski kosmač	Boskop	entries.tsv
+Apple	Bobovec		Bobovec	Bohnapfel	entries.tsv
+Apple	Carjevič		Carjevič	Kronprinz Rudolf	entries.tsv
+Apple	Grafenštajnc	Gravenstein	Grafenštajnc	Gravensteiner	entries.tsv; https://nationalfruitcollection.org.uk/full2.php?fruit=apple&id=2444
+Apple	Harbertova reneta		Harbertova reneta	Harberts Renette	entries.tsv
+Apple	Šampanjska reneta		Šampanjska reneta	Champagner Renette	entries.tsv
+Apple	Baumanova reneta		Baumanova reneta	Baumanns Renette	entries.tsv
+Apple	Rdeča zvezdasta reneta		Rdeča zvezdasta reneta	Rote Sternrenette	entries.tsv
+Apple	Zvončasto jabolko		Zvončasto jabolko	Glockenapfel	entries.tsv
+Apple	Dolenjska voščenka		Dolenjska voščenka	Unterkrainer Wachsapfel	entries.tsv
+Apple	Štajerski mošancelj		Štajerski mošancelj	Steirischer Maschanzler	entries.tsv
+Apple	Rožnik		Rožnik	Ilzer Weinler	entries.tsv
+Apple	Rdeči ovčji nos		Rdeči ovčji nos	Rote Schafnase	entries.tsv
+Apple	Zuccalmaglio reneta		Zuccalmaglio reneta	Zuccalmaglios Renette	entries.tsv
+Pear	Viljamovka	Bartlett	Viljamovka	Williams Christbirne	entries.tsv; https://www.rhs.org.uk/plants/81695/pyrus-communis-williams-bon-chr%C3%A9tien-d-c/details
+Pear	Rdeča viljamovka	Red Bartlett	Rdeča viljamovka		entries.tsv
+Pear	Konferans	Conference	Konferans	Konferenz	entries.tsv
+Pear	Klapova	Clapp's Favourite	Klapova	Clapps Liebling	entries.tsv
+Pear	Avranška		Avranška	Gute Luise	entries.tsv
+Pear	Društvenka	Comice	Društvenka		entries.tsv
+Pear	Boskova steklenka	Beurré Bosc	Boskova steklenka	Kaiser Alexander	entries.tsv
+Pear	Hardijeva	Beurré Hardy	Hardijeva	Gellert Butterbirne	entries.tsv
+Pear	Lukasova		Lukasova	Alexander Lucas Butterbirne	entries.tsv
+Pear	Vinska moštnica		Vinska moštnica	Kärntner Speckbirne	entries.tsv
+Plum	Domača češplja	German Prune	Domača češplja		entries.tsv
+Plum	Zelena renkloda	Old Green Gage	Zelena renkloda	Grüne Reneklode	entries.tsv; pomology.tsv
+Plum	Čačanska rana		Čačanska rana	Cacaks Frühe	entries.tsv
+Table grape	Bela žlahtnina	Chasselas Blanc	Bela žlahtnina	Gutedel	entries.tsv
+Table grape	Rdeča žlahtnina	Chasselas Rose	Rdeča žlahtnina	Roter Gutedel	entries.tsv
+Table grape	Beli pinot	Pinot Blanc	Beli pinot	Weißburgunder	entries.tsv
+Table grape	Modri pinot	Pinot Noir	Modri pinot	Blauer Spätburgunder	entries.tsv
+Table grape	Sivi pinot	Pinot Gris	Sivi pinot	Ruländer	entries.tsv
+Table grape	Renski rizling	Riesling	Renski rizling	Riesling	entries.tsv
+Table grape	Laški rizling	Welschriesling	Laški rizling	Welschriesling	entries.tsv
+Table grape	Modra frankinja	Blaufränkisch	Modra frankinja	Blaufränkisch	entries.tsv
+Table grape	Dišeči traminec	Gewürztraminer	Dišeči traminec	Gewürztraminer	entries.tsv
+Table grape	Šipon	Furmint	Šipon	Furmint	entries.tsv
+Table grape	Muškat Hamburg	Black Muscat	Muškat Hamburg		entries.tsv
+Table grape	Muškat Italija	Italia	Muškat Italija	Italia	entries.tsv
+Table grape	Muškat ottonel	Muscat Ottonel	Muškat ottonel		entries.tsv
+Table grape	Rumeni muškat (Moscato Bianco)		Rumeni muškat (Moscato Bianco)	Gelber Muskateller	entries.tsv
+Table grape	Rumeni muškat (Moscato Giallo)		Rumeni muškat (Moscato Giallo)	Goldmuscateller	entries.tsv
+Table grape	Kraljevina		Kraljevina	Königstraube	entries.tsv
+Table grape	Žametovka		Žametovka	Kölner Blauer	entries.tsv
+Table grape	Bela šmarnica	Noah	Bela šmarnica	Noah	entries.tsv
+Table grape	Šentlovrenka	Saint Laurent	Šentlovrenka		entries.tsv
+Persimmon	Cioccolatino	Cioccolatino	Čokolatino	Cioccolatino	entries.tsv
+Apple	Koksova oranžna reneta	Cox's Orange Pippin	Koksova oranžna reneta	Cox Orange	entries.tsv; variety-photos.tsv; pomology.tsv
+Apple	Krivopecelj		Krivopecelj	Reinischer Krummstiel	entries.tsv
+Apple	Beli zimski kalvil		Beli zimski kalvil	Weisser Wintercalvill	entries.tsv
+Apple	Pisani kardinal		Pisani kardinal	Geflammter Kardinal	entries.tsv
+Apple	Bojkovo jabolko		Bojkovo jabolko	Boiken	entries.tsv
+Apple	Ovčji nos		Ovčji nos	Steirische Schafnase	entries.tsv
+Apple	Citronka		Citronka	Zitronenapfel	entries.tsv
+Apple	Rdeči jesenski kalvil		Rdeči jesenski kalvil	Rother Herbst Calvill	entries.tsv
+Pear	Pakhamova	Packham's Triumph	Pakhamova		entries.tsv
+Pear	Fetelova	Abbé Fétel	Fetelova	Abbé Fétel	entries.tsv
+Pear	Krasanka	Passe Crassane	Krasanka		entries.tsv
+Pear	Zimska dekanka	Doyenné d’Hiver	Zimska dekanka		entries.tsv
+Plum	Erzinška		Erzinška	Ersinger Frühzwetsche	entries.tsv
+Cherry	Napoleonova	Bigarreau Napoleon	Napoleonova	Grosse Prinzessinkirsche	entries.tsv
+Table grape	Sultanina	Thompson Seedless	Sultanina		https://fps.ucdavis.edu/FGRfamilies.cfm?varietyid=3512
+Guava	Hongzuan	Red Diamond	Hongzuan		entries.tsv
+Mandarin	Huang Pi	Yellow-Rind	Huang Pi		entries.tsv
+Grapefruit	Redblush	Ruby Red	Redblush		entries.tsv
+Apricot	Ogrska marelica		Ogrska marelica	Ungarische Beste	entries.tsv
+Hazelnut	Merveille de Bollwiller		Halska leska		entries.tsv
+Medlar	Royal	Royal	Kraljevska		entries.tsv
+Medlar	Bredase Reus	Breda Giant	Bredase Reus		entries.tsv
+Nanking cherry	Leucocarpa	White Nanking Cherry	Leucocarpa		entries.tsv
+Japanese rose hip	Alba	White Japanese rose	Alba		entries.tsv
+Japanese rose hip	Rubra	Red Japanese rose	Rubra		entries.tsv
+Mulberry	Tehama	Giant White	Tehama		entries.tsv
+Cherry plum	Early Yellow	Early Yellow Prune	Early Yellow		entries.tsv
+Apple	Kanadska reneta		Kanadska reneta	Kanada Renette	variety-photos.tsv
+Apple	Ananasova reneta	Ananas Reinette	Ananasova reneta	Ananas Reinette	variety-photos.tsv
+Apple	Gdanski robač	Danziger Kantapfel	Gdanski robač	Danziger Kantapfel	variety-photos.tsv
+Plum	Nancyška mirabelka	Mirabelle de Nancy	Nancyška mirabelka	Mirabelle de Nancy	variety-photos.tsv
+Plum	Bühlska rana češplja		Bühlska rana češplja	Bühler Frühzwetsche	variety-photos.tsv

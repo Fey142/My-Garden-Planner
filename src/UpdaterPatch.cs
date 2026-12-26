@@ -33,21 +33,17 @@ namespace Orchard
     internal static partial class OrchardUpdater
     {
         const string PatchManifest="patch-manifest.tsv";
-        // Future split packages can coexist with the original full ZIP for older updaters.
+        // The supported public update baseline is My Garden Planner 0.9.1.
+        // Earlier branded updaters can use the full package for a renamed delta.
         internal static ReleaseAsset FullAsset(OrchardRelease release)
         {
-            // Branded packages are preferred; old releases and the transition patch remain valid.
-            try { return Asset(release,release.BrandedZipName,MaxArchive); }
-            catch(InvalidDataException){}
-            string split="My-Orchard-"+release.Version.ToString(3)+"-Windows-split.zip";
-            try { return Asset(release,split,MaxArchive); }
-            catch(InvalidDataException){return Asset(release,release.ZipName,MaxArchive);}
+            return Asset(release,release.ZipName,MaxArchive);
         }
         internal static string PatchName(string current,Version target)
         {
             var v=VersionOf(current);
-            if(v==null||target==null||v>=target)return null;
-            return "My-Orchard-"+v.ToString(3)+"-to-"+target.ToString(3)+"-Update.zip";
+            if(v==null||target==null||v<new Version(0,9,1)||v>=target)return null;
+            return "My-Garden-Planner-"+v.ToString(3)+"-to-"+target.ToString(3)+"-Update.zip";
         }
         internal static ReleaseAsset PatchAsset(OrchardRelease release,string current)
         {
@@ -185,36 +181,6 @@ namespace Orchard
                     throw new InvalidDataException("Patch executable version mismatch.");
                 return changed;
             }
-        }
-
-        internal static string CompactNotes(string notes,Version target)
-        {
-            if(String.IsNullOrWhiteSpace(notes))return "";
-            var lines=notes.Replace("\r","").Split('\n');
-            var output=new List<string>();bool seenTarget=false;
-            bool versioned=lines.Any(x=>Regex.IsMatch(x,@"^#{1,2}\s+\[?[vV]?\d+\.\d+\.\d+"));
-            foreach(string raw in lines){
-                string line=raw.Trim();
-                var version=Regex.Match(line,@"^#{1,2}\s+\[?[vV]?(\d+\.\d+\.\d+)");
-                if(version.Success){
-                    if(seenTarget)break;
-                    seenTarget=target!=null&&version.Groups[1].Value==target.ToString(3);continue;
-                }
-                if(versioned&&!seenTarget)continue;
-                if(Regex.IsMatch(line,@"^#{1,6}\s+.*\b(download|installation|installing|upgrade|upgrading|checksum|instructions)\b",RegexOptions.IgnoreCase)||
-                    Regex.IsMatch(line,@"^(\*\*)?(upgrading\?|upgrading from|extract |download the|windows download|installation instructions)",RegexOptions.IgnoreCase))break;
-                if(line.StartsWith("[")&&line.Contains("](http"))continue;
-                line=Regex.Replace(line,@"\[([^\]]+)\]\(https?://[^)]+\)","$1");
-                line=Regex.Replace(line,@"^#{1,6}\s+","").Replace("**","").Replace("`","");
-                if(line.Length==0){if(output.Count>0&&output[output.Count-1]!="")output.Add("");}
-                else output.Add(line);
-            }
-            string compact=String.Join("\n",output).Trim();
-            if(compact.Length>650){
-                int last=compact.LastIndexOf('\n',650);
-                compact=compact.Substring(0,last>300?last:650).TrimEnd()+"…";
-            }
-            return compact;
         }
     }
 }

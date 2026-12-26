@@ -42,7 +42,7 @@ Raspberry	Malina|Maline|Rubus idaeus	Berries	raspberry		raspberry	false	Rubus id
 Red currant	Rdeči ribez|Redcurrant|Ribes rubrum	Berries	redcurrant		redcurrant	false	Ribes rubrum
 Rose hip	Šipek	Berries	rosehip		rosehip	false	Rosa spp.
 Japanese rose hip	Japonski šipek|Rugosa rose|Japanese rose|Beach rose|Kartoffelrose|Apfelrose|Rosa rugosa	Berries	japanese-rosehip		japanese-rosehip	false	Rosa rugosa
-Schisandra	Šisandra|Kitajska šisandra	Berries	schisandra		schisandra	false	Schisandra chinensis
+Schisandra	Šisandra|Kitajska šisandra	Fruit vines	schisandra		schisandra	false	Schisandra chinensis
 Sea buckthorn	Rakitovec|Navadni rakitovec	Berries	sea-buckthorn		sea-buckthorn	false	Hippophae rhamnoides
 Strawberry	Jagoda|Jagode|Fragaria	Berries	strawberry		strawberry	false	Fragaria spp.|Fragaria
 Tayberry	Tayberry	Berries	tayberry		tayberry	false	Rubus 'Tayberry'
@@ -53,55 +53,55 @@ Hazelnut	Leska|Lešnik|Hazel|Corylus avellana	Nuts	hazelnut		hazelnut	true	Coryl
 Pecan	Pekan|Ameriški oreh	Nuts	pecan		pecan	true	Carya illinoinensis
 Pistachio	Pistacija	Nuts	pistachio		pistachio	true	Pistacia vera
 Walnut	Oreh|Navadni oreh|Juglans regia|English walnut	Nuts	walnut		walnut	true	Juglans regia
-Akebia	Akebija	Other fruit	akebia		akebia	true	Akebia spp.
-Carob	Rožičevec|Rožič	Other fruit	carob		carob	true	Ceratonia siliqua
-Feijoa	Feijoa|Fejoja	Other fruit	feijoa		feijoa	true	Feijoa sellowiana
-Fig	Figa|Smokva|Figovec|Ficus carica	Other fruit	fig		fig	true	Ficus carica
-Grapefruit	Grenivka	Other fruit	grapefruit		grapefruit	true	Citrus × paradisi
-Guava	guava	Other fruit	guava		guava	true	Psidium guajava
-Jujube	Žižola	Other fruit	jujube		jujube	true	Ziziphus jujuba
-Kiwi	Kivi|Kiwifruit|Actinidia|Aktinidija	Other fruit	kiwi		kiwi	true	Actinidia spp.|Actinidia
-Kiwiberry	Bavarski kivi|Mini kivi|Mini kiwi|Hardy kiwi|Actinidia arguta	Other fruit	kiwiberry		kiwiberry	true	Actinidia arguta
-Kumquat	Kumkvat	Other fruit	kumquat		kumquat	true	Citrus japonica
-Lemon	Limona	Other fruit	lemon		lemon	true	Citrus × limon
-Lime	Limeta	Other fruit	lime		lime	true	Citrus spp.
-Mandarin	Mandarina	Other fruit	mandarin		mandarin	true	Citrus reticulata
-Olive	Oljka|Oliva|Olea europaea	Other fruit	olive		olive	true	Olea europaea
-Orange	Pomaranča	Other fruit	orange		orange	true	Citrus × sinensis
-Passionfruit	Pasijonka|Passion fruit|Navadna pasijonka|Passiflora edulis	Other fruit	passionfruit		passionfruit	true	Passiflora edulis
-Pawpaw (Asimina triloba)	Asimina|Pawpaw|Asimina triloba	Other fruit	pawpaw		pawpaw	true	Asimina triloba
-Persimmon	Kaki|Diospyros kaki|Japanese persimmon|Diospyros virginiana|American persimmon	Other fruit	persimmon		persimmon	true	Diospyros spp.
-Pomegranate	Granatno jabolko	Other fruit	pomegranate		pomegranate	true	Punica granatum
-Strawberry tree	Jagodičnica|Navadna jagodičnica	Other fruit	strawberry-tree		strawberry-tree	true	Arbutus unedo
-Table grape	Namizno grozdje|Grape|Grapevine|Grozdje|Trta|Vinska trta|Vitis vinifera|Grapes|Table grapes|Wine grape|Wine grapes|Vinsko grozdje|Weinrebe|Tafeltraube|Keltertraube	Other fruit	grape		grape	true	Vitis spp.|Vitis vinifera
-Avocado	Avokado|Avocado pear|Persea americana	Other fruit	avocado	Bacon & Fuerte	avocado	true	Persea americana
-Banana	Banana|Banane|Banane (Musa)|Plantain|Kuhalna banana|Musa spp.	Other fruit	banana	Ensete ventricosum | Plátano de Canarias	banana	false	Musa spp.|Ensete ventricosum
-Mango	Mango|Mangifera indica	Other fruit	mango		mango	true	Mangifera indica
-Papaya	Papaja|Papaya|Carica papaya	Other fruit	papaya	Mountain Papaya | Papaya de Canarias	papaya	false	Carica papaya|Vasconcellea spp.
-Pineapple	Ananas|Ananas comosus	Other fruit	pineapple	Ananás dos Açores / São Miguel | Madeira Pineapple	pineapple	false	Ananas comosus
-Date	Datelj|Datljeva palma|Date palm|Phoenix dactylifera	Other fruit	date	Datca	date	false	Phoenix spp.|Phoenix dactylifera|Phoenix theophrasti
-Lychee	Liči|Litchi|Litschi|Litchi chinensis	Other fruit	lychee		lychee	true	Litchi chinensis
-Longan	Longan|Dimocarpus longan|Dragon eye	Other fruit	longan		longan	true	Dimocarpus longan
-Dragon fruit	Pitaja|Pitaya|Pitahaya|Dragonfruit|Selenicereus spp.|Hylocereus spp.	Other fruit	dragonfruit		dragonfruit	false	Selenicereus spp.|Hylocereus spp.
-Prickly pear	Opuncija|Indijska figa|Kaktusova figa|Cactus pear|Opuntia ficus-indica	Other fruit	pricklypear	Ficodindia dell'Etna | Ficodindia di San Cono	pricklypear	false	Opuntia ficus-indica
-Cherimoya	Čerimoja|Cherimoya|Anona|Annona spp.|Annona cherimola	Other fruit	cherimoya	Custard Apple | Ilama | Pond Apple | Soncoya	cherimoya	true	Annona spp.|Annona cherimola
-Tamarillo	Tamarilo|Drevesni paradižnik|Tree tomato|Baumtomate|Solanum betaceum	Other fruit	tamarillo		tamarillo	false	Solanum betaceum
-Amla	Amla|Indijska kosmulja|Indian gooseberry|Phyllanthus emblica|Emblica officinalis	Other fruit	amla		amla	true	Phyllanthus emblica
-Argan	Argan|Arganovo drevo|Argan tree|Argania spinosa	Other fruit	argan	Admin Forest Clonal Selection (Plus-Tree Programme)	argan	true	Argania spinosa
-Caper	Kapra|Kapre|Kaprov grm|Caper bush|Capparis spinosa	Other fruit	caper	Cappero di Pantelleria	caper	false	Capparis spp.|Capparis spinosa|Capparis orientalis
+Akebia	Akebija	Fruit vines	akebia		akebia	true	Akebia spp.
+Carob	Rožičevec|Rožič	Mediterranean fruit	carob		carob	true	Ceratonia siliqua
+Feijoa	Feijoa|Fejoja	Guavas and relatives	feijoa		feijoa	true	Feijoa sellowiana
+Fig	Figa|Smokva|Figovec|Ficus carica	Mediterranean fruit	fig		fig	true	Ficus carica
+Grapefruit	Grenivka	Citrus	grapefruit		grapefruit	true	Citrus × paradisi
+Guava	guava	Guavas and relatives	guava		guava	true	Psidium guajava
+Jujube	Žižola	Uncommon temperate fruit	jujube		jujube	true	Ziziphus jujuba
+Kiwi	Kivi|Kiwifruit|Actinidia|Aktinidija	Fruit vines	kiwi		kiwi	true	Actinidia spp.|Actinidia
+Kiwiberry	Bavarski kivi|Mini kivi|Mini kiwi|Hardy kiwi|Actinidia arguta	Fruit vines	kiwiberry		kiwiberry	true	Actinidia arguta
+Kumquat	Kumkvat	Citrus	kumquat		kumquat	true	Citrus japonica
+Lemon	Limona	Citrus	lemon		lemon	true	Citrus × limon
+Lime	Limeta	Citrus	lime		lime	true	Citrus spp.
+Mandarin	Mandarina	Citrus	mandarin		mandarin	true	Citrus reticulata
+Olive	Oljka|Oliva|Olea europaea	Mediterranean fruit	olive		olive	true	Olea europaea
+Orange	Pomaranča	Citrus	orange		orange	true	Citrus × sinensis
+Passionfruit	Pasijonka|Passion fruit|Navadna pasijonka|Passiflora edulis	Fruit vines	passionfruit		passionfruit	true	Passiflora edulis
+Pawpaw (Asimina triloba)	Asimina|Pawpaw|Asimina triloba	Uncommon temperate fruit	pawpaw		pawpaw	true	Asimina triloba
+Persimmon	Kaki|Diospyros kaki|Japanese persimmon|Diospyros virginiana|American persimmon	Uncommon temperate fruit	persimmon		persimmon	true	Diospyros spp.
+Pomegranate	Granatno jabolko	Mediterranean fruit	pomegranate		pomegranate	true	Punica granatum
+Strawberry tree	Jagodičnica|Navadna jagodičnica	Mediterranean fruit	strawberry-tree		strawberry-tree	true	Arbutus unedo
+Table grape	Namizno grozdje|Grape|Grapevine|Grozdje|Trta|Vinska trta|Vitis vinifera|Grapes|Table grapes|Wine grape|Wine grapes|Vinsko grozdje|Weinrebe|Tafeltraube|Keltertraube	Fruit vines	grape		grape	true	Vitis spp.|Vitis vinifera
+Avocado	Avokado|Avocado pear|Persea americana	Tropical and subtropical fruit	avocado	Bacon & Fuerte	avocado	true	Persea americana
+Banana	Banana|Banane|Banane (Musa)|Plantain|Kuhalna banana|Musa spp.	Tropical and subtropical fruit	banana	Ensete ventricosum | Plátano de Canarias	banana	false	Musa spp.|Ensete ventricosum
+Mango	Mango|Mangifera indica	Tropical and subtropical fruit	mango		mango	true	Mangifera indica
+Papaya	Papaja|Papaya|Carica papaya	Tropical and subtropical fruit	papaya	Mountain Papaya | Papaya de Canarias	papaya	false	Carica papaya|Vasconcellea spp.
+Pineapple	Ananas|Ananas comosus	Tropical and subtropical fruit	pineapple	Ananás dos Açores / São Miguel | Madeira Pineapple	pineapple	false	Ananas comosus
+Date	Datelj|Datljeva palma|Date palm|Phoenix dactylifera	Mediterranean fruit	date	Datca	date	false	Phoenix spp.|Phoenix dactylifera|Phoenix theophrasti
+Lychee	Liči|Litchi|Litschi|Litchi chinensis	Tropical and subtropical fruit	lychee		lychee	true	Litchi chinensis
+Longan	Longan|Dimocarpus longan|Dragon eye	Tropical and subtropical fruit	longan		longan	true	Dimocarpus longan
+Dragon fruit	Pitaja|Pitaya|Pitahaya|Dragonfruit|Selenicereus spp.|Hylocereus spp.	Tropical and subtropical fruit	dragonfruit		dragonfruit	false	Selenicereus spp.|Hylocereus spp.
+Prickly pear	Opuncija|Indijska figa|Kaktusova figa|Cactus pear|Opuntia ficus-indica	Mediterranean fruit	pricklypear	Ficodindia dell'Etna | Ficodindia di San Cono	pricklypear	false	Opuntia ficus-indica
+Cherimoya	Čerimoja|Cherimoya|Anona|Annona spp.|Annona cherimola	Tropical and subtropical fruit	cherimoya	Custard Apple | Ilama | Pond Apple | Soncoya	cherimoya	true	Annona spp.|Annona cherimola
+Tamarillo	Tamarilo|Drevesni paradižnik|Tree tomato|Baumtomate|Solanum betaceum	Tropical and subtropical fruit	tamarillo		tamarillo	false	Solanum betaceum
+Amla	Amla|Indijska kosmulja|Indian gooseberry|Phyllanthus emblica|Emblica officinalis	Tropical and subtropical fruit	amla		amla	true	Phyllanthus emblica
+Argan	Argan|Arganovo drevo|Argan tree|Argania spinosa	Mediterranean fruit	argan	Admin Forest Clonal Selection (Plus-Tree Programme)	argan	true	Argania spinosa
+Caper	Kapra|Kapre|Kaprov grm|Caper bush|Capparis spinosa	Mediterranean fruit	caper	Cappero di Pantelleria	caper	false	Capparis spp.|Capparis spinosa|Capparis orientalis
 Cloudberry	Arktična robida|Barjanska robida|Močvirska robida|Cloudberry|Moltebeere|Rubus chamaemorus	Berries	cloudberry	Cloudberry | Finnish Wild Cloudberry (Lakka)	cloudberry	false	Rubus chamaemorus
-Jaboticaba	Jabutikaba|Jabuticaba|Jaboticaba|Plinia spp.	Other fruit	jaboticaba	Branca (White Jaboticaba) | Plinia aureana (White-Fruited Jaboticaba) | Plinia trunciflora (Jaboticaba de Cabinho) | Restinga Jaboticaba	jaboticaba	true	Plinia spp.|Plinia cauliflora
-Jambolan	Jambolan|Jamun|Jambul|Java plum|Syzygium spp.|Syzygium cumini	Other fruit	jambolan	Jambolan (Java Plum) | Malay Apple | Riberry | Rose Apple | Water Apple | Wax Jambu (Thai cultivars)	jambolan	true	Syzygium spp.|Syzygium cumini
-Lucuma	Lukuma|Lucuma|Lúcuma|Pouteria spp.|Pouteria lucuma	Other fruit	lucuma		lucuma	true	Pouteria spp.|Pouteria lucuma
-Pitanga	Pitanga|Surinamska češnja|Surinam cherry|Eugenia spp.|Eugenia uniflora	Other fruit	pitanga	Cereja-do-Cerrado | Cherry of the Rio Grande | Eugenia candolleana | Eugenia dysenterica | Eugenia klotzschiana | Eugenia pyriformis | Eugenia reinwardtiana | Eugenia selloi | Eugenia stipitata | Eugenia victoriana | Grumichama | Pitomba	pitanga	true	Eugenia spp.|Eugenia uniflora
-Sapodilla	Sapodila|Sapodilla|Chikoo|Manilkara zapota	Other fruit	sapodilla		sapodilla	true	Manilkara zapota
-White sapote	Beli sapot|White sapote|Weiße Sapote|Casimiroa edulis	Other fruit	whitesapote		whitesapote	true	Casimiroa edulis
-Pomelo	Pomelo|Pummelo|Šadok|Shaddock|Pampelmuse|Citrus maxima	Other fruit	pomelo		pomelo	true	Citrus maxima
-Citron	Citrona|Citron|Citronatna limona|Cedrat|Cédrat|Zitronatzitrone|Citrus medica	Other fruit	citron	Etrog Citron|Etrog|Esrog|ritual citron	citron	true	Citrus medica|Citrus × limonimedica|Citrus × lumia|Citrus limon var. pompia
-Bergamot	Bergamot|Bergamotka|Bergamota|Bergamotte|Bergamot orange|Citrus × bergamia	Other fruit	bergamot	Bergamotto di Reggio Calabria|Bergamotto|Bergamote	bergamot	true	Citrus × bergamia
-Bitter orange	Grenka pomaranča|Grenki pomarančevec|Sour orange|Pomeranze|Bitterorange|Citrus × aurantium	Other fruit	bitter-orange	Melangolo|Seville Orange|Naranja amarga de Sevilla|Bigarade|Arancio amaro|Naranja agria|Sevillian bitter orange|Chinotto di Savona|Chinotto|Myrtle-leaved orange|Citrus myrtifolia|Arancio mirtifolio	bitter-orange	true	Citrus × aurantium|Citrus × myrtifolia
-Calamondin	Kalamondin|Calamansi|Calamondino|Kalamansi|Philippine lime|Citrus × microcarpa|Citrus madurensis|Citrofortunella microcarpa	Other fruit	calamondin		calamondin	true	Citrus × microcarpa
-Trifoliate orange	Trilistni citronovec|Trolistna divja pomaranča|Trolistni citronovec|sibirska limona|Poncirus trifoliata|Citrus trifoliata|Dreiblättrige Orange|Bitterzitrone	Other fruit	trifoliate-orange		trifoliate-orange	true	Poncirus trifoliata|Citrus trifoliata
+Jaboticaba	Jabutikaba|Jabuticaba|Jaboticaba|Plinia spp.	Guavas and relatives	jaboticaba	Branca (White Jaboticaba) | Plinia aureana (White-Fruited Jaboticaba) | Plinia trunciflora (Jaboticaba de Cabinho) | Restinga Jaboticaba	jaboticaba	true	Plinia spp.|Plinia cauliflora
+Jambolan	Jambolan|Jamun|Jambul|Java plum|Syzygium spp.|Syzygium cumini	Guavas and relatives	jambolan	Jambolan (Java Plum) | Malay Apple | Riberry | Rose Apple | Water Apple | Wax Jambu (Thai cultivars)	jambolan	true	Syzygium spp.|Syzygium cumini
+Lucuma	Lukuma|Lucuma|Lúcuma|Pouteria spp.|Pouteria lucuma	Tropical and subtropical fruit	lucuma		lucuma	true	Pouteria spp.|Pouteria lucuma
+Pitanga	Pitanga|Surinamska češnja|Surinam cherry|Eugenia spp.|Eugenia uniflora	Guavas and relatives	pitanga	Cereja-do-Cerrado | Cherry of the Rio Grande | Eugenia candolleana | Eugenia dysenterica | Eugenia klotzschiana | Eugenia pyriformis | Eugenia reinwardtiana | Eugenia selloi | Eugenia stipitata | Eugenia victoriana | Grumichama | Pitomba	pitanga	true	Eugenia spp.|Eugenia uniflora
+Sapodilla	Sapodila|Sapodilla|Chikoo|Manilkara zapota	Tropical and subtropical fruit	sapodilla		sapodilla	true	Manilkara zapota
+White sapote	Beli sapot|White sapote|Weiße Sapote|Casimiroa edulis	Tropical and subtropical fruit	whitesapote		whitesapote	true	Casimiroa edulis
+Pomelo	Pomelo|Pummelo|Šadok|Shaddock|Pampelmuse|Citrus maxima	Citrus	pomelo		pomelo	true	Citrus maxima
+Citron	Citrona|Citron|Citronatna limona|Cedrat|Cédrat|Zitronatzitrone|Citrus medica	Citrus	citron	Etrog Citron|Etrog|Esrog|ritual citron	citron	true	Citrus medica|Citrus × limonimedica|Citrus × lumia|Citrus limon var. pompia
+Bergamot	Bergamot|Bergamotka|Bergamota|Bergamotte|Bergamot orange|Citrus × bergamia	Citrus	bergamot	Bergamotto di Reggio Calabria|Bergamotto|Bergamote	bergamot	true	Citrus × bergamia
+Bitter orange	Grenka pomaranča|Grenki pomarančevec|Sour orange|Pomeranze|Bitterorange|Citrus × aurantium	Citrus	bitter-orange	Melangolo|Seville Orange|Naranja amarga de Sevilla|Bigarade|Arancio amaro|Naranja agria|Sevillian bitter orange|Chinotto di Savona|Chinotto|Myrtle-leaved orange|Citrus myrtifolia|Arancio mirtifolio	bitter-orange	true	Citrus × aurantium|Citrus × myrtifolia
+Calamondin	Kalamondin|Calamansi|Calamondino|Kalamansi|Philippine lime|Citrus × microcarpa|Citrus madurensis|Citrofortunella microcarpa	Citrus	calamondin		calamondin	true	Citrus × microcarpa
+Trifoliate orange	Trilistni citronovec|Trolistna divja pomaranča|Trolistni citronovec|sibirska limona|Poncirus trifoliata|Citrus trifoliata|Dreiblättrige Orange|Bitterzitrone	Citrus	trifoliate-orange		trifoliate-orange	true	Poncirus trifoliata|Citrus trifoliata
 Black raspberry	Črna malina|Black raspberry|Blackcap raspberry|Schwarze Himbeere|Rubus occidentalis	Berries	black-raspberry	Purple raspberry|Vijolična malina|Purpurhimbeere|Rubus × neglectus	black-raspberry	false	Rubus occidentalis|Rubus × neglectus
-Strawberry guava	Jagodna guava|Cattley guava|Cherry guava|Purple guava|Rdeča guava|Erdbeerguave|Psidium cattleyanum|Psidium cattleianum	Other fruit	strawberry-guava	Lemon guava|Yellow strawberry guava|Rumena jagodna guava	strawberry-guava	true	Psidium cattleyanum|Psidium cattleianum
-Cas guava	Kostariška guava|Kostarika guava|Cas|Costa Rican guava|Costa Rica guava|Sour guava|Kisla guava|Costa-Rica-Guave|Psidium friedrichsthalianum	Other fruit	cas-guava		cas-guava	true	Psidium friedrichsthalianum
+Strawberry guava	Jagodna guava|Cattley guava|Cherry guava|Purple guava|Rdeča guava|Erdbeerguave|Psidium cattleyanum|Psidium cattleianum	Guavas and relatives	strawberry-guava	Lemon guava|Yellow strawberry guava|Rumena jagodna guava	strawberry-guava	true	Psidium cattleyanum|Psidium cattleianum
+Cas guava	Kostariška guava|Kostarika guava|Cas|Costa Rican guava|Costa Rica guava|Sour guava|Kisla guava|Costa-Rica-Guave|Psidium friedrichsthalianum	Guavas and relatives	cas-guava		cas-guava	true	Psidium friedrichsthalianum

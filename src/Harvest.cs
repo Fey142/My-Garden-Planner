@@ -49,7 +49,7 @@ namespace Orchard
             if(name.Length==0 || String.Equals(name,SuggestBox.ChanceSeedling,StringComparison.OrdinalIgnoreCase))
                 return null;
             // Accept only exact names and confirmed, unambiguous aliases.
-            return HarvestSpeciesKey(tree.Species)+"\u001f"+(VarietyKey(tree.Species,name,key=>true) ?? "custom:"+name);
+            return HarvestSpeciesKey(tree.Species)+"\u001f"+(LinkedKeys(tree.Species,name).FirstOrDefault() ?? VarietyKey(tree.Species,name,key=>true) ?? "custom:"+name);
         }
 
         internal string HarvestSpeciesKey(string fruit)
@@ -72,8 +72,10 @@ namespace Orchard
         public readonly bool[] Overlap=new bool[RipeningPeriod.Days];
         public readonly string CountLabel;
 
+        readonly Catalog catalog;
         public HarvestGroup(Catalog catalog,string species,IEnumerable<Tree> plants)
         {
+            this.catalog=catalog;
             Species=species;
             Plants=plants.ToArray();
             var varieties=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -121,7 +123,7 @@ namespace Orchard
             var text=Species+" · "+Lang.Date(date)+
                 (Overlap[day]?Lang.T(" · Overlapping varieties"):"");
             return text+"\n"+String.Join("\n",Plants.Where(t=>t.Ripening.Value.Contains(day)).Select(t=>
-                (String.IsNullOrWhiteSpace(t.Variety)?Lang.Fruit(t.Species):Lang.Variety(t.Variety))+" · "+t.Ripening.Value.ToString()));
+                (String.IsNullOrWhiteSpace(t.Variety)?Lang.Fruit(t.Species):catalog.VarietyLabel(t.Species,t.Variety))+" · "+t.Ripening.Value.ToString()));
         }
     }
 
@@ -427,7 +429,7 @@ namespace Orchard
             var eligible=db.ActivePlants.Where(t=>!catalog.IsMalePollinator(t)).ToList();
             var all=eligible.Where(t=>includePlanned || t.Status=="Planted")
                 .OrderBy(t=>t.Ripening.HasValue?t.Ripening.Value.Start:Int32.MaxValue)
-                .ThenBy(t=>catalog.SpeciesSortName(t.Species),names).ThenBy(t=>t.Variety,names)
+                .ThenBy(t=>catalog.SpeciesSortName(t.Species),names).ThenBy(t=>catalog.VarietyLabel(t.Species,t.Variety),names)
                 .ThenBy(t=>t.Location,names).ToList();
             var dated=UI<StackPanel>("HarvestRows");
             var missing=UI<StackPanel>("UndatedRows");
@@ -511,13 +513,13 @@ namespace Orchard
                 var item=new StackPanel{Orientation=Orientation.Horizontal,VerticalAlignment=VerticalAlignment.Center,
                     ToolTip=Lang.T("Edit plant")+" · "+species+" · "+plant.Ripening.Value.ToString()};
                 item.Children.Add(new Image{Source=Art.Fruit(catalog.Icon(plant.Species)),Width=20,Height=20,Stretch=Stretch.Uniform});
-                item.Children.Add(new TextBlock{Text=String.IsNullOrWhiteSpace(plant.Variety)?species:Lang.Variety(plant.Variety),
+                item.Children.Add(new TextBlock{Text=String.IsNullOrWhiteSpace(plant.Variety)?species:catalog.VarietyLabel(plant.Species,plant.Variety),
                     Margin=new Thickness(5,0,0,0),VerticalAlignment=VerticalAlignment.Center,MaxWidth=260,
                     FontSize=11.5,Foreground=theme["SummaryFooterText"],TextWrapping=TextWrapping.Wrap});
                 var link=new Button{Content=item,Tag=plant,Margin=new Thickness(0,1,6,1),
                     Style=(Style)win.Resources["HarvestSummaryLink"],ToolTip=item.ToolTip,VerticalAlignment=VerticalAlignment.Center};
                 System.Windows.Automation.AutomationProperties.SetName(link,Lang.T("Edit plant")+": "+species+
-                    (String.IsNullOrWhiteSpace(plant.Variety)?"":" · "+Lang.Variety(plant.Variety)));
+                    (String.IsNullOrWhiteSpace(plant.Variety)?"":" · "+catalog.VarietyLabel(plant.Species,plant.Variety)));
                 link.Click+=(sender,e)=>Edit(plant);
                 items.Children.Add(link);
             }
@@ -612,7 +614,7 @@ namespace Orchard
                 col++;
                 add(new HarvestTimeline(theme,group.Range,group));
             } else {
-                add(label(heading?Lang.T("Variety"):Value(Lang.Variety(plant.Variety))));
+                add(label(heading?Lang.T("Variety"):Value(catalog.VarietyLabel(plant.Species,plant.Variety))));
                 add(label(heading?Lang.T("Location"):Value(plant.Location)));
                 if(dated) add(new HarvestTimeline(theme,heading?null:plant.Ripening,planned:!heading && plant.Status=="Planned"));
             }
