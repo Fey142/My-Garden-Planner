@@ -198,6 +198,7 @@ namespace Orchard
                     Input("RootInput").Text=catalog.RootstockLabel(species,root);
                     automaticSeedlingRootstock=automatic;
                 } finally { loadingPlant=false; }
+                UpdateDraftHeader();
                 SetDraftDate(draftDate);
                 SetRipening(draftRipening);
                 UpdateDraftDetails();

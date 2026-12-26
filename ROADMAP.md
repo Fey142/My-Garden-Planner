@@ -8,7 +8,8 @@ These proposals have no delivery dates.
 
 | Area | Remaining work |
 | --- | --- |
-| Cultivar names | Review the remaining cultivars across all fruit species for established English, Slovenian and German names. Record sources for verified synonyms and retain the original name when no local name is documented. |
+| Selection animations | Add a short selection hop to language and color palette choices, plant filters, planting status and calendar grouping. Animate transitions between Plants, Location and Calendar in the main menu. Respect the Windows animation setting. |
+| Cultivar names | Seek independent evidence for 695 partially verified and 67 ambiguous entries. Review [possible duplicates and synonym conflicts](Catalog/cultivar-duplicates.tsv) before changing any identities. See the [review log](CULTIVAR_REVIEW_PROGRESS.md). |
 | Species labels and search | In English, show English and botanical names in Add plant and Edit plant. Keep Slovenian aliases searchable with or without diacritics, without listing them in English rows. |
 | Peach and nectarine | Consolidate flat peach under Peach and place flat nectarine cultivars under Nectarine. Preserve saved records, aliases, photos, notes and sources when migrating IDs. |
 | Regional coverage | Select the remaining passionfruit groups to research. Add documented regional names, edition-specific descriptions and identified photos with reusable licenses. Rare fig species remain outside project scope. |

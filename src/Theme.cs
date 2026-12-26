@@ -211,6 +211,7 @@ namespace Orchard
                     theme.Apply(choice);
                     UpdateCaption();
                     PaintHeader();
+                    PaintDraftFade();
                     if(!db.SavePalette(choice)) Message(Lang.T("Could not save the color palette for the next launch."),true);
                 };
             }

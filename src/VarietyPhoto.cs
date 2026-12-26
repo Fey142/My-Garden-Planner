@@ -56,6 +56,78 @@ namespace Orchard
             }
         }
 
+        void UpdateDraftCaption()
+        {
+            var caption=Text("DraftCaption");
+            if(caption.Visibility!=Visibility.Visible)return;
+            string variety=Input("VarietyInput").Text.Trim();
+            caption.Text=Input("SpeciesInput").Text.Trim()+(variety.Length==0?"":"  ·  "+variety);
+            caption.ToolTip=caption.Text;
+        }
+
+        void PaintDraftFade()
+        {
+            var layer=UI<Border>("DraftFade");
+            if(!layer.IsVisible || layer.ActualWidth<=0 || layer.ActualHeight<=0)return;
+            var dpi=VisualTreeHelper.GetDpi(layer);
+            int pixels=Math.Max(2,(int)Math.Round(layer.ActualWidth*dpi.DpiScaleX));
+            var tile=HeaderFade(theme["Paper"].Color,pixels);
+            var brush=new ImageBrush(tile) {
+                TileMode=TileMode.FlipXY,
+                Viewport=new Rect(0,0,1,tile.PixelHeight/(layer.ActualHeight*dpi.DpiScaleY))
+            };
+            brush.Freeze();
+            layer.Background=brush;
+        }
+
+        void SizeDraftHeader()
+        {
+            var editor=UI<DockPanel>("Editor");
+            var header=UI<Grid>("EditorHeading");
+            var photo=UI<Border>("DraftImage");
+            bool active=photo.Visibility==Visibility.Visible;
+            header.Height=active?Math.Max(84,Math.Min(172,Math.Min(editor.ActualHeight*.22,editor.ActualWidth*.20))):double.NaN;
+            if(active) {
+                // Cap the crop as on the plant card. Only the soft background grows on wide screens.
+                double width=editor.ActualWidth+46;
+                photo.Width=Math.Min(width*.47,header.Height*(photo.Tag as string=="japanese-rosehip"?1.8:2.15));
+                UI<Border>("DraftBackdrop").Width=Math.Max(photo.Width,Math.Min(width*.73,width-300));
+            }
+            Text("EditTitle").FontSize=active && editor.ActualWidth<500?21:26;
+        }
+
+        void UpdateDraftHeader()
+        {
+            var species=catalog.SpeciesPhotoFor(Input("SpeciesInput").Text.Trim());
+            var image=species==null?null:CatalogImage("Species."+species[2]);
+            bool active=image!=null;
+            var photo=UI<Border>("DraftImage");
+            var backdrop=UI<Border>("DraftBackdrop");
+            var old=photo.Background as ImageBrush;
+            if(active && (old==null || old.ImageSource!=image)) {
+                photo.Tag=species[3];
+                photo.Background=new ImageBrush(image){Stretch=Stretch.UniformToFill,AlignmentX=AlignmentX.Right,
+                    AlignmentY=species[3]=="japanese-rosehip"?AlignmentY.Top:AlignmentY.Center};
+                backdrop.Background=new ImageBrush(image){Viewbox=new Rect(.005,.34,.18,.18),Stretch=Stretch.UniformToFill};
+                photo.BeginAnimation(UIElement.OpacityProperty,SystemParameters.ClientAreaAnimation?
+                    new System.Windows.Media.Animation.DoubleAnimation(0,1,TimeSpan.FromMilliseconds(190)){
+                        FillBehavior=System.Windows.Media.Animation.FillBehavior.Stop}:null);
+            }
+            if(!active)photo.Background=backdrop.Background=null;
+            Show("DraftBackdrop",active);
+            photo.ToolTip=active?Lang.Fruit(species[0])+" · "+species[1]+"\n"+Lang.T("AI-generated illustration · ChatGPT · December 2026"):null;
+            Show("DraftImage",active);
+            Show("DraftCaption",active);
+            Show("DraftHeadingLine",active);
+            var text=UI<StackPanel>("DraftHeadingText");
+            Grid.SetColumnSpan(text,active?1:2);
+            text.Margin=active?new Thickness(24,0,0,0):new Thickness(0);
+            UI<Grid>("EditorHeading").Margin=active?new Thickness(-23,-17,-23,14):new Thickness(0,0,0,14);
+            if(!active)Text("DraftCaption").Text="";
+            UpdateDraftCaption();
+            SizeDraftHeader();
+        }
+
         void SelectHeader(Tree tree)
         {
             var species=tree==null?null:catalog.SpeciesPhotoFor(tree.Species);

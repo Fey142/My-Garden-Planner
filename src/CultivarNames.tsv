@@ -24,7 +24,7 @@ Pear	Viljamovka	Bartlett	Viljamovka	Williams Christbirne	entries.tsv; https://ww
 Pear	Rdeča viljamovka	Red Bartlett	Rdeča viljamovka		entries.tsv
 Pear	Konferans	Conference	Konferans	Konferenz	entries.tsv
 Pear	Klapova	Clapp's Favourite	Klapova	Clapps Liebling	entries.tsv
-Pear	Avranška		Avranška	Gute Luise	entries.tsv
+Pear	Avranška	Louise Bonne of Jersey	Avranška	Gute Luise	entries.tsv | https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Rastlinski-semenski-material/Publikacija-Sortna-lista/Sortna-lista_2019_splet.pdf#page=29 | https://npgsweb.ars-grin.gov/gringlobal/accessiondetail?id=1436156 | https://www.nationalfruitcollection.org.uk/full2.php?fruit=pear&id=7392 | https://www.primaflora.si/hruska--avranska/
 Pear	Društvenka	Comice	Društvenka		entries.tsv
 Pear	Boskova steklenka	Beurré Bosc	Boskova steklenka	Kaiser Alexander	entries.tsv
 Pear	Hardijeva	Beurré Hardy	Hardijeva	Gellert Butterbirne	entries.tsv
@@ -43,15 +43,15 @@ Table grape	Laški rizling	Welschriesling	Laški rizling	Welschriesling	entries.
 Table grape	Modra frankinja	Blaufränkisch	Modra frankinja	Blaufränkisch	entries.tsv
 Table grape	Dišeči traminec	Gewürztraminer	Dišeči traminec	Gewürztraminer	entries.tsv
 Table grape	Šipon	Furmint	Šipon	Furmint	entries.tsv
-Table grape	Muškat Hamburg	Black Muscat	Muškat Hamburg		entries.tsv
+Table grape	Muškat Hamburg	Black Muscat	Muškat Hamburg	Muskat-Trollinger	entries.tsv | https://www.plantgrape.fr/en/varieties/fruit-varieties/188 | https://www.bundessortenamt.de/bsa/media/Files/BlfS/BlfS_Sonderheft/BlfS_Sonderheft.pdf#page=52
 Table grape	Muškat Italija	Italia	Muškat Italija	Italia	entries.tsv
-Table grape	Muškat ottonel	Muscat Ottonel	Muškat ottonel		entries.tsv
-Table grape	Rumeni muškat (Moscato Bianco)		Rumeni muškat (Moscato Bianco)	Gelber Muskateller	entries.tsv
-Table grape	Rumeni muškat (Moscato Giallo)		Rumeni muškat (Moscato Giallo)	Goldmuscateller	entries.tsv
+Table grape	Muškat ottonel	Muscat Ottonel	Muškat ottonel	Muskat Ottonel	entries.tsv | https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Rastlinski-semenski-material/Publikacija-Sortna-lista/Sortna-lista_21avg2025_splet.docx | https://www.weinobst.at/dam/jcr%3A68186107-9199-4995-9e0f-6b11ced2bc9c/Muskat_Ottonel.pdf#page=1 | https://fps.ucdavis.edu/FGRfamilies.cfm?varietyid=1020
+Table grape	Rumeni muškat (Moscato Bianco)	Muscat Blanc à Petits Grains	Rumeni muškat (Moscato Bianco)	Gelber Muskateller	entries.tsv | https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Rastlinski-semenski-material/Publikacija-Sortna-lista/Sortna-lista_21avg2025_splet.docx | https://fps.ucdavis.edu/grapebook/Rhone.pdf#page=118 | https://www.dlib.si/stream/URN%3ANBN%3ASI%3ADOC-167UNBJU/80ee4c5c-f53f-421b-aad7-22f0e069d387/PDF#page=46
+Table grape	Rumeni muškat (Moscato Giallo)	Moscato Giallo	Rumeni muškat (Moscato Giallo)	Goldmuskateller	entries.tsv | https://www.weinobst.at/dam/jcr%3A86aa2330-9ec4-4e23-aee8-e09c53f5de3f/Goldmuskateller.pdf#page=1 | https://www.altoadigewines.com/en/wine-varieties/moscato-giallo
 Table grape	Kraljevina		Kraljevina	Königstraube	entries.tsv
 Table grape	Žametovka		Žametovka	Kölner Blauer	entries.tsv
 Table grape	Bela šmarnica	Noah	Bela šmarnica	Noah	entries.tsv
-Table grape	Šentlovrenka	Saint Laurent	Šentlovrenka		entries.tsv
+Table grape	Šentlovrenka	Saint Laurent	Šentlovrenka	Sankt Laurent	entries.tsv | https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Rastlinski-semenski-material/Publikacija-Sortna-lista/Sortna-lista_21avg2025_splet.docx | https://www.weinobst.at/dam/jcr%3A7bc12c20-b9d5-426e-83a9-cc5c4c1811d7/St.%20Laurent.pdf#page=1 | https://www.weinobst.at/service/rebsortenkatalog/qualitaetsweinrebsorten/rotweinrebsorten.html
 Persimmon	Cioccolatino	Cioccolatino	Čokolatino	Cioccolatino	entries.tsv
 Apple	Koksova oranžna reneta	Cox's Orange Pippin	Koksova oranžna reneta	Cox Orange	entries.tsv; variety-photos.tsv; pomology.tsv
 Apple	Krivopecelj		Krivopecelj	Reinischer Krummstiel	entries.tsv
@@ -64,7 +64,7 @@ Apple	Rdeči jesenski kalvil		Rdeči jesenski kalvil	Rother Herbst Calvill	entri
 Pear	Pakhamova	Packham's Triumph	Pakhamova		entries.tsv
 Pear	Fetelova	Abbé Fétel	Fetelova	Abbé Fétel	entries.tsv
 Pear	Krasanka	Passe Crassane	Krasanka		entries.tsv
-Pear	Zimska dekanka	Doyenné d’Hiver	Zimska dekanka		entries.tsv
+Pear	Zimska dekanka	Doyenné d’Hiver	Zimska dekanka	Winterdechantsbirne	entries.tsv | https://www.gov.si/assets/ministrstva/MKGP/JAVNI-RAZPISI/2024/JR-mladi-kmeti-2024/Sadni_izbor_2022.pdf#page=49 | https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Rastlinski-semenski-material/Publikacija-Sortna-lista/Sortna-lista_21avg2025_splet.docx
 Plum	Erzinška		Erzinška	Ersinger Frühzwetsche	entries.tsv
 Cherry	Napoleonova	Bigarreau Napoleon	Napoleonova	Grosse Prinzessinkirsche	entries.tsv
 Table grape	Sultanina	Thompson Seedless	Sultanina		https://fps.ucdavis.edu/FGRfamilies.cfm?varietyid=3512
@@ -85,3 +85,127 @@ Apple	Ananasova reneta	Ananas Reinette	Ananasova reneta	Ananas Reinette	variety-
 Apple	Gdanski robač	Danziger Kantapfel	Gdanski robač	Danziger Kantapfel	variety-photos.tsv
 Plum	Nancyška mirabelka	Mirabelle de Nancy	Nancyška mirabelka	Mirabelle de Nancy	variety-photos.tsv
 Plum	Bühlska rana češplja		Bühlska rana češplja	Bühler Frühzwetsche	variety-photos.tsv
+Apple	Bartolenka			Batullenapfel	pomology.tsv
+Apple	Berner Rosen			Berner Rosenapfel	pomology.tsv
+Apple	Brettacher			Brettacher Gewürzapfel	pomology.tsv
+Apple	Gewurzluiken			Gewürzluikenapfel	pomology.tsv
+Apple	Golden Noble			Gelber Edelapfel	pomology.tsv
+Apple	Gloria mundi	Ox Apple		Pfundapfel	entries.tsv
+Apple	Húsvéti rozmaring	Easter Rosemary Apple			pomology.tsv
+Apple	Notarisappel	Notary Apple			pomology.tsv
+Apple	Panenské české			Jungfernapfel	pomology.tsv
+Apple	Prinz Albrecht von Preussen			Albrechtapfel	pomology.tsv
+Apple	Vit Astrakan	White Astrachan			pomology.tsv
+Apple	Zoete Ermgaard	Sweet Ermgaard			pomology.tsv
+Apple	Špička			Grüne Schafnase	entries.tsv
+Apple	Zvezdasto jabolko			Sternapfel	entries.tsv
+Apple	Bardsey	Bardsey Island Apple			pomology.tsv
+Pear	Pastorjeva			Pastorenbirne	entries.tsv
+Pear	Rjavka			Gute Graue	entries.tsv
+Pear	Royale d'Hiver			Winter Königsbirne	pomology.tsv
+Pear	Salzburška			Salzburger Birne	entries.tsv
+Pear	Sarteau			Herbst-Spindelbirne	pomology.tsv
+Pear	Trevuška	Early of Trévoux		Frühe von Trévoux	pomology.tsv | https://www.prospecierara.ch/pflanzen/sortenfinder/OB-10148 | https://www.prospecierara.ch/fr/vegetaux/catalogue-des-varietes/OB-10148 | https://mojmalisvet.kmeckiglas.com/v-pricakovanju-prvih-hrusk/ | https://sicona.lu/wp/wp-content/uploads/Empfehlenswerte-Birnensorten.pdf#page=1
+Quince	Bereczki			Bereczki Birnenquitte	pomology.tsv
+Quince	Leskovačka	Serbian Gold			pomology.tsv
+Rowan	Moravica			Mährische Eberesche	pomology.tsv
+Service tree	Grossfruchtiger Basel			Großfruchtiger Basel	entries.tsv
+Apricot	Pêche de Nancy	Peach of Nancy			pomology.tsv
+Cherry	Denisenova rumena			Denisens Gelbe Knorpelkirsche	entries.tsv
+Cherry	Hedelfinger		Hedelfinška	Hedelfinger Riesenkirsche	entries.tsv + https://www.arche-noah.at/media/hedelfinger_riesenkirsche.pdf
+Cherry	Riversova rana	Early Rivers			entries.tsv
+Peach	Madeleine Blanche			Weisse Magdalena	pomology.tsv
+Peach	Précoce de Hale	Hale's Early			pomology.tsv
+Cherry	Beauté de l'Ohio	Ohio Beauty			pomology.tsv
+Plum	Čačanska najbolja		Čačanska najboljša		entries.tsv | https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Rastlinski-semenski-material/Publikacija-Sortna-lista/Sortna-lista_10avg2026_splet.doc
+Plum	Lohr			Löhrpflaume	pomology.tsv
+Sour cherry	Lotovka	English Morello	Lotova	Schattenmorelle	pomology.tsv, entries.tsv | https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Rastlinski-semenski-material/Publikacija-Sortna-lista/Sortna-lista_10avg2026_splet.doc
+Sour cherry	Marasca		Maraska		pomology.tsv
+Sour cherry	Oblačinska		Oblačinska višnja		pomology.tsv
+Sour cherry	Pándy meggy		Kereška	Köröser	pomology.tsv | https://www.uradni-list.si/glasilo-uradni-list-rs/vsebina/1997-01-1741/seznam-domacih-in-udomacenih-tujih-sort-kmetijskih-rastlin-ki-so-upraviceno-v-proizvodnji-v-republiki-sloveniji | https://cpgrd.hcphs.hr/gb/fruit/main/accession/218?document_code=PASSPORT
+Sour cherry	Újfehértói fürtös	Balaton			pomology.tsv
+Black currant	Géant de Boskoop	Boskoop Giant			pomology.tsv
+Black currant	Royal de Naples	Black Naples		Neapolitanische Schwarze	pomology.tsv | https://npgsweb.ars-grin.gov/gringlobal/accessiondetail?id=1482925 | https://www.bundessortenamt.de/bsa/media/Files/Obstliste/GLO_JHS_215.pdf#page=8
+Elderberry	Riese aus Voßloch	Giant from Vossloch			pomology.tsv
+Strawberry	Blanche Ananas			Weiße Ananas	pomology.tsv
+Table grape	Bicane	White Napoleon		Weisser Damaszener	pomology.tsv
+Table grape	Chasselas Muscat			Muscat Gutedel	pomology.tsv
+Table grape	Frankenthal			Trollinger	pomology.tsv
+Table grape	Muscat bleu		Muškat blu	Muskat bleu	entries.tsv
+Table grape	New York Muscat		Muškat New York		entries.tsv
+Table grape	Perle de Csaba	Pearl of Csaba		Tschabaer Perle	pomology.tsv
+Table grape	Précoce de Malingre	Early Malingre			pomology.tsv
+Table grape	Primitivo	Zinfandel			pomology.tsv
+Table grape	Ranina	Bouvier		Bouviertraube	entries.tsv
+Table grape	Reine des Vignes	Queen of the Vineyards		Königin der Weingärten	pomology.tsv | https://unece.org/fileadmin/DAM/trade/agr/meetings/ge.01/2018/INF5_Table_grape_varieties_Germany.pdf#page=18 | https://pandor.ube.fr/pleade/functions/ead/detached/BOIV/BOIV_1987_01-02_n671-n672.pdf#page=78
+Table grape	Rizvanec	Müller-Thurgau		Müller-Thurgau	entries.tsv
+Table grape	Zeleni silvanec	Sylvaner		Silvaner	entries.tsv
+Table grape	Zeleni veltlinec	Grüner Veltliner		Grüner Veltliner	pomology.tsv
+Fig	Brown Turkey			Braune Türkische	pomology.tsv
+Fig	Bursa Siyahı	Black Bursa			pomology.tsv
+Fig	Dorée	Drop of Gold			pomology.tsv
+Fig	Pastilière	Red Bordeaux			pomology.tsv
+Fig	Sarı Lop	White Smyrna			pomology.tsv
+Pomegranate	Wonderful précoce	Early Wonderful			pomology.tsv
+Strawberry guava	Lemon Guava	Yellow Strawberry Guava			pomology.tsv
+Banana	Figue Rose Naine	Dwarf Cuban Red			pomology.tsv
+Banana	Manzano	Apple Banana			pomology.tsv
+Banana	Pequeña Enana	Dwarf Cavendish			pomology.tsv
+Banana	Prata-anã	Dwarf Prata			pomology.tsv
+Banana	Red Dacca	Cuban Red			pomology.tsv
+Lychee	Haak Yip	Black Leaf			pomology.tsv
+Lychee	Wai Chee	Sweet Cliff			pomology.tsv
+Apple	Blenheim Orange			Goldreinette von Blenheim	pomology.tsv
+Apple	Kaselska reneta			Grosse Casseler Renette	entries.tsv
+Apple	Peasgood's Nonsuch			Peasgoods Goldrenette	pomology.tsv
+Apple	Vejlímek červený			Roter Winterstettiner	pomology.tsv
+Cherry	Volovsko srce			Ochsenherzkirsche	entries.tsv
+Cherry	Zgodnja iz Marke			Früheste der Mark	entries.tsv
+Plum	Drap d'Or d'Esperen	Golden Esperen			pomology.tsv
+Plum	Monsieur Hatif	Early Orleans			pomology.tsv
+Plum	Carska sliva	Czar			entries.tsv + https://www.rhs.org.uk/plants/79992/prunus-domestica-czar-c/details
+Table grape	Portugalka	Blauer Portugieser		Blauer Portugieser	entries.tsv + https://www.gov.si/assets/organi-v-sestavi/ARSKTRP/SNP/ZV-2025/KOPOP/Priloga-2-Zahteve-za-izvajanje-intervencij-KOPOP-HTV-LOPS-in-BVR.pdf#page=27 | https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Rastlinski-semenski-material/Publikacija-Sortna-lista/Sortna-lista_21avg2025_splet.docx | https://oeno-one.eu/article/view/16 | https://fps.ucdavis.edu/FGRfamilies.cfm?varietyid=291
+Walnut	MB-24		Mariborska selekcija št. 24		entries.tsv
+Strawberry guava	Cattley Guava (Red)	Red Strawberry Guava	Rdeča jagodna guava		pomology.tsv
+Apple	Brownlees' Russet			Brownlees Renette	https://obstsortendatenbank.de/brownlees_renette.htm | https://www.nationalfruitcollection.org.uk/full2.php?fruit=apple&id=798 | https://www.bundessortenamt.de/bsa/media/Files/Obstliste/GLO_APF_215.pdf#page=18
+Apple	Finkenwerder Prinz			Finkenwerder Prinzenapfel	https://obstsortendatenbank.de/finkenwerder_prinzenapfel.htm
+Apple	Galloway Pepping	Galloway Pippin			https://www.nationalfruitcollection.org.uk/full2.php?id=2188&&acc4=1947298&&fruit=apple | https://www.nationalfruitcollection.org.uk/full2.php?acc=1947298&fruit=apple&varid=2188 | https://www.biberach.de/de/Service-Verwaltung/Das-Landratsamt/Unsere-aemter/Landwirtschaftsamt/Obst-Gartenbau/Foto-Lexikon-lokales-Streuobst
+Apple	Schoner von Nordhausen			Schöner aus Nordhausen	https://obstsortendatenbank.de/schoener_aus_nordhausen.htm | https://www.oberlausitz-stiftung.de/sorten/apfelsorten/
+Pear	Beurre Superfin			Hochfeine Butterbirne	https://obstsortendatenbank.de/hochfeine_butterbirne.htm | https://www.prospecierara.ch/pflanzen/sortenfinder/OB-10234
+Pear	Catillac			Großer Katzenkopf	https://obstsortendatenbank.de/grosser_katzenkopf.htm | https://www.donau-ries.de/gartenkultur-und-landespflege/projekte-des-landkreises/leader-projekt-kartierung-besonderer-apfel-und-birnensorten-in-nordschwaben/grosser-katzenkopf | https://www.prospecierara.ch/erleben/aktuelles/auf-der-spur-der-weihnachtsbirnen
+Pear	Fondante d'Automne			Esperens Herrenbirne	https://obstsortendatenbank.de/esperens_herrenbirne.htm | https://obstsortendatenbank.de/index.php?id1=img&osi=esperens_herrenbirne&osw=do&page=articles%2Fimg_view.php
+Plum	Denniston's Superb	Imperial Gage			https://www.nationalfruitcollection.org.uk/full2.php?id=8173&&acc4=1953086&&fruit=plum | https://www.rhs.org.uk/plants/73959/prunus-domestica-dennistons-superb/details | https://www.nationalfruitcollection.org.uk/full2.php?fruit=plum&id=8173
+Plum	Oullins Gage			Oullins Reineclaude	https://obstsortendatenbank.de/oullins_reneklode.htm
+Apple	Adamsparmäne	Adams Pearmain			https://www.bundessortenamt.de/bsa/media/Files/Obstliste/GLO_APF_215.pdf#page=1 | https://www.prospecierara.ch/pflanzen/sortenfinder/OB-11003
+Plum	Reine Claude de Bavay	Bavay's Green Gage			https://www.nationalfruitcollection.org.uk/full2.php?id=8279&&acc4=1941038&&fruit=plum | https://heritageapplecorps.org/varieties/sources/catalogs/Brown%20Brothers%20Co.%20Continental%20Nurseries%20-%20Rochester%20NY%201901.pdf#page=63
+Plum	Reine Claude Violette	Purple Gage			https://www.nationalfruitcollection.org.uk/full2.php?fruit=plum&id=8294 | https://npgsweb.ars-grin.gov/gringlobal/accessiondetail?id=1172705
+Red currant	Versaillaise rouge	Red Versailles			https://www.pepinieres-minier.fr/en/produit/pdf/463553#page=1 | https://pomology.eu/varieties/versaillaise-rouge
+Strawberry	Deutsch Evern	Early Evern			https://www.bundessortenamt.de/bsa/media/Files/Obstliste/GLO_EDB_215.pdf#page=23 | https://www.prospecierara.ch/pflanzen/sortenfinder/BR-21862
+Fig	Dottato	Kadota			https://fruitsandnuts.ucdavis.edu/sites/g/files/dgvnsk12441/files/391-296.pdf#page=57 | https://crfg.org/homepage/library/fruitfacts/fig/
+Table grape	Cipro	Moscato Rosa		Rosenmuskateller	https://www.intechopen.com/chapters/38931 | https://www.kmetijskizavod-ng.si/mma/stare_primorske_sorte_koncnapdf/2023051108380257/#page=142 | https://www.altoadigewines.com/images/datasheets/moscatorosa.pdf#page=1 | https://www.weinobst.at/service/rebsortenkatalog/qualitaetsweinrebsorten/rotweinrebsorten.html | https://www.jstor.org/stable/42883294
+Table grape	Pikolit	Picolit			https://www.kmetijskizavod-ng.si/mma/stare_primorske_sorte_koncnapdf/2023051108380257/#page=88 | https://fps.ucdavis.edu/FGRfamilies.cfm?varietyid=1765 | https://www.awri.com.au/wp-content/uploads/2024/01/s2389-Alternative-varieties-Picolit.pdf#page=1
+Table grape	Pokalca	Schioppettino			https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Rastlinski-semenski-material/Publikacija-Sortna-lista/Sortna-lista_21avg2025_splet.docx | https://www.kmetijskizavod-ng.si/mma/stare_primorske_sorte_koncnapdf/2023051108380257/#page=156 | https://fps.ucdavis.edu/FGRfamilies.cfm?varietyid=1766
+Table grape	Rebula	Ribolla Gialla			https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Rastlinski-semenski-material/Publikacija-Sortna-lista/Sortna-lista_21avg2025_splet.docx | https://fps.ucdavis.edu/FGRfamilies.cfm?varietyid=1767 | https://www.sciencedirect.com/science/article/pii/S0304423812005808
+Table grape	Malvazija	Malvasia Istriana			https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Rastlinski-semenski-material/Publikacija-Sortna-lista/Sortna-lista_21avg2025_splet.docx | https://www.intechopen.com/chapters/38931 | https://fps.ucdavis.edu/FGRfamilies.cfm?varietyid=6300
+Table grape	Maločrn	Piccola Nera			https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Rastlinski-semenski-material/Publikacija-Sortna-lista/Sortna-lista_21avg2025_splet.docx | https://www.intechopen.com/chapters/38931 | https://www.kmetijskizavod-ng.si/mma/stare_primorske_sorte_koncnapdf/2023051108380257/#page=152
+Table grape	Zeleni sauvignon	Sauvignonasse			https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Rastlinski-semenski-material/Publikacija-Sortna-lista/Sortna-lista_21avg2025_splet.docx | https://www.kmetijskizavod-ng.si/panoge/vinarstvo/2017060814080337/primorska_vina/ | https://fps.ucdavis.edu/FGRfamilies.cfm?varietyid=1536
+Apple	Reinette franche			Edelrenette	https://www.weinobst.at/dam/jcr:3dbefd13-dde8-43b5-aaf7-eee69cb98087/Allgemein%20bekannte%20Obstsorten_Apfel_092026.pdf#page=9 | https://www.arche-noah.at/media/edelrenette_beschreibung_und_foto2.pdf#page=2 | https://obstsortendatenbank.de/osdb/eng/edelrenette_eng.pdf#page=2
+Plum	Graf Althanns Reneklode	Count Althanns Gage	Altanova renkloda		https://cpvo.europa.eu/sites/default/files/documents/prunus_domestica_1.pdf#page=29 | https://dafne.at/content/report_release/d549a081-ca6e-46c7-bde8-3b31df027e7d_0.pdf#page=8 | https://www.uradni-list.si/_pdf/2001/Ur/u2001059.pdf#page=109
+Peach	MayFlower		Majski cvet		https://www.stat.si/Klasje/Klasje/createPdf?q=1051s5066s5068&s=4#page=5
+Pear	General Leclerc		General Leklerk		https://www.stat.si/Klasje/Klasje/createPdf?q=1051s5066s5068&s=4#page=3
+Apple	Champion		Šampion		https://www.stat.si/Klasje/Klasje/createPdf?q=1051s5066s5068&s=4#page=2 | https://cpvo.europa.eu/sites/default/files/documents/malus_domestica_2.pdf#page=33
+Cherry	Donissens Gelbe Knorpelkirsche	Donissens Yellow	Donisenova rumena		https://www.uradni-list.si/_pdf/2001/Ur/u2001059.pdf#page=107 | https://www.uradni-list.si/glasilo-uradni-list-rs/vsebina/1997-01-1741/seznam-domacih-in-udomacenih-tujih-sort-kmetijskih-rastlin-ki-so-upraviceno-v-proizvodnji-v-republiki-sloveniji
+Hazelnut	Tonda Gentile Delle Langhe		Piemontski		https://www.uradni-list.si/_pdf/1997/Ur/u1997031.pdf#page=45 | https://www.uradni-list.si/glasilo-uradni-list-rs/vsebina/1998-01-3174/seznam-domacih-in-udomacenih-tujih-sort-kmetijskih-rastlin-ki-so-upraviceno-v-proizvodnji-v-republiki-sloveniji
+Cherry	Germersdorfer		Germersdorfska		https://www.gov.si/assets/ministrstva/MKGP/JAVNI-RAZPISI/2022/M6-1_8-JR/Sortna-lista-2021.pdf#page=28 | https://www.uradni-list.si/glasilo-uradni-list-rs/vsebina/1997-01-1741/seznam-domacih-in-udomacenih-tujih-sort-kmetijskih-rastlin-ki-so-upraviceno-v-proizvodnji-v-republiki-sloveniji
+Pear	Zgodnja morettinijeva		Zgodnja Moretinijeva		https://www.gov.si/assets/ministrstva/MKGP/JAVNI-RAZPISI/2022/M4-1_25-JR/Priloga-2-RD_SL_2020_splet_popravljena.pdf#page=31
+Passionfruit	3-1	Redlands Triangular			https://www.wanatca.org.au/yearbooks/Y7all.pdf#page=26 | https://growables.com/information/TropicalFruit/documents/PassCRFG1990.pdf#page=25 | https://rfcarchives.stfc.org.au/Next/Fruits/Passionfruit/Passionfruit7-93.htm
+Passionfruit	3-26	Redlands Pink			https://www.wanatca.org.au/yearbooks/Y7all.pdf#page=26 | https://growables.com/information/TropicalFruit/documents/PassCRFG1990.pdf#page=25 | https://rfcarchives.stfc.org.au/Next/Fruits/Passionfruit/Passionfruit7-93.htm
+Peach	Proskauska breskev			Proskauer Pfirsich	https://www.dlib.si/details/URN:NBN:SI:DOC-W50FIQGS#page=62 | https://bergischer-streuobstwiesenverein.de/wp-content/uploads/Junge_1932_Anbauwuerdige_Obstsorten_mit_farbbildern_Teil2.pdf#page=37 | https://bergischer-streuobstwiesenverein.de/wp-content/uploads/Hinterthuer_1913_Steinobst_mit_Farbbildern.pdf#page=113
+Pear	Alencon Dechantsbirne			Dechantsbirne aus Alencon	https://obstsortenerhalt.de/node/918 | https://bergischer-streuobstwiesenverein.de/wp-content/uploads/Gaucher_1894_Pomologie_Tafelobstsorten_mit_Farbbildern.pdf#page=116 | https://upload.wikimedia.org/wikipedia/commons/4/41/40_poires_pour_les_dix_mois_de_juillet_%C3%A0_mai%2C_2e_%C3%A9d.%2C_1860_%28IA_40poirespourlesd00mort%29.pdf#page=55
+Cherry	Elton Heart			Eltonkirsche	https://www.regionalelandschappen.be/assets/afbeeldingen/rl-houtland/Publicaties/brochure-hoostamfruitbomen.pdf#page=140 | https://www.orangepippin.com/varieties/cherries/elton-heart
+Apple	Parkerjev peping	Parker's Pippin			https://kozjanski-park.si/wp-content/uploads/2024/08/Kozjanske-Jabke_brosura.pdf#page=7 | https://www.nationalfruitcollection.org.uk/full2.php?fruit=apple&id=4504 | https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Rastlinski-semenski-material/Publikacija-Sortna-lista/Sortna-lista_21avg2025_splet.docx
+Pear	Anžulemka	Duchesse d'Angouleme		Herzogin von Angoulême	https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Rastlinski-semenski-material/Publikacija-Sortna-lista/Sortna-lista_10avg2026_splet.doc | https://www.nationalfruitcollection.org.uk/full2.php?fruit=pear&id=7257 | https://www.prospecierara.ch/pflanzen/sortenfinder/OB-10230
+Apple	Londonski peping			London-Pepping	https://repozitorij.agr.unizg.hr/en/theses/agr%3A174/show-file/0#page=45 | https://www.nationalfruitcollection.org.uk/full2.php?fruit=appleHet&id=3570 | https://bergischer-streuobstwiesenverein.de/wp-content/uploads/Loeschnig_Mueller_Pfeiffer_1912_Empfehlenswerte_Obstsorten_mit_Farbbildern.pdf#page=154
+Apple	Štajerski pogačar			Roter Pogatscher	https://repozitorij.agr.unizg.hr/en/theses/agr%3A174/show-file/0#page=43
+Guava	Kohir Safada	Kohir Safeda			https://rarstpt.org/files/rars/reports/Management%20practices%20for%202015-16.pdf#page=73
+Pomegranate	Arakta	Phule Arakta			https://mpkv.ac.in/Uploads/Research/13-Fruit_20200108060246.pdf#page=3

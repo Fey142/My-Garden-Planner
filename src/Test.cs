@@ -1112,6 +1112,7 @@ namespace Orchard
                 Check(ui.Draft().Species=="Apple" && ui.Draft().Location=="Apple" && ui.Draft().Variety=="Beličnik" &&
                     ui.Input("SpeciesInput").Text=="Jablana" && ui.Text("EditTitle").Text=="Uredi rastlino" &&
                     ui.boxes[2].Suggestions("belicnik").Any(n=>n.Name=="Beličnik"),"Slovenian editor and variety lookup");
+                Check(ui.UI<Border>("DraftImage").Visibility==Visibility.Visible && ui.Text("DraftCaption").Text.EndsWith("Beličnik"),"localized draft header Beličnik");
                 click("PickRipening");
                 Check(ui.Text("SecondMonth").Text=="julij" && ui.Text("RipenLength").Text=="7 dni","translated month and range");
                 click("RipenCancel");
@@ -1121,8 +1122,10 @@ namespace Orchard
                     ui.Draft().Notes=="Neshranjeni zapiski" && ui.Draft().Date.ToString()=="13 Jul 2025" &&
                     ui.Draft().Ripening.ToString()=="13–19 Jul","live English switch preserves draft and dates");
                 Check(ui.Input("VarietyInput").Text=="White Transparent" && ui.Draft().Variety=="Beličnik","English draft retains cultivar identity");
+                Check(ui.UI<Border>("DraftImage").Visibility==Visibility.Visible && ui.Text("DraftCaption").Text.EndsWith("White Transparent"),"localized draft header White Transparent");
                 click("German");
                 Check(ui.Input("VarietyInput").Text=="Klarapfel" && ui.Draft().Variety=="Beličnik","German draft retains cultivar identity");
+                Check(ui.UI<Border>("DraftImage").Visibility==Visibility.Visible && ui.Text("DraftCaption").Text.EndsWith("Klarapfel"),"localized draft header Klarapfel");
                 click("Slovenian"); click("CloseSettings");
                 ui.Mode(false);
                 ui.ShowHarvest();
@@ -1991,6 +1994,52 @@ namespace Orchard
                 ui.win.ShowActivated=true;
                 try {
                     ui.win.Show();
+                    ui.win.Dispatcher.BeginInvoke(new Action(()=>{
+                        var prompt=ui.win.OwnedWindows.Cast<Window>().Single();
+                        var panel=(FrameworkElement)prompt.Content;
+                        ((Button)panel.FindName("CloseDiscard")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    }));
+                    ui.Message("Long error: "+new string('a',3000),true);
+                    Check(ui.win.IsVisible,"warning closes without closing owner");
+                    ui.Edit(null);
+                    var preview=ui.UI<Border>("DraftImage");
+                    var heading=ui.UI<Grid>("EditorHeading");
+                    var caption=ui.Text("DraftCaption");
+                    Check(preview.Visibility==Visibility.Collapsed && double.IsNaN(heading.Height),"new plant has compact heading");
+                    ui.Input("SpeciesInput").Text="Apple";
+                    ui.Input("VarietyInput").Text="Gala";
+                    pump();
+                    var apple=preview.Background;
+                    Check(preview.IsVisible && apple!=null && caption.Text=="Apple  ·  Gala","live plant preview and variety");
+                    var illustration=(ImageBrush)apple;
+                    Check(illustration.Stretch==Stretch.UniformToFill && preview.Width<=heading.Height*2.15 &&
+                        ui.UI<Border>("DraftBackdrop").Width>=preview.Width &&
+                        preview.HorizontalAlignment==HorizontalAlignment.Right,"plant preview limits crop and extends backdrop");
+                    var fadeLayer=ui.UI<Border>("DraftFade");
+                    var fadeBitmap=(BitmapSource)((ImageBrush)fadeLayer.Background).ImageSource;
+                    Check(fadeBitmap.PixelWidth==Math.Round(fadeLayer.ActualWidth*VisualTreeHelper.GetDpi(fadeLayer).DpiScaleX)
+                        && fadeBitmap.PixelHeight>1,"editor uses display-resolution dithered fade");
+                    double y=heading.TranslatePoint(new Point(),ui.win).Y;
+                    ui.UI<ScrollViewer>("EditScroll").ScrollToBottom();
+                    pump();
+                    Check(preview.IsVisible && heading.TranslatePoint(new Point(),ui.win).Y==y,"editor preview remains fixed while scrolling");
+                    ui.Input("SpeciesInput").Text="Pear";
+                    Check(preview.Background!=null && preview.Background!=apple,"species changes preview");
+                    ui.Input("SpeciesInput").Clear();
+                    ui.Input("VarietyInput").Clear();
+                    Check(preview.Visibility==Visibility.Collapsed && caption.Text=="" && double.IsNaN(heading.Height),"clear species restores compact header");
+                    ui.Input("NotesInput").Text="Draft";
+                    foreach(string action in new[]{"KeepEditing","CloseDiscard","DiscardChanges"}) {
+                        ui.win.Dispatcher.BeginInvoke(new Action(()=>{
+                            var prompt=ui.win.OwnedWindows.Cast<Window>().Single();
+                            var panel=(FrameworkElement)prompt.Content;
+                            ((Button)panel.FindName(action)).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        }));
+                        if(action=="KeepEditing")ui.win.Close();
+                        else ui.Cancel();
+                        Check(ui.win.IsVisible && (action=="DiscardChanges" ? !ui.editing :
+                            ui.editing && ui.Draft().Notes=="Draft"),"unsaved plant dialog "+action);
+                    }
                     ui.Edit(null);
                     ui.win.Activate();
                     var species=ui.Input("SpeciesInput");
@@ -2461,6 +2510,32 @@ namespace Orchard
                                 catalog.Search(r[0],"V",Catalog.Fold(x),savedOptions).Any(o=>o.Name==r[1] && o.DisplayName==label)),
                                 "translated and searchable "+locale+" "+r[0]+" "+r[1]);
                         }
+                        var catillac=new Tree{Species="Pear",Variety="Catillac",Ripening=RipeningPeriod.Week(7,12)};
+                        var catillacLabel=locale=="de"?"Großer Katzenkopf":"Catillac";
+                        var catillacHits=catalog.Search("Pear","V","grosser katzenkopf",savedOptions);
+                        Check(catillacHits.Count(x=>x.Name=="Catillac")==1 &&
+                            catillacHits.Single(x=>x.Name=="Catillac").DisplayName==catillacLabel &&
+                            catalog.PlantRow(catillac).VarietyLabel==catillacLabel &&
+                            catalog.StoredVariety("Pear","Großer Katzenkopf")=="Catillac" &&
+                            catalog.Matches(catillac,"grosser katzenkopf") &&
+                            catillac.Variety=="Catillac",
+                            "reviewed pear alias and stable record "+locale);
+                        var gage=new Tree{Species="Plum",Variety="Denniston's Superb"};
+                        Check(catalog.StoredVariety("Plum","Imperial Gage")==gage.Variety &&
+                            catalog.VarietyLabel("Plum",gage.Variety)==(locale=="en"?"Imperial Gage":gage.Variety) &&
+                            catalog.Matches(gage,"imperial gage") &&
+                            catalog.HarvestVarietyKey(gage)==catalog.HarvestVarietyKey(new Tree{Species="Plum",Variety="Imperial Gage"}),
+                            "reviewed plum alias and stable harvest identity "+locale);
+                        var fig=new Tree{Species="Fig",Variety="Dottato"};
+                        Check(catalog.StoredVariety("Fig","Kadota")==fig.Variety &&
+                            catalog.VarietyLabel("Fig",fig.Variety)==(locale=="en"?"Kadota":fig.Variety) &&
+                            catalog.Matches(fig,"kadota"),"reviewed fig alias and original identity "+locale);
+                        var grape=new Tree{Species="Table grape",Variety="Reine des Vignes"};
+                        Check(catalog.StoredVariety("Table grape","Queen of the Vineyards")==grape.Variety &&
+                            catalog.VarietyLabel("Table grape",grape.Variety)==(locale=="en"?"Queen of the Vineyards":locale=="de"?"Königin der Weingärten":grape.Variety),
+                            "reviewed grape names preserve canonical record "+locale);
+                        Check(catalog.StoredVariety("Apple","Roter Bellefleur")!="Siebenschläfer",
+                            "do not collapse historical homonymous apples "+locale);
                         foreach(var query in new[]{"belicnik","White Transparent","Klarapfel","Petrovaca"}) {
                             var hit=catalog.Search("Apple","V",query,savedOptions).Single(o=>o.Name=="Beličnik");
                             Check(hit.DisplayName==expected && hit.Subtitle.Contains(locale=="sl"?"White Transparent":"Beličnik") &&

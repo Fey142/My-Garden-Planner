@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.9.4
+
+- Keep the species illustration and live cultivar name in view when adding or editing a plant. The header scales with the window and fades into the current color palette. Clear the species to return to a compact heading.
+- Show preferred names for 210 cultivar choices, up from 86. Search across synonyms in English, Slovenian and German. Saved plant identifiers are unchanged.
+- Document the review of 6,170 cultivar choices. Of these, 5,408 were verified, 695 remain partially verified and 67 are ambiguous. No cultivar records were merged.
+- Match confirmations, warnings and the photo viewer to the app theme. Press Escape to keep editing an unsaved plant. Photo and backup selection still use Windows file dialogs.
+- Offer a smaller update from 0.9.3 alongside the full Windows package.
+
 ## 0.9.3
 
 - Show documented English, Slovenian and German cultivar names in suggestions, plant records and the calendar. Search across aliases without accents. Keep original spellings in saved records and fall back to catalog names when no local name is documented.

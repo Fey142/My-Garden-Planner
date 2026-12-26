@@ -1,4 +1,4 @@
-My Garden Planner 0.9.3 for Windows 11
+My Garden Planner 0.9.4 for Windows 11
 
 Getting started
 The top bar shows the running version beside My Garden Planner.
@@ -8,7 +8,7 @@ in a folder where you have permission to save files. Keep
 Catalog and references beside the executable. WebView2 bridge DLLs are stored in Data after first start; incoming releases can stage them beside the EXE. The app stores My Orchard.assets.zip under Data after first start; it contains offline images and search indexes and is excluded from journal backups. A new release may initially place it beside the EXE for compatibility.
 
 Upgrading from 0.9.0 or earlier
-Install 0.9.3 manually (or 0.9.1 as an intermediate step). Older versions check downloads against the
+Install 0.9.4 manually (or 0.9.1 as an intermediate step). Older versions check downloads against the
 previous GitHub repository address. Use Backups > Export backup in
 the old app, then close it. Save any custom catalog files separately.
 Extract the new ZIP to a separate writable folder. Open My Garden

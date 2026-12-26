@@ -8,9 +8,9 @@
 
 [Wiki](https://github.com/Fey142/My-Garden-Planner/wiki) · [Plant archive](#plant-archive) · [Calendar](#calendar) · [Screenshots](#screenshots) · [Installation](#installation) · [Getting started](#getting-started) · [User guide](Instructions.txt) · [Catalog guide](Catalog/Instructions.txt) · [Catalog](#supported-fruit-species-and-cultivar-database) · [Contributing](#contributing)
 
-> **Latest release: [My Garden Planner 0.9.3](https://github.com/Fey142/My-Garden-Planner/releases/tag/0.9.3)** · [Changelog](CHANGELOG.md) · [Build from source](#build-and-run-from-source)
+> **Latest release: [My Garden Planner 0.9.4](https://github.com/Fey142/My-Garden-Planner/releases/tag/0.9.4)** · [Changelog](CHANGELOG.md) · [Build from source](#build-and-run-from-source)
 >
-> [Download the Windows ZIP](https://github.com/Fey142/My-Garden-Planner/releases/download/0.9.3/My-Garden-Planner-0.9.3-Windows.zip) · [SHA-256 checksum](https://github.com/Fey142/My-Garden-Planner/releases/download/0.9.3/SHA256SUMS.txt) · [Upgrade instructions](#windows-11-portable-app)
+> [Download the Windows ZIP](https://github.com/Fey142/My-Garden-Planner/releases/download/0.9.4/My-Garden-Planner-0.9.4-Windows.zip) · [SHA-256 checksum](https://github.com/Fey142/My-Garden-Planner/releases/download/0.9.4/SHA256SUMS.txt) · [Upgrade instructions](#windows-11-portable-app)
 >
 > Extract the ZIP to a writable folder and open **My Garden Planner.exe**. Original project code is [MIT licensed](LICENSE). [Third-party material](THIRD_PARTY_NOTICES.md) has separate terms. The [reference books](#reference-books) are included in the repository as separate PDFs.
 
@@ -18,7 +18,9 @@
 
 *The Gala card in My Garden Planner 0.9.2, using the Charcoal Grove theme and fictional plant records. The archive and delete controls stay at the bottom of the card as you scroll.*
 
-**New in 0.9.3** · Browse 106 fruit choices in ten groups, search cultivar synonyms across three languages, and read the complete release notes in a scrollable window. The document icon in Settings opens the installed changelog offline.
+**New in 0.9.4** · The species illustration and cultivar name stay visible as you scroll through the plant editor. The catalog now has preferred names for 210 selections across English, Slovenian and German. The [cultivar review](https://github.com/Fey142/My-Garden-Planner/blob/0.9.4/CULTIVAR_REVIEW_PROGRESS.md) documents the evidence and remaining uncertainties.
+
+**Updating from 0.9.3?** Open **Settings → Updates**. The app checks for a smaller update containing only changed files and falls back to the full ZIP when needed. For a fresh installation or manual upgrade, use the Windows ZIP above. The Update ZIP is for the in-app updater only.
 
 ## About My Garden Planner
 
@@ -171,7 +173,7 @@ The [Gala tree record](docs/screenshots/tree-details.png) uses a catalog photogr
 
 The version number appears beside **My Garden Planner** in the top bar. The portable app uses .NET Framework 4.8 or 4.8.1 with WPF on x64 Windows 11. The executable is unsigned. The WebView2 bridge is stored under Data; the updater may initially stage both DLLs beside the executable and moves the verified copies after startup. New CLSS downloads require the Microsoft Edge WebView2 Runtime. Your trees and personal photos are stored in the **Data** folder beside the executable. Export a backup before replacing or moving an existing installation. Reference books open offline inside My Garden Planner using the built-in Windows PDF renderer. Press **Ctrl + F** to search the current book. The search indexes in `Catalog/pdf-search-*.gz` are derived from the text layers of the seven PDFs and follow the same terms as the source books. If a PDF changes, update `references/books.csv`, run `python src/prepare-pdf-search.py` with `pypdfium2` installed and rebuild. Normal builds use the prepared indexes.
 
-**Upgrading from 0.9.0 or earlier** — Install 0.9.3 manually (or use 0.9.1 as an intermediate upgrade). Older installers check downloads against the previous GitHub repository address.
+**Upgrading from 0.9.0 or earlier** — Install 0.9.4 manually (or use 0.9.1 as an intermediate upgrade). Older installers check downloads against the previous GitHub repository address.
 
 1. Export a ZIP with **Backups → Export backup** and close the old app. Save any custom catalog files separately.
 2. Extract the new Windows ZIP into a separate writable folder and run **My Garden Planner.exe**.
@@ -319,10 +321,19 @@ The app stores images and offline search indexes in **Data/My Orchard.assets.zip
 Build the executable from a clean checkout without private location settings. The branded ZIP and the in-app updater use [one distribution file list](src/distribution-files.txt). From the repository root, provide an empty output folder.
 
 ```powershell
-.\src\build-distribution.ps1 -Version 0.9.3 -OutputDirectory .\release
+git fetch --tags
+.\src\build-distribution.ps1 -Version 0.9.4 -OutputDirectory .\release
 ```
 
-The script generates only **My-Garden-Planner-<version>-Windows.zip** and **SHA256SUMS.txt**. To prepare a smaller optional delta, pass `-BaseVersion` (0.9.1 or later) and `-BaseZip` with the previous verified My Garden Planner ZIP. The delta uses the name My-Garden-Planner-<base>-to-<target>-Update.zip. The installed 0.9.1 and 0.9.2 updaters fall back to the full branded ZIP if they cannot find the renamed delta. Earlier installations require manual migration.
+Use the target version in place of 0.9.4. The script selects the highest earlier stable version tag. Before building, check that it matches the last published release and put that release’s full Windows ZIP and SHA256SUMS.txt in `dist/<base>/`. For an offline checkout, specify `-BaseVersion` and optionally `-BaseZip` with the checksum file beside it. Packaging stops if the base cannot be verified or the update is not smaller.
+
+Attach all three files to the same draft GitHub release before publishing it.
+
+- `My-Garden-Planner-<target>-Windows.zip` contains the complete application for new installations and fallback.
+- `My-Garden-Planner-<base>-to-<target>-Update.zip` contains the changed files and update manifest.
+- `SHA256SUMS.txt` covers both archives.
+
+Verify both downloads against the checksums. Test the update on a clean copy of the previous release and check that the resulting files match the full ZIP. A client without a compatible direct update uses the full ZIP.
 
 ## Contributing
 

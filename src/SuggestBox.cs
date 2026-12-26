@@ -56,6 +56,14 @@ namespace Orchard
         readonly Func<string,bool> confirm;
         internal Func<string> GrapeFilter;
         public bool Visible {get{return popup.IsOpen;}}
+        // WPF popups live in a separate window and do not follow a moved input.
+        internal void Reposition()
+        {
+            if(!popup.IsOpen)return;
+            double offset=popup.VerticalOffset;
+            popup.VerticalOffset=offset+1;
+            popup.VerticalOffset=offset;
+        }
         public void Close() {popup.IsOpen=false;}
         public SuggestBox(Palette theme,Window win,TextBox input,TextBox fruit,string type,Store data,Func<string,bool> ask)
         {
@@ -162,8 +170,7 @@ namespace Orchard
             if(confirm(String.Format(Lang.T("Remove “{0}” from suggestions? Saved plants will not change."),choice.Name))) {
                 try { store.RemoveSuggestion(choice); }
                 catch(Exception ex) {
-                    MessageBox.Show(Window.GetWindow(field),Lang.T("Could not remove the suggestion.")+"\n\n"+ex.Message,
-                        "My Garden Planner",MessageBoxButton.OK,MessageBoxImage.Warning);
+                    Dialogs.Message(Window.GetWindow(field),Lang.T("Could not remove the suggestion.")+"\n\n"+ex.Message,true);
                 }
             }
             if(field.IsVisible && field.IsEnabled) {

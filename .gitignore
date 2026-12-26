@@ -29,6 +29,7 @@
 !/src/
 /src/*
 !/src/App.cs
+!/src/Dialogs.cs
 !/src/Theme.cs
 !/src/Language.cs
 !/src/Slovenian.tsv
@@ -1354,3 +1355,8 @@ Backups/
 *password*
 *api-key*
 *api_key*
+
+# Cultivar name review evidence (not part of distribution).
+!/CULTIVAR_REVIEW_PROGRESS.md
+!/Catalog/cultivar-review.tsv
+!/Catalog/cultivar-duplicates.tsv

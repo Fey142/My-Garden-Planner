@@ -26,7 +26,7 @@ try {
     $sources = @('/resource:..\CHANGELOG.md,CHANGELOG.md','/resource:distribution-files.txt,distribution-files.txt','/resource:Main.xaml,Main.xaml','AssetResources.cs','BridgeResources.cs','/win32icon:GardenPlanner.ico',
         '/resource:..\Catalog\entries.tsv,entries.tsv','/resource:..\Catalog\species.tsv,species.tsv','/resource:..\Catalog\pomology.tsv,pomology.tsv','/resource:..\Catalog\grape-uses.tsv,grape-uses.tsv',
         '/resource:..\Catalog\Humek1923.tsv,Humek1923.tsv',
-        '/resource:..\Catalog\sources.tsv,sources.tsv','App.cs','Language.cs','/resource:Slovenian.tsv,Slovenian.tsv',
+        '/resource:..\Catalog\sources.tsv,sources.tsv','App.cs','Dialogs.cs','Language.cs','/resource:Slovenian.tsv,Slovenian.tsv',
         '/resource:Descriptions.sl.tsv,Descriptions.sl.tsv',
         '/resource:CultivarNames.tsv,CultivarNames.tsv','/resource:Rootstocks.tsv,Rootstocks.tsv','/resource:German.tsv,German.tsv','/resource:Descriptions.de.tsv,Descriptions.de.tsv','Theme.cs','PlantingDate.cs','Harvest.cs','Store.cs','Art.cs','Catalog.cs','SuggestBox.cs')
     # Pin the official WebView2 bridge used to select CLSS squares. The

@@ -376,7 +376,7 @@ namespace Orchard
                 string error=e.GetBaseException().Message;
                 try {tx.Rollback();if(canRestart)StartApp(root,null,branded);}catch(Exception restore){error+="\n"+restore.Message;}
                 try {if(stage!=null&&ValidStage(stage))File.WriteAllText(Path.Combine(stage,"result.txt"),error);}catch{}
-                MessageBox.Show("Update failed. Previous files were restored where possible.\n"+error+"\nRecovery files: "+stage,"My Garden Planner",MessageBoxButton.OK,MessageBoxImage.Warning);
+                Dialogs.Message(null,"Update failed. Previous files were restored where possible.\n"+error+"\nRecovery files: "+stage,true);
             }
             return true;
         }
@@ -460,16 +460,9 @@ namespace Orchard
         {
             string dialogTitle=Lang.T(installed?"Last update changelog":"Update available");
             var panel=(FrameworkElement)((DataTemplate)win.Resources["UpdateConfirmation"]).LoadContent();
-            var dialog=new Window {
-                Title="My Garden Planner · "+dialogTitle,Content=panel,
-                WindowStyle=WindowStyle.None,ResizeMode=ResizeMode.NoResize,AllowsTransparency=true,
-                Background=System.Windows.Media.Brushes.Transparent,Foreground=theme["Text"],
-                FontFamily=win.FontFamily,FontSize=14,ShowInTaskbar=false,UseLayoutRounding=true,
-                WindowStartupLocation=WindowStartupLocation.CenterOwner,
-                Width=Math.Min(650,SystemParameters.WorkArea.Width-24),
-                Height=Math.Min(670,SystemParameters.WorkArea.Height-32)
-            };
-            dialog.Resources.MergedDictionaries.Add(win.Resources);
+            var dialog=ThemedDialog(panel,dialogTitle,650);
+            dialog.SizeToContent=SizeToContent.Manual;
+            dialog.Height=Math.Min(670,SystemParameters.WorkArea.Height-32);
             ((TextBlock)panel.FindName("ReleaseTitle")).Text=dialogTitle+"  v"+release.Version.ToString(3);
             ((TextBlock)panel.FindName("DownloadSize")).Text=size;
             ((TextBlock)panel.FindName("InstallQuestion")).Text=Lang.T("Install update")+"?";

@@ -57,7 +57,7 @@ namespace Orchard
             AppContext.SetSwitch("Switch.System.Net.DontEnableSchUseStrongCrypto",false);
         }
 
-        internal const string ReleaseVersion="0.9.3";
+        internal const string ReleaseVersion="0.9.4";
         readonly Window win;
         readonly Store db;
         readonly ListBox list;
@@ -78,8 +78,8 @@ namespace Orchard
         void Show(string name,bool value) { UI<UIElement>(name).Visibility=value ? Visibility.Visible : Visibility.Collapsed; }
         void Click(string name, Action action) { Btn(name).Click+=(s,e)=>action(); }
         static string Value(string s) { return String.IsNullOrWhiteSpace(s)?"—":s; }
-        bool Ask(string text) { return MessageBox.Show(win,text,"My Garden Planner",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes; }
-        void Message(string text,bool error=false) { MessageBox.Show(win,text,"My Garden Planner",MessageBoxButton.OK,error?MessageBoxImage.Warning:MessageBoxImage.Information); }
+        bool Ask(string text) { return Dialogs.Ask(win,text); }
+        void Message(string text,bool error=false) { Dialogs.Message(win,text,error); }
 
         public App(Store store)
         {
@@ -100,6 +100,15 @@ namespace Orchard
             SetupHarvest();
             UI<ScrollViewer>("Reader").SizeChanged+=(s,e)=>SizeWelcomeScene();
             UI<Border>("Banner").SizeChanged+=(s,e)=>PaintHeader();
+            UI<Border>("DraftFade").SizeChanged+=(s,e)=>PaintDraftFade();
+            UI<Border>("DraftFade").IsVisibleChanged+=(s,e)=>PaintDraftFade();
+            win.DpiChanged+=(s,e)=>PaintDraftFade();
+            UI<DockPanel>("Editor").SizeChanged+=(s,e)=>SizeDraftHeader();
+            UI<Grid>("EditorHeading").SizeChanged+=(s,e)=>{
+                if(e.HeightChanged) foreach(var box in boxes) box.Reposition();
+            };
+            Input("SpeciesInput").TextChanged+=(s,e)=>{ if(editing && !loadingPlant) UpdateDraftHeader(); };
+            Input("VarietyInput").TextChanged+=(s,e)=>{ if(editing && !loadingPlant) UpdateDraftCaption(); };
             Input("RootInput").TextChanged+=(s,e)=>automaticSeedlingRootstock=false;
             Click("ToggleDescription",()=>{
                 bool open=UI<StackPanel>("DescriptionEditor").Visibility!=Visibility.Visible;
@@ -586,22 +595,24 @@ namespace Orchard
         }
         void ViewPhoto(List<string> photos,int index)
         {
-            var viewer=new Window{Owner=win,Width=win.ActualWidth*.90,Height=win.ActualHeight*.9,Background=theme["PhotoViewer"],WindowStartupLocation=WindowStartupLocation.CenterOwner,ShowInTaskbar=false};
             var layout=new DockPanel();
+            var viewer=Dialogs.Frame(win,Lang.T("Photos"),layout,win.ActualWidth*.90,win.Resources);
+            viewer.SizeToContent=SizeToContent.Manual;
+            viewer.Height=win.ActualHeight*.90;
             var tools=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Center,Margin=new Thickness(10)};
             DockPanel.SetDock(tools,Dock.Bottom); layout.Children.Add(tools);
             var pic=new Image{Stretch=Stretch.Uniform,Margin=new Thickness(6)};
-            layout.Children.Add(pic); viewer.Content=layout;
+            layout.Children.Add(new Border{Background=theme["PhotoViewer"],Child=pic,CornerRadius=new CornerRadius(8)});
             Action<int> move=delta=>{
                 index=(index+delta+photos.Count)%photos.Count;
                 viewer.Title=Lang.T("My Garden Planner   ·   Photo ")+(index+1)+Lang.T(" of ")+photos.Count;
                 try { pic.Source=Store.Picture(photos[index],3600); }
                 catch(Exception) { pic.Source=null; viewer.Title=Lang.T("Photo unavailable"); }
             };
-            foreach(string label in new[]{"Previous","Next","Close"}) {
-                if(photos.Count==1 && label!="Close") continue;
+            foreach(string label in new[]{"Previous","Next"}) {
+                if(photos.Count==1) continue;
                 var b=new Button{Content=Lang.T(label),Style=(Style)win.Resources[typeof(Button)],Margin=new Thickness(4)};
-                b.Click+=(s,e)=>{ if(label=="Close") viewer.Close(); else move(label=="Next"?1:-1); };
+                b.Click+=(s,e)=>{ move(label=="Next"?1:-1); };
                 tools.Children.Add(b);
             }
             viewer.PreviewKeyDown+=(s,e)=>{
@@ -716,6 +727,7 @@ namespace Orchard
                 Input("RootInput").Text=catalog.ShowsRootstock(original.Species)?catalog.RootstockLabel(original.Species,original.Rootstock):"";
                 automaticSeedlingRootstock=original.AutomaticSeedlingRootstock && Input("RootInput").Text==Lang.T(SuggestBox.ChanceSeedling);
             } finally { loadingPlant=false; }
+            UpdateDraftHeader();
             SetDraftDate(original.Date);
             SetRipening(catalog.IsMalePollinator(original)?null:original.Ripening);
             Input("PlaceInput").Text=original.Location;
@@ -756,6 +768,15 @@ namespace Orchard
                 VarietyDescription=ManualDescription(),
                 Notes=Input("NotesInput").Text.Trim(),Status=draftStatus };
         }
+        Window ThemedDialog(FrameworkElement panel,string dialogTitle,double width)
+        {
+            return Dialogs.Create(win,panel,dialogTitle,width);
+        }
+        bool ConfirmDiscard()
+        {
+            return Dialogs.Prompt(win,Lang.T("Unsaved changes"),Lang.T("Discard unsaved changes?"),
+                Lang.T("Discard changes"),Lang.T("Keep editing"));
+        }
         bool MayDiscard()
         {
             Tree t=Draft();
@@ -765,7 +786,7 @@ namespace Orchard
                 t.Location==original.Location && t.E==original.E && t.N==original.N &&
                 t.Latitude==original.Latitude && t.Longitude==original.Longitude && t.Status==original.Status && t.Notes==original.Notes &&
                 t.VarietyDescription==original.VarietyDescription && paths.SequenceEqual(original.Photos.Select(db.Photo))) return true;
-            return Ask(Lang.T("Discard unsaved changes?"));
+            return ConfirmDiscard();
         }
         void Cancel() { if(MayDiscard()) Mode(false); }
         static string ArchiveDateLabel(string stored)
@@ -889,12 +910,12 @@ namespace Orchard
         internal static void Run(string[] args)
         {
             try {
-                var application=new Application();
+                var application=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};
                 using(var store=new Store(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Data"))) {
                     Lang.Code=store.LoadLanguage();
                     if(store.NeedsRecovery) {
-                        if(MessageBox.Show(Lang.T("The local plant file could not be read. Restore from a My Garden Planner backup? The unreadable file will be kept in the Data folder."),
-                            "My Garden Planner",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes) return;
+                        var resources=Dialogs.StartupResources(store.LoadPalette());
+                        if(!Dialogs.Ask(null,Lang.T("The local plant file could not be read. Restore from a My Garden Planner backup? The unreadable file will be kept in the Data folder."),resources))return;
                         var picker=new OpenFileDialog{Title=Lang.T("Restore backup"),Filter=Lang.T("My Garden Planner backup (*.zip)")+"|*.zip"};
                         if(picker.ShowDialog()!=true) return;
                         store.Restore(picker.FileName);
@@ -911,10 +932,11 @@ namespace Orchard
                             }
                         }catch(Exception ex){System.Diagnostics.Trace.WriteLine(ex);}
                     };
+                    application.ShutdownMode=ShutdownMode.OnLastWindowClose;
                     application.Run(app.win);
                 }
             } catch(Exception ex) {
-                MessageBox.Show(Lang.T("Could not open My Garden Planner.\n\n")+ex.GetBaseException().Message,"My Garden Planner",MessageBoxButton.OK,MessageBoxImage.Error);
+                Dialogs.Message(null,Lang.T("Could not open My Garden Planner.\n\n")+ex.GetBaseException().Message,true);
             }
         }
 #endif
