@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.9.5
+
+- Tap Pill Glide moves the selection highlight between main tabs, plant filters, planting states, calendar groups, languages and color palettes. Turning off Windows animations makes selections change instantly.
+- Find cultivars across languages, with or without accents. Variety suggestions and filtered plant results highlight matches, show the species’ botanical name in italics and display synonyms in the selected language. Combine a botanical name with a cultivar, for example `Malus domestica Gala`.
+- Browse 105 fruit choices. Find flat peaches under Peach and flat nectarines under Nectarine. Filter varieties by shape or search for a flat fruit directly in English, Slovenian or German. Older journals retain their identifiers, illustrations, notes and photos.
+- Add Canoppe, Cookie and Tintosa from the breeder’s flat nectarine catalog. Keep 12 entries of uncertain shape under All and combine five overlapping peach rootstock listings without losing citations.
+- Show the localized species name and italic botanical name in the plant editor and species filter. A third line appears only when a matching synonym explains the result. Search across English, Slovenian, German and botanical names with or without accents. Exact matches come first and matching text is highlighted.
 
 ## 0.9.4
 

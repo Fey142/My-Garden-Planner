@@ -163,12 +163,13 @@ namespace Orchard
             if(code==Lang.Code) return;
             if(!db.SaveLanguage(code)) { Message(Lang.T("Could not save language."),true); return; }
             var filterBox=Input("SpeciesFilter");
+            bool flatFilter=Catalog.FlatTerm(filterBox.Text);
             string filtered=catalog.StoredFruit(filterBox.Text);
             // Switch only recognized labels. Do not trim free text or lose a hidden rootstock draft.
             string species=Input("SpeciesInput").Text, variety=Input("VarietyInput").Text, root=Input("RootInput").Text;
             bool automatic=automaticSeedlingRootstock;
             if(editing) {
-                species=species==Lang.Fruit(original.Species)?original.Species:catalog.StoredFruit(species);
+                species=species==catalog.FruitLabel(original.Species)?original.Species:catalog.StoredFruit(species);
                 variety=variety==catalog.VarietyLabel(original.Species,original.Variety)?original.Variety:catalog.StoredVariety(species,variety);
                 root=root==catalog.RootstockLabel(original.Species,original.Rootstock)?original.Rootstock:catalog.StoredRootstock(species,root);
             }
@@ -178,7 +179,7 @@ namespace Orchard
             Resize();
             foreach(var box in boxes) box.Translate();
             changing=true;
-            if(catalog.Known(filtered)) filterBox.Text=Lang.Fruit(filtered);
+            if(catalog.Known(filtered)) filterBox.Text=flatFilter?Catalog.FlatLabel(filtered):Lang.Fruit(filtered);
             changing=false;
             Refresh(current==null?null:current.Id);
             foreach(string grid in new[]{"RipenMonths","DateMonths"}) {
@@ -193,7 +194,7 @@ namespace Orchard
                 Btn("Save").Content=Lang.T(adding?"Save plant":"Save changes");
                 loadingPlant=true;
                 try {
-                    Input("SpeciesInput").Text=Lang.Fruit(species);
+                    Input("SpeciesInput").Text=catalog.FruitLabel(species);
                     Input("VarietyInput").Text=catalog.VarietyLabel(species,variety);
                     Input("RootInput").Text=catalog.RootstockLabel(species,root);
                     automaticSeedlingRootstock=automatic;

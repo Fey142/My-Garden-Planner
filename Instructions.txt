@@ -1,4 +1,4 @@
-My Garden Planner 0.9.4 for Windows 11
+My Garden Planner 0.9.5 for Windows 11
 
 Getting started
 The top bar shows the running version beside My Garden Planner.
@@ -8,7 +8,7 @@ in a folder where you have permission to save files. Keep
 Catalog and references beside the executable. WebView2 bridge DLLs are stored in Data after first start; incoming releases can stage them beside the EXE. The app stores My Orchard.assets.zip under Data after first start; it contains offline images and search indexes and is excluded from journal backups. A new release may initially place it beside the EXE for compatibility.
 
 Upgrading from 0.9.0 or earlier
-Install 0.9.4 manually (or 0.9.1 as an intermediate step). Older versions check downloads against the
+Install 0.9.5 manually (or 0.9.1 as an intermediate step). Older versions check downloads against the
 previous GitHub repository address. Use Backups > Export backup in
 the old app, then close it. Save any custom catalog files separately.
 Extract the new ZIP to a separate writable folder. Open My Garden
@@ -154,16 +154,23 @@ Finding plants and varieties
   source opens the cited website in your browser.
 • Try searching for asimina, korejska češnja, or josta. The search term
   Mongolska češnja also finds Nanking cherry. It is a search aid only.
-• Variety gives priority to exact names and synonyms. When the field is
-  empty or a search returns partial matches, cultivars from the Slovenian
-  Fruit Selection appear first. Each group uses Slovenian alphabetical
-  order. SI followed by a year identifies the edition.
+• Search by name or synonym in any supported language. Suggestions use
+  the current language and prioritize exact matches. The italic line
+  gives the botanical name of the species. Only synonyms tagged for your
+  language are shown. Try Malus domestica Gala under Apple. Matching
+  text is highlighted in the suggestions and plant search results.
+  SI followed by a year identifies the edition.
+• For Peach and Nectarine, choose All, Classic or Flat beside Variety.
+  All includes entries of uncertain shape. Select the species result for
+  flat peach or flat nectarine to start with the Flat filter. Earlier flat
+  peach entries appear under Peach and retain their original records.
 • Search plants (Ctrl+F) searches text fields, including notes. Enter more
   than one word to search across fields. For example, try Gala M9.
 
 Plant card images
-All 106 catalog species have AI-generated header illustrations (ChatGPT,
-December 2026). Custom species use the orchard illustration. A matching
+There are 106 AI-generated headers for 105 species, including a separate
+flat peach illustration (ChatGPT, December 2026). Custom species use
+the orchard illustration. A matching
 cultivar photograph appears separately below the variety details. Hover
 over an image for its source. Your personal photos stay in Photos.
 

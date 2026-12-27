@@ -25,10 +25,11 @@ try {
     }
     $sources = @('/resource:..\CHANGELOG.md,CHANGELOG.md','/resource:distribution-files.txt,distribution-files.txt','/resource:Main.xaml,Main.xaml','AssetResources.cs','BridgeResources.cs','/win32icon:GardenPlanner.ico',
         '/resource:..\Catalog\entries.tsv,entries.tsv','/resource:..\Catalog\species.tsv,species.tsv','/resource:..\Catalog\pomology.tsv,pomology.tsv','/resource:..\Catalog\grape-uses.tsv,grape-uses.tsv',
+        '/resource:..\Catalog\peach-shapes.tsv,peach-shapes.tsv',
         '/resource:..\Catalog\Humek1923.tsv,Humek1923.tsv',
         '/resource:..\Catalog\sources.tsv,sources.tsv','App.cs','Dialogs.cs','Language.cs','/resource:Slovenian.tsv,Slovenian.tsv',
         '/resource:Descriptions.sl.tsv,Descriptions.sl.tsv',
-        '/resource:CultivarNames.tsv,CultivarNames.tsv','/resource:Rootstocks.tsv,Rootstocks.tsv','/resource:German.tsv,German.tsv','/resource:Descriptions.de.tsv,Descriptions.de.tsv','Theme.cs','PlantingDate.cs','Harvest.cs','Store.cs','Art.cs','Catalog.cs','SuggestBox.cs')
+        '/resource:SpeciesAliases.tsv,SpeciesAliases.tsv','/resource:CultivarAliases.tsv,CultivarAliases.tsv','/resource:CultivarNames.tsv,CultivarNames.tsv','/resource:Rootstocks.tsv,Rootstocks.tsv','/resource:German.tsv,German.tsv','/resource:Descriptions.de.tsv,Descriptions.de.tsv','Theme.cs','PlantingDate.cs','Harvest.cs','Store.cs','Art.cs','Catalog.cs','SuggestBox.cs')
     # Pin the official WebView2 bridge used to select CLSS squares. The
     # Evergreen browser runtime itself is provided by Windows 11.
     $bridge = Join-Path $PSScriptRoot '.webview2-1.0.4402.50'
@@ -50,7 +51,7 @@ try {
         if (!(Test-Path $dest) -or (Get-FileHash $dest).Hash -ne (Get-FileHash $dll).Hash) { Copy-Item -LiteralPath $dll -Destination $dest }
     }
     $flags += "/r:$core",'/r:System.Drawing.dll'
-    $sources += 'Pof.cs','ClssViewer.cs','PofMap.cs'
+    $sources += 'Pof.cs','ClssViewer.cs','PofMap.cs','SelectionGlide.cs'
     $sources += '/resource:..\Catalog\selection.tsv,selection.tsv'
     $sources += 'Map.cs','MapProjection.cs','OnlineMap.cs','MapTiles.cs','MapLoading.cs','AutoMaps.cs','PlaceSearch.cs','MapNavigation.cs','Updater.cs','UpdaterPatch.cs','/resource:MapRegions.tsv,MapRegions.tsv'
     $flags += '/r:System.Net.Http.dll'
@@ -73,6 +74,8 @@ try {
     $sources += '/resource:..\Catalog\species-photos.tsv,species-photos.tsv'
     $species = Import-Csv '..\Catalog\species.tsv' -Delimiter "`t" -Encoding UTF8
     $images = Import-Csv '..\Catalog\species-photos.tsv' -Delimiter "`t" -Encoding UTF8
+    # The former picker entry is still an artwork variant for flat peaches.
+    $species = @($species) + [PSCustomObject]@{Name='Flat peach'; SpeciesId='flat-peach'}
     if ($images.Count -ne $species.Count -or ($species.SpeciesId | Sort-Object -Unique).Count -ne $species.Count) {
         throw 'Expected one image per unique catalog species ID.'
     }

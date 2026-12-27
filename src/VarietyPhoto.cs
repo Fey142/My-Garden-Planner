@@ -12,17 +12,17 @@ namespace Orchard
     {
         readonly Dictionary<string,string[]> photos=Rows("variety-photos.tsv",9,true)
             // Show the first photograph when a cultivar has multiple credits.
-            .GroupBy(r=>r[0]+"/V/"+r[1],StringComparer.OrdinalIgnoreCase)
+            .GroupBy(r=>MainSpecies(r[0])+"/V/"+r[1],StringComparer.OrdinalIgnoreCase)
             .ToDictionary(g=>g.Key,g=>g.First(),StringComparer.OrdinalIgnoreCase);
 
         // Species images are illustrative and must never resolve as cultivar matches.
         readonly Dictionary<string,string[]> speciesPhotos=Rows("species-photos.tsv",7,true)
             .ToDictionary(r=>r[3],StringComparer.OrdinalIgnoreCase);
 
-        public string[] SpeciesPhotoFor(string fruit)
+        public string[] SpeciesPhotoFor(string fruit,string variety="")
         {
             string[] row;
-            return speciesPhotos.TryGetValue(SpeciesKey(fruit),out row)?row:null;
+            return speciesPhotos.TryGetValue(ArtId(fruit,variety),out row)?row:null;
         }
 
         public string[] PhotoFor(Tree tree)
@@ -98,7 +98,10 @@ namespace Orchard
 
         void UpdateDraftHeader()
         {
-            var species=catalog.SpeciesPhotoFor(Input("SpeciesInput").Text.Trim());
+            string fruit=Input("SpeciesInput").Text.Trim(),variety=Input("VarietyInput").Text.Trim();
+            if(original!=null && Catalog.FlatTerm(original.Species) && fruit==catalog.FruitLabel(original.Species) &&
+                variety==catalog.VarietyLabel(original.Species,original.Variety))fruit=original.Species;
+            var species=catalog.SpeciesPhotoFor(fruit,variety);
             var image=species==null?null:CatalogImage("Species."+species[2]);
             bool active=image!=null;
             var photo=UI<Border>("DraftImage");
@@ -115,7 +118,7 @@ namespace Orchard
             }
             if(!active)photo.Background=backdrop.Background=null;
             Show("DraftBackdrop",active);
-            photo.ToolTip=active?Lang.Fruit(species[0])+" · "+species[1]+"\n"+Lang.T("AI-generated illustration · ChatGPT · December 2026"):null;
+            photo.ToolTip=active?(species[3]=="flat-peach"?Catalog.FlatLabel("Peach"):Lang.Fruit(species[0]))+" · "+species[1]+"\n"+Lang.T("AI-generated illustration · ChatGPT · December 2026"):null;
             Show("DraftImage",active);
             Show("DraftCaption",active);
             Show("DraftHeadingLine",active);
@@ -130,12 +133,12 @@ namespace Orchard
 
         void SelectHeader(Tree tree)
         {
-            var species=tree==null?null:catalog.SpeciesPhotoFor(tree.Species);
+            var species=tree==null?null:catalog.SpeciesPhotoFor(tree.Species,tree.Variety);
             var image=species==null?null:CatalogImage("Species."+species[2]);
             headerImage=image==null?orchardHeader:image;
             headerSpeciesId=image==null?null:species[3];
             UI<Border>("Banner").ToolTip=image==null?null:
-                Lang.Fruit(species[0])+" · "+species[1]+"\n"+Lang.T("AI-generated illustration · ChatGPT · December 2026");
+                (species[3]=="flat-peach"?Catalog.FlatLabel("Peach"):Lang.Fruit(species[0]))+" · "+species[1]+"\n"+Lang.T("AI-generated illustration · ChatGPT · December 2026");
             PaintHeader();
 
             var row=catalog.PhotoFor(tree);

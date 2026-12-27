@@ -123,7 +123,7 @@ namespace Orchard
             var text=Species+" · "+Lang.Date(date)+
                 (Overlap[day]?Lang.T(" · Overlapping varieties"):"");
             return text+"\n"+String.Join("\n",Plants.Where(t=>t.Ripening.Value.Contains(day)).Select(t=>
-                (String.IsNullOrWhiteSpace(t.Variety)?Lang.Fruit(t.Species):catalog.VarietyLabel(t.Species,t.Variety))+" · "+t.Ripening.Value.ToString()));
+                (String.IsNullOrWhiteSpace(t.Variety)?catalog.FruitLabel(t.Species):catalog.VarietyLabel(t.Species,t.Variety))+" · "+t.Ripening.Value.ToString()));
         }
     }
 
@@ -512,7 +512,7 @@ namespace Orchard
                 string species=catalog.SpeciesSortName(plant.Species);
                 var item=new StackPanel{Orientation=Orientation.Horizontal,VerticalAlignment=VerticalAlignment.Center,
                     ToolTip=Lang.T("Edit plant")+" · "+species+" · "+plant.Ripening.Value.ToString()};
-                item.Children.Add(new Image{Source=Art.Fruit(catalog.Icon(plant.Species)),Width=20,Height=20,Stretch=Stretch.Uniform});
+                item.Children.Add(new Image{Source=Art.Fruit(catalog.Icon(plant.Species,plant.Variety)),Width=20,Height=20,Stretch=Stretch.Uniform});
                 item.Children.Add(new TextBlock{Text=String.IsNullOrWhiteSpace(plant.Variety)?species:catalog.VarietyLabel(plant.Species,plant.Variety),
                     Margin=new Thickness(5,0,0,0),VerticalAlignment=VerticalAlignment.Center,MaxWidth=260,
                     FontSize=11.5,Foreground=theme["SummaryFooterText"],TextWrapping=TextWrapping.Wrap});
@@ -595,7 +595,7 @@ namespace Orchard
                         BorderThickness=new Thickness(1,0,0,1),Margin=new Thickness(16,0,0,5)});
                 } else {
                     var icon=new Border{Width=25,Height=25,CornerRadius=new CornerRadius(8),Margin=new Thickness(7,0,0,0),
-                        Background=new ImageBrush(Art.Fruit(catalog.Icon(plant.Species))) { Stretch=Stretch.Uniform }};
+                        Background=new ImageBrush(Art.Fruit(catalog.Icon(plant.Species,plant.Variety))) { Stretch=Stretch.Uniform }};
                     fruit.SizeChanged+=(s,e)=>icon.Visibility=e.NewSize.Width<(group==null?117:134)?Visibility.Collapsed:Visibility.Visible;
                     fruit.Children.Add(icon);
                 }

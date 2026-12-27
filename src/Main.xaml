@@ -2,6 +2,53 @@
  Title="My Garden Planner" Background="{DynamicResource CanvasBase}" Foreground="{DynamicResource Text}" FontFamily="Segoe UI" FontSize="14" Width="1150" Height="820" MinWidth="830" MinHeight="570"
  WindowStartupLocation="CenterScreen" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
  <Window.Resources>
+  <Style x:Key="VarietyFilter" TargetType="ComboBox">
+    <Setter Property="Template"><Setter.Value>
+     <ControlTemplate TargetType="ComboBox">
+      <Grid SnapsToDevicePixels="True">
+       <ToggleButton Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen,Mode=TwoWay,RelativeSource={RelativeSource TemplatedParent}}">
+        <ToggleButton.Template>
+         <ControlTemplate TargetType="ToggleButton">
+          <Border x:Name="UsageButton" CornerRadius="7" Background="{DynamicResource SelectedChip}" BorderBrush="{DynamicResource ChipEdge}" BorderThickness="1"/>
+          <ControlTemplate.Triggers>
+           <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="UsageButton" Property="BorderBrush" Value="{DynamicResource HoverEdge}"/></Trigger>
+           <Trigger Property="IsChecked" Value="True"><Setter TargetName="UsageButton" Property="BorderBrush" Value="{DynamicResource FocusEdge}"/></Trigger>
+          </ControlTemplate.Triggers>
+         </ControlTemplate>
+        </ToggleButton.Template>
+       </ToggleButton>
+       <ContentPresenter x:Name="UsageSelection" IsHitTestVisible="False" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                         HorizontalAlignment="Left" VerticalAlignment="Center" Margin="9,0,25,0"/>
+       <Path IsHitTestVisible="False" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0"
+             Data="M0,0 L4,4 L8,0" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+       <Popup x:Name="PART_Popup" Placement="Bottom" PlacementTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}" VerticalOffset="4"
+              AllowsTransparency="True" IsOpen="{TemplateBinding IsDropDownOpen}" Focusable="False">
+        <Border MinWidth="130" CornerRadius="8" Padding="4" Background="{DynamicResource Paper}" BorderBrush="{DynamicResource PopupEdge}" BorderThickness="1">
+         <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
+        </Border>
+       </Popup>
+      </Grid>
+     </ControlTemplate>
+    </Setter.Value></Setter>
+    <Setter Property="ItemContainerStyle"><Setter.Value>
+     <Style TargetType="ComboBoxItem">
+      <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+      <Setter Property="Template">
+       <Setter.Value>
+        <ControlTemplate TargetType="ComboBoxItem">
+         <Border x:Name="UsageOption" Padding="9,6" MinHeight="30" CornerRadius="6" Background="Transparent">
+          <ContentPresenter VerticalAlignment="Center"/>
+         </Border>
+         <ControlTemplate.Triggers>
+          <Trigger Property="IsSelected" Value="True"><Setter TargetName="UsageOption" Property="Background" Value="{DynamicResource ActiveRow}"/></Trigger>
+          <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="UsageOption" Property="Background" Value="{DynamicResource ChoiceSelect}"/></Trigger>
+         </ControlTemplate.Triggers>
+        </ControlTemplate>
+       </Setter.Value>
+      </Setter>
+     </Style>
+    </Setter.Value></Setter>
+  </Style>
   <ControlTemplate x:Key="ScrollPage" TargetType="RepeatButton">
    <Border Background="Transparent"/>
   </ControlTemplate>
@@ -91,23 +138,28 @@
     </StackPanel>
    </DockPanel>
   </DataTemplate>
+  <DataTemplate x:Key="VarietyChoice">
+   <DockPanel>
+    <Button DockPanel.Dock="Right" Style="{StaticResource RemoveSuggestion}"/>
+    <StackPanel Margin="8,4,8,5" AutomationProperties.Name="{Binding ChoiceAccessibleName}">
+     <DockPanel>
+      <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center"><Run Style="{StaticResource SexRun}" Text="{Binding SexGlyph, Mode=OneWay}" ToolTipService.ToolTip="{Binding SexTooltip}"/><Run FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Muted}" Text="{Binding ParthenocarpyGlyph, Mode=OneWay}" ToolTipService.ToolTip="{Binding ParthenocarpyTooltip}"/></TextBlock>
+      <TextBlock x:Name="VarietyTitle" Style="{DynamicResource SearchLabel}" Tag="{Binding ChoiceTitle, NotifyOnTargetUpdated=True}" FontSize="15" Foreground="{DynamicResource ChoiceText}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+     </DockPanel>
+     <TextBlock x:Name="VarietyTaxon" Style="{DynamicResource SearchLabel}" Tag="{Binding VarietyBotanical, NotifyOnTargetUpdated=True}" FontSize="13" FontStyle="Italic" Foreground="{DynamicResource Secondary}" TextWrapping="Wrap"/>
+     <TextBlock x:Name="VarietyAliases" Style="{DynamicResource SearchLabel}" Tag="{Binding DisplayAliases, NotifyOnTargetUpdated=True}" FontSize="12" Foreground="{DynamicResource ChoiceSub}" TextWrapping="Wrap"/>
+    </StackPanel>
+   </DockPanel>
+  </DataTemplate>
   <DataTemplate x:Key="SpeciesChoice">
    <DockPanel>
     <Button DockPanel.Dock="Right" Style="{StaticResource RemoveSuggestion}"/>
     <StackPanel Margin="8,4,8,5">
-     <TextBlock Text="{Binding DisplayPicker}" FontSize="15" Foreground="{DynamicResource ChoiceText}" FontWeight="SemiBold" TextWrapping="Wrap"/>
-     <TextBlock x:Name="Scientific" Text="{Binding ScientificName}" FontSize="13" FontStyle="Italic" Foreground="{DynamicResource Secondary}" TextWrapping="Wrap"/>
-     <TextBlock x:Name="Other" Text="{Binding DisplayAliases}" FontSize="12" Foreground="{DynamicResource ChoiceSub}" TextWrapping="Wrap"/>
+     <TextBlock Style="{DynamicResource SearchLabel}" Tag="{Binding DisplayPicker, NotifyOnTargetUpdated=True}" FontSize="15" Foreground="{DynamicResource ChoiceText}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+     <TextBlock x:Name="Scientific" Style="{DynamicResource SearchLabel}" Tag="{Binding ScientificName, NotifyOnTargetUpdated=True}" FontSize="13" FontStyle="Italic" Foreground="{DynamicResource Secondary}" TextWrapping="Wrap"/>
+     <TextBlock x:Name="Other" Style="{DynamicResource SearchLabel}" Tag="{Binding Path=., NotifyOnTargetUpdated=True}" FontSize="12" Foreground="{DynamicResource ChoiceSub}" TextWrapping="Wrap"/>
     </StackPanel>
    </DockPanel>
-   <DataTemplate.Triggers>
-    <DataTrigger Binding="{Binding ScientificName}" Value="">
-     <Setter TargetName="Scientific" Property="Visibility" Value="Collapsed"/>
-    </DataTrigger>
-    <DataTrigger Binding="{Binding DisplayAliases}" Value="">
-     <Setter TargetName="Other" Property="Visibility" Value="Collapsed"/>
-    </DataTrigger>
-   </DataTemplate.Triggers>
   </DataTemplate>
   <DataTemplate x:Key="FruitHeading">
    <Border Background="{DynamicResource SpeciesHeader}" CornerRadius="5" Padding="9,5" Margin="0,3,0,2">
@@ -314,10 +366,29 @@
   <Style TargetType="Button" x:Key="Primary" BasedOn="{StaticResource {x:Type Button}}">
    <Setter Property="Background" Value="{DynamicResource Green}"/><Setter Property="Foreground" Value="{DynamicResource OnAccent}"/><Setter Property="BorderBrush" Value="{DynamicResource Green}"/>
   </Style>
-  <Style TargetType="Button" x:Key="Chip" BasedOn="{StaticResource {x:Type Button}}">
+  <Style TargetType="Button" x:Key="ChipBase" BasedOn="{StaticResource {x:Type Button}}">
    <Setter Property="MinHeight" Value="32"/><Setter Property="FontSize" Value="13"/><Setter Property="Padding" Value="9,4"/><Setter Property="Margin" Value="2"/>
    <Setter Property="BorderBrush" Value="Transparent"/><Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource Muted}"/>
-   <Style.Triggers><Trigger Property="Tag" Value="active"><Setter Property="Background" Value="{DynamicResource SelectedChip}"/><Setter Property="BorderBrush" Value="{DynamicResource ChipEdge}"/><Setter Property="Foreground" Value="{DynamicResource AccentText}"/></Trigger></Style.Triggers>
+   <Style.Triggers><Trigger Property="Tag" Value="active"><Setter Property="Foreground" Value="{DynamicResource AccentText}"/></Trigger></Style.Triggers>
+  </Style>
+  <!-- The shared indicator sits below the buttons. Keep their labels, focus
+       outlines and hit targets stationary while the selection moves. -->
+  <Style TargetType="Button" x:Key="GlideChip" BasedOn="{StaticResource ChipBase}"/>
+  <Style TargetType="Button" x:Key="Chip" BasedOn="{StaticResource ChipBase}">
+   <Style.Triggers>
+    <Trigger Property="Tag" Value="active">
+     <Setter Property="Background" Value="{DynamicResource SelectedChip}"/>
+     <Setter Property="BorderBrush" Value="{DynamicResource ChipEdge}"/>
+    </Trigger>
+   </Style.Triggers>
+  </Style>
+  <Style x:Key="GlidePill" TargetType="Border">
+   <Setter Property="IsHitTestVisible" Value="False"/>
+   <Setter Property="CornerRadius" Value="9"/>
+   <Setter Property="Background" Value="{DynamicResource SelectedChip}"/>
+   <Setter Property="BorderBrush" Value="{DynamicResource ChipEdge}"/>
+   <Setter Property="BorderThickness" Value="1"/>
+   <Setter Property="Opacity" Value="0"/>
   </Style>
   <Style TargetType="TextBox">
    <Setter Property="CaretBrush" Value="{DynamicResource FieldText}"/>
@@ -354,7 +425,7 @@
     <Setter.Value>
      <ControlTemplate TargetType="RadioButton">
       <Border x:Name="Tile" CornerRadius="10" BorderThickness="1" Padding="13,14"
-              Background="{DynamicResource Paper}" BorderBrush="{DynamicResource ButtonEdge}">
+              Background="Transparent" BorderBrush="{DynamicResource ButtonEdge}">
        <Grid>
         <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="32"/></Grid.ColumnDefinitions>
         <TextBlock Text="{TemplateBinding Content}" Foreground="{DynamicResource Text}" VerticalAlignment="Center" FontWeight="SemiBold"/>
@@ -374,13 +445,14 @@
       </Border>
       <ControlTemplate.Triggers>
        <Trigger Property="IsMouseOver" Value="True">
-        <Setter TargetName="Tile" Property="Background" Value="{DynamicResource HoverRow}"/>
         <Setter TargetName="Tile" Property="BorderBrush" Value="{DynamicResource HoverEdge}"/>
        </Trigger>
        <Trigger Property="IsChecked" Value="True">
-        <Setter TargetName="Tile" Property="Background" Value="{DynamicResource ActiveRow}"/>
-        <Setter TargetName="Tile" Property="BorderBrush" Value="{DynamicResource Green}"/>
+        <Setter TargetName="Tile" Property="BorderBrush" Value="Transparent"/>
         <Setter TargetName="Check" Property="Visibility" Value="Visible"/>
+       </Trigger>
+       <Trigger Property="IsKeyboardFocused" Value="True">
+        <Setter TargetName="Tile" Property="BorderBrush" Value="#E3A13B"/>
        </Trigger>
       </ControlTemplate.Triggers>
      </ControlTemplate>
@@ -462,8 +534,9 @@
      </DockPanel>
      <Border x:Name="InstallFooter" DockPanel.Dock="Bottom" BorderBrush="{DynamicResource ButtonEdge}" BorderThickness="0,1,0,0" Padding="22,13">
       <DockPanel>
-       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="10,0,0,0">
-        <Button x:Name="ConfirmDownload" Width="44" Height="44" Padding="0" Margin="0,0,10,0">
+       <!-- Whole-pixel spacing at 125%, 150% and 175% prevents layout rounding from clipping the button. -->
+       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,0,0">
+        <Button x:Name="ConfirmDownload" Width="44" Height="44" Padding="0" Margin="0,0,12,0">
          <Path Data="M11,1 V15 M5,9 L11,15 L17,9 M1,15 V21 H21 V15" Width="22" Height="22"
                Stroke="{DynamicResource Planted}" StrokeThickness="2" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
         </Button>
@@ -518,11 +591,14 @@
      </Button>
      </DockPanel>
      <Border x:Name="Tabs" Grid.Column="1" Background="{DynamicResource PanelStrip}" CornerRadius="10" Padding="2" VerticalAlignment="Center" HorizontalAlignment="Center">
+      <Grid>
+      <Canvas IsHitTestVisible="False"><Border x:Name="TabGlide" Style="{StaticResource GlidePill}"/></Canvas>
       <StackPanel Orientation="Horizontal">
-       <Button x:Name="TreesTab" Style="{StaticResource Chip}" Tag="active" Content="{DynamicResource UiPlants}"/>
-       <Button x:Name="MapTab" Style="{StaticResource Chip}" Content="{DynamicResource UiLocation}"/>
-       <Button x:Name="HarvestTab" Style="{StaticResource Chip}" Content="{DynamicResource UiCalendar}"/>
+       <Button x:Name="TreesTab" Style="{StaticResource GlideChip}" Tag="active" Content="{DynamicResource UiPlants}"/>
+       <Button x:Name="MapTab" Style="{StaticResource GlideChip}" Content="{DynamicResource UiLocation}"/>
+       <Button x:Name="HarvestTab" Style="{StaticResource GlideChip}" Content="{DynamicResource UiCalendar}"/>
       </StackPanel>
+      </Grid>
      </Border>
     </Grid>
    </Border>
@@ -571,11 +647,14 @@
        <TextBlock x:Name="HarvestPlannedLabel" Text="{DynamicResource UiPlannedRipening}" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource Muted}" Margin="6,0,0,0"/>
       </StackPanel>
       <Border CornerRadius="10" Background="{DynamicResource ViewStrip}" HorizontalAlignment="Left" Padding="2">
+       <Grid>
+       <Canvas IsHitTestVisible="False"><Border x:Name="HarvestGlide" Style="{StaticResource GlidePill}"/></Canvas>
        <StackPanel Orientation="Horizontal">
-        <Button x:Name="IndividualHarvest" Style="{StaticResource Chip}" Content="{DynamicResource UiIndividualPlants}"/>
-        <Button x:Name="GroupHarvest" Style="{StaticResource Chip}" Content="{DynamicResource UiGroupBySpecies}"/>
-        <Button x:Name="AllHarvest" Style="{StaticResource Chip}" Content="{DynamicResource UiGroupEverything}"/>
+        <Button x:Name="IndividualHarvest" Style="{StaticResource GlideChip}" Content="{DynamicResource UiIndividualPlants}"/>
+        <Button x:Name="GroupHarvest" Style="{StaticResource GlideChip}" Content="{DynamicResource UiGroupBySpecies}"/>
+        <Button x:Name="AllHarvest" Style="{StaticResource GlideChip}" Content="{DynamicResource UiGroupEverything}"/>
        </StackPanel>
+       </Grid>
       </Border>
      </DockPanel>
      <Border x:Name="HarvestDatedCard" Style="{StaticResource Card}" Padding="8">
@@ -785,12 +864,15 @@
         <Button x:Name="ClearSpecies" HorizontalAlignment="Right" Padding="4,2" Width="26" MinHeight="26" Margin="0,4,34,4" Visibility="Collapsed" Background="Transparent" BorderBrush="Transparent" ToolTip="{DynamicResource UiClearSpeciesFilter}" Content="×" FontSize="17"/>
        </Grid>
        <Border Background="{DynamicResource PanelStrip}" CornerRadius="10" Padding="1">
+        <Grid>
+        <Canvas IsHitTestVisible="False"><Border x:Name="FilterGlide" Style="{StaticResource GlidePill}"/></Canvas>
         <UniformGrid x:Name="StatusFilters" Columns="4">
-         <Button x:Name="All" Style="{StaticResource Chip}" Padding="2,4" Tag="active" Content="{DynamicResource UiAll}"/>
-         <Button x:Name="Planted" Style="{StaticResource Chip}" Padding="2,4" Content="{DynamicResource UiPlanted}"/>
-         <Button x:Name="Planned" Style="{StaticResource Chip}" Padding="2,4" Content="{DynamicResource UiPlanned}"/>
-         <Button x:Name="Archived" Style="{StaticResource Chip}" Padding="2,4" Content="{DynamicResource UiArchived}"/>
+         <Button x:Name="All" Style="{StaticResource GlideChip}" Padding="2,4" Tag="active" Content="{DynamicResource UiAll}"/>
+         <Button x:Name="Planted" Style="{StaticResource GlideChip}" Padding="2,4" Content="{DynamicResource UiPlanted}"/>
+         <Button x:Name="Planned" Style="{StaticResource GlideChip}" Padding="2,4" Content="{DynamicResource UiPlanned}"/>
+         <Button x:Name="Archived" Style="{StaticResource GlideChip}" Padding="2,4" Content="{DynamicResource UiArchived}"/>
         </UniformGrid>
+        </Grid>
        </Border>
       </StackPanel>
       <Border x:Name="SidebarFooter" DockPanel.Dock="Bottom" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Line}" Padding="18,14">
@@ -828,7 +910,8 @@
             <Border Background="{Binding Preview}" CornerRadius="12"/>
            </Border>
            <Ellipse DockPanel.Dock="Right" Width="9" Height="9" Fill="{Binding Dot}" Margin="9,0,3,0" ToolTip="{Binding Data.Status}"/>
-           <StackPanel VerticalAlignment="Center">
+           <Grid>
+           <StackPanel x:Name="StandardRow" VerticalAlignment="Center">
             <TextBlock FontSize="16" Foreground="{DynamicResource PlantName}" TextWrapping="Wrap">
              <Run Text="{Binding Species, Mode=OneWay}" FontWeight="SemiBold"/><Run Text="{Binding ScientificSuffix, Mode=OneWay}" FontSize="13" FontStyle="Italic" Foreground="{DynamicResource Muted}"/>
             </TextBlock>
@@ -836,7 +919,24 @@
              <Run Text="{Binding VarietyLabel, Mode=OneWay}"/><Run Style="{StaticResource SexRun}" Text="{Binding SexGlyph, Mode=OneWay}" ToolTipService.ToolTip="{Binding SexTooltip}"/><Run FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Muted}" Text="{Binding ParthenocarpyGlyph, Mode=OneWay}" ToolTipService.ToolTip="{Binding ParthenocarpyTooltip}"/><Run Text="{Binding LocationSuffix, Mode=OneWay}"/>
             </TextBlock>
            </StackPanel>
+           <StackPanel x:Name="SearchRow" VerticalAlignment="Center" Visibility="Collapsed">
+            <TextBlock Style="{DynamicResource SearchLabel}" Tag="{Binding Species, NotifyOnTargetUpdated=True}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource PlantName}" TextWrapping="Wrap"/>
+            <DockPanel>
+             <TextBlock DockPanel.Dock="Right"><Run Style="{StaticResource SexRun}" Text="{Binding SexGlyph, Mode=OneWay}" ToolTipService.ToolTip="{Binding SexTooltip}"/><Run FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Muted}" Text="{Binding ParthenocarpyGlyph, Mode=OneWay}" ToolTipService.ToolTip="{Binding ParthenocarpyTooltip}"/></TextBlock>
+             <TextBlock x:Name="ResultVariety" Style="{DynamicResource SearchLabel}" Tag="{Binding VarietyLabel, NotifyOnTargetUpdated=True}" FontSize="14" Foreground="{DynamicResource PlantName}" TextWrapping="Wrap" AutomationProperties.Name="{Binding SubtitleAccessibleName}"/>
+            </DockPanel>
+            <TextBlock Style="{DynamicResource SearchLabel}" Tag="{Binding Botanical, NotifyOnTargetUpdated=True}" FontSize="13" FontStyle="Italic" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
+            <TextBlock Style="{DynamicResource SearchLabel}" Tag="{Binding VarietyAliases, NotifyOnTargetUpdated=True}" FontSize="12" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
+            <TextBlock Style="{DynamicResource SearchLabel}" Tag="{Binding Data.Location, NotifyOnTargetUpdated=True}" FontSize="13" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
+           </StackPanel>
+           </Grid>
           </DockPanel>
+          <DataTemplate.Triggers>
+           <DataTrigger Binding="{Binding Filtering}" Value="True">
+            <Setter TargetName="StandardRow" Property="Visibility" Value="Collapsed"/>
+            <Setter TargetName="SearchRow" Property="Visibility" Value="Visible"/>
+           </DataTrigger>
+          </DataTemplate.Triggers>
          </DataTemplate>
         </ListBox.ItemTemplate>
        </ListBox>
@@ -1052,57 +1152,21 @@
            <DockPanel x:Name="VarietyHeader" Height="24" Margin="0,0,0,6">
             <StackPanel x:Name="GrapeUsageSection" Orientation="Horizontal" Visibility="Collapsed" DockPanel.Dock="Right" VerticalAlignment="Center">
              <TextBlock Style="{StaticResource Label}" FontWeight="Normal" Foreground="{DynamicResource Muted}" Text="{DynamicResource UiGrapeUse}" Margin="0,0,8,0" VerticalAlignment="Center"/>
-             <ComboBox x:Name="GrapeUsageFilter" SelectedValuePath="Tag" SelectedIndex="0" Height="24" MinWidth="72" FontSize="12"
+             <ComboBox x:Name="GrapeUsageFilter" Style="{StaticResource VarietyFilter}" SelectedValuePath="Tag" SelectedIndex="0" Height="24" MinWidth="72" FontSize="12"
                        Foreground="{DynamicResource AccentText}" VerticalAlignment="Center" AutomationProperties.Name="{DynamicResource UiGrapeUse}" ToolTip="{DynamicResource UiGrapeUse}">
-              <ComboBox.Template>
-               <ControlTemplate TargetType="ComboBox">
-                <Grid SnapsToDevicePixels="True">
-                 <ToggleButton Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen,Mode=TwoWay,RelativeSource={RelativeSource TemplatedParent}}">
-                  <ToggleButton.Template>
-                   <ControlTemplate TargetType="ToggleButton">
-                    <Border x:Name="UsageButton" CornerRadius="7" Background="{DynamicResource SelectedChip}" BorderBrush="{DynamicResource ChipEdge}" BorderThickness="1"/>
-                    <ControlTemplate.Triggers>
-                     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="UsageButton" Property="BorderBrush" Value="{DynamicResource HoverEdge}"/></Trigger>
-                     <Trigger Property="IsChecked" Value="True"><Setter TargetName="UsageButton" Property="BorderBrush" Value="{DynamicResource FocusEdge}"/></Trigger>
-                    </ControlTemplate.Triggers>
-                   </ControlTemplate>
-                  </ToggleButton.Template>
-                 </ToggleButton>
-                 <ContentPresenter x:Name="UsageSelection" IsHitTestVisible="False" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
-                                   HorizontalAlignment="Left" VerticalAlignment="Center" Margin="9,0,25,0"/>
-                 <Path IsHitTestVisible="False" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0"
-                       Data="M0,0 L4,4 L8,0" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-                 <Popup x:Name="PART_Popup" Placement="Bottom" PlacementTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}" VerticalOffset="4"
-                        AllowsTransparency="True" IsOpen="{TemplateBinding IsDropDownOpen}" Focusable="False">
-                  <Border MinWidth="130" CornerRadius="8" Padding="4" Background="{DynamicResource Paper}" BorderBrush="{DynamicResource PopupEdge}" BorderThickness="1">
-                   <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
-                  </Border>
-                 </Popup>
-                </Grid>
-               </ControlTemplate>
-              </ComboBox.Template>
-              <ComboBox.ItemContainerStyle>
-               <Style TargetType="ComboBoxItem">
-                <Setter Property="Foreground" Value="{DynamicResource Text}"/>
-                <Setter Property="Template">
-                 <Setter.Value>
-                  <ControlTemplate TargetType="ComboBoxItem">
-                   <Border x:Name="UsageOption" Padding="9,6" MinHeight="30" CornerRadius="6" Background="Transparent">
-                    <ContentPresenter VerticalAlignment="Center"/>
-                   </Border>
-                   <ControlTemplate.Triggers>
-                    <Trigger Property="IsSelected" Value="True"><Setter TargetName="UsageOption" Property="Background" Value="{DynamicResource ActiveRow}"/></Trigger>
-                    <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="UsageOption" Property="Background" Value="{DynamicResource ChoiceSelect}"/></Trigger>
-                   </ControlTemplate.Triggers>
-                  </ControlTemplate>
-                 </Setter.Value>
-                </Setter>
-               </Style>
-              </ComboBox.ItemContainerStyle>
               <ComboBoxItem Content="{DynamicResource UiAll}" Tag="A"/>
               <ComboBoxItem Content="{DynamicResource UiGrapeTable}" Tag="T"/>
               <ComboBoxItem Content="{DynamicResource UiGrapeWine}" Tag="W"/>
               <ComboBoxItem Content="{DynamicResource UiGrapeBoth}" Tag="B"/>
+             </ComboBox>
+            </StackPanel>
+            <StackPanel x:Name="FruitShapeSection" Orientation="Horizontal" Visibility="Collapsed" DockPanel.Dock="Right" VerticalAlignment="Center">
+             <TextBlock Style="{StaticResource Label}" FontWeight="Normal" Foreground="{DynamicResource Muted}" Text="{DynamicResource UiShape}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+             <ComboBox x:Name="FruitShapeFilter" Style="{StaticResource VarietyFilter}" SelectedValuePath="Tag" SelectedIndex="0" Height="24" MinWidth="72" FontSize="12"
+                       Foreground="{DynamicResource AccentText}" VerticalAlignment="Center" AutomationProperties.Name="{DynamicResource UiShape}" ToolTip="{DynamicResource UiShape}">
+              <ComboBoxItem Content="{DynamicResource UiAll}" Tag="A"/>
+              <ComboBoxItem Content="{DynamicResource UiClassic}" Tag="C"/>
+              <ComboBoxItem Content="{DynamicResource UiFlat}" Tag="F"/>
              </ComboBox>
             </StackPanel>
             <TextBlock Style="{StaticResource Label}" Text="{DynamicResource UiVariety}" Margin="0" VerticalAlignment="Center"/>
@@ -1141,10 +1205,12 @@
           </StackPanel>
           <StackPanel Grid.Row="3" Grid.Column="2" Margin="0,13,0,0">
            <TextBlock Style="{StaticResource Label}" Text="{DynamicResource UiStatus}"/>
-           <Border Background="{DynamicResource Segments}" CornerRadius="10" Height="40" Padding="2"><UniformGrid Rows="1">
-            <Button x:Name="SetPlanned" Style="{StaticResource Chip}" Content="{DynamicResource UiPlannedStatus}"/>
-            <Button x:Name="SetPlanted" Style="{StaticResource Chip}" Content="{DynamicResource UiPlantedStatus}"/>
-           </UniformGrid></Border>
+           <Border Background="{DynamicResource Segments}" CornerRadius="10" Height="40" Padding="2"><Grid>
+            <Canvas IsHitTestVisible="False"><Border x:Name="StatusGlide" Style="{StaticResource GlidePill}"/></Canvas>
+            <UniformGrid Rows="1">
+            <Button x:Name="SetPlanned" Style="{StaticResource GlideChip}" Content="{DynamicResource UiPlannedStatus}"/>
+            <Button x:Name="SetPlanted" Style="{StaticResource GlideChip}" Content="{DynamicResource UiPlantedStatus}"/>
+            </UniformGrid></Grid></Border>
           </StackPanel>
          </Grid>
          <TextBlock Style="{StaticResource Label}" Text="{DynamicResource UiRipeningPeriod}" Margin="0,13,0,6"/>
@@ -1169,20 +1235,26 @@
      </DockPanel>
      <Border Style="{StaticResource Rule}"/>
      <DockPanel Margin="0,12">
-      <UniformGrid DockPanel.Dock="Right" Columns="3" Background="{DynamicResource PanelStrip}">
-       <Button x:Name="English" Content="English" Style="{StaticResource Chip}"/>
-       <Button x:Name="Slovenian" Content="Slovenščina" Style="{StaticResource Chip}"/>
-       <Button x:Name="German" Content="Deutsch" Style="{StaticResource Chip}"/>
+      <Grid DockPanel.Dock="Right" Background="{DynamicResource PanelStrip}">
+      <Canvas IsHitTestVisible="False"><Border x:Name="LanguageGlide" Style="{StaticResource GlidePill}"/></Canvas>
+      <UniformGrid Columns="3">
+       <Button x:Name="English" Content="English" Style="{StaticResource GlideChip}"/>
+       <Button x:Name="Slovenian" Content="Slovenščina" Style="{StaticResource GlideChip}"/>
+       <Button x:Name="German" Content="Deutsch" Style="{StaticResource GlideChip}"/>
       </UniformGrid>
+      </Grid>
       <TextBlock x:Name="Language" Text="{DynamicResource UiLanguage}" FontWeight="SemiBold" FontSize="16" VerticalAlignment="Center"/>
      </DockPanel>
      <Border Style="{StaticResource Rule}"/>
      <TextBlock Text="{DynamicResource UiColorPalette}" FontSize="16" FontWeight="SemiBold" Margin="0,16,0,3" Foreground="{DynamicResource Text}"/>
+     <Grid>
+     <Canvas IsHitTestVisible="False"><Border x:Name="PaletteGlide" Style="{StaticResource GlidePill}" CornerRadius="10" Background="{DynamicResource ActiveRow}" BorderBrush="{DynamicResource Green}"/></Canvas>
      <StackPanel x:Name="PaletteChoices">
       <RadioButton x:Name="DaylightBlaze" Content="Daylight Blaze" Style="{StaticResource PaletteCard}"/>
       <RadioButton x:Name="MossyMidnight" Content="Mossy Midnight" Style="{StaticResource PaletteCard}"/>
       <RadioButton x:Name="CharcoalGrove" Content="Charcoal Grove" Style="{StaticResource PaletteCard}"/>
      </StackPanel>
+     </Grid>
      <Border Style="{StaticResource Rule}" Margin="0,14,0,0"/>
      <DockPanel Margin="0,10,0,4" LastChildFill="True">
       <Button x:Name="CheckUpdate" DockPanel.Dock="Right" Width="32" Height="32" Padding="0"

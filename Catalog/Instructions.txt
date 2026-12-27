@@ -8,6 +8,13 @@ If the folder is missing, the app uses its built-in catalog. When updating
 or moving the app, keep your own Catalog folder to preserve your changes.
 
 Translations
+The executable embeds src/CultivarNames.tsv for preferred cultivar names
+and src/CultivarAliases.tsv for language-specific display synonyms. Use
+the parent species, canonical name, language code (en, sl or de) and a
+pipe-separated list of existing aliases. Unmarked aliases stay searchable.
+The botanical line comes from the species record. It never changes a
+cultivar key. Check cultivar-review.tsv before adding language tags.
+
 Use src/Rootstocks.tsv for descriptive rootstock labels. Match the first
 column to Display in entries.tsv or selection.tsv. Provide English,
 Slovenian and German labels together. Keep codes, cultivar names and
@@ -153,8 +160,9 @@ sorted alphabetically. Editing the tables does not require recompilation.
 Primerjava.tsv provides a static comparison of Slovenian editions.
 Source IDs beginning with IMG_ identify individual names from the photo
 register in variety-photos.tsv. The 106 AI-generated illustrations
-(ChatGPT, December 2026) are listed in species-photos.tsv. Each SpeciesId
-matches one species.tsv row and one species-photos/<SpeciesId>.jpg file.
+(ChatGPT, December 2026) are listed in species-photos.tsv. Each image has a
+species-photos/<SpeciesId>.jpg file. The 105 species IDs in species.tsv
+are supplemented by the flat-peach variant for Peach.
 The build embeds these images for display in plant card headers. Cultivar
 photos appear separately below the variety details.
 
@@ -185,6 +193,15 @@ source-based summary, optional sex/parthenocarpy evidence and record kind. Speci
 and Group rows attach a reference instead of creating a false cultivar. Do not
 overwrite base catalog names or silently treat ambiguous aliases as identities.
 
+
+peach-shapes.tsv: Evidence for each Peach and Nectarine entry. C means
+classic, F means flat and ? leaves the entry visible under All only.
+A slightly oblate fruit alone does not establish a flat cultivar. Printed
+pages refer to the bundled publications. The executable embeds the table.
+The historical source tables and earlier journals may use Flat peach or
+flat-peach. These keys resolve to Peach for selection, lookup and grouping.
+Shared rootstocks retain all citations. PSBFL identifies the breeder’s
+flat nectarine list, including its cultivar selection codes.
 
 grape-uses.tsv: Identifies table (T), wine (W), or dual-purpose (B) cultivars
 under the stable Table grape key. This is a practical use classification, not

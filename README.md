@@ -8,9 +8,9 @@
 
 [Wiki](https://github.com/Fey142/My-Garden-Planner/wiki) · [Plant archive](#plant-archive) · [Calendar](#calendar) · [Screenshots](#screenshots) · [Installation](#installation) · [Getting started](#getting-started) · [User guide](Instructions.txt) · [Catalog guide](Catalog/Instructions.txt) · [Catalog](#supported-fruit-species-and-cultivar-database) · [Contributing](#contributing)
 
-> **Latest release: [My Garden Planner 0.9.4](https://github.com/Fey142/My-Garden-Planner/releases/tag/0.9.4)** · [Changelog](CHANGELOG.md) · [Build from source](#build-and-run-from-source)
+> **Latest release: [My Garden Planner 0.9.5](https://github.com/Fey142/My-Garden-Planner/releases/tag/0.9.5)** · [Changelog](CHANGELOG.md) · [Build from source](#build-and-run-from-source)
 >
-> [Download the Windows ZIP](https://github.com/Fey142/My-Garden-Planner/releases/download/0.9.4/My-Garden-Planner-0.9.4-Windows.zip) · [SHA-256 checksum](https://github.com/Fey142/My-Garden-Planner/releases/download/0.9.4/SHA256SUMS.txt) · [Upgrade instructions](#windows-11-portable-app)
+> [Download the Windows ZIP](https://github.com/Fey142/My-Garden-Planner/releases/download/0.9.5/My-Garden-Planner-0.9.5-Windows.zip) · [SHA-256 checksum](https://github.com/Fey142/My-Garden-Planner/releases/download/0.9.5/SHA256SUMS.txt) · [Upgrade instructions](#windows-11-portable-app)
 >
 > Extract the ZIP to a writable folder and open **My Garden Planner.exe**. Original project code is [MIT licensed](LICENSE). [Third-party material](THIRD_PARTY_NOTICES.md) has separate terms. The [reference books](#reference-books) are included in the repository as separate PDFs.
 
@@ -18,9 +18,9 @@
 
 *The Gala card in My Garden Planner 0.9.2, using the Charcoal Grove theme and fictional plant records. The archive and delete controls stay at the bottom of the card as you scroll.*
 
-**New in 0.9.4** · The species illustration and cultivar name stay visible as you scroll through the plant editor. The catalog now has preferred names for 210 selections across English, Slovenian and German. The [cultivar review](https://github.com/Fey142/My-Garden-Planner/blob/0.9.4/CULTIVAR_REVIEW_PROGRESS.md) documents the evidence and remaining uncertainties.
+**New in 0.9.5** · Find species and cultivars by name or synonym across all three languages, even without accents. Exact matches come first. Choose Peach or Nectarine and filter varieties by shape. Tap Pill Glide highlights selections and follows your Windows animation settings.
 
-**Updating from 0.9.3?** Open **Settings → Updates**. The app checks for a smaller update containing only changed files and falls back to the full ZIP when needed. For a fresh installation or manual upgrade, use the Windows ZIP above. The Update ZIP is for the in-app updater only.
+**Updating from 0.9.4?** Open **Settings → Updates**. The app checks for a smaller update containing only changed files and falls back to the full ZIP when needed. For a fresh installation or manual upgrade, use the Windows ZIP above. The Update ZIP is for the in-app updater only.
 
 ## About My Garden Planner
 
@@ -30,7 +30,7 @@ The project has a particular interest in Slovenian and Central European fruit gr
 
 ## Key features
 
-- Switch between **English**, **Slovenščina** and **Deutsch** in **Settings → Language**. The interface, all 106 species names and 5,388 translated cultivar summaries are available offline.
+- Switch between **English**, **Slovenščina** and **Deutsch** in **Settings → Language**. The interface, all 105 species names and 5,388 translated cultivar summaries are available offline.
 - Plan the harvest with a [ripening calendar](#calendar) for individual plants, each species or the whole orchard.
 - Search plants by text, status and species. **All fruit species** lists species from active records, or from the archive when **Archived** is selected. **Add plant** and **Edit plant** still offer the full catalog.
 - Sort by species and variety, planting year or ripening time. The app remembers the last sort order.
@@ -46,12 +46,12 @@ The project has a particular interest in Slovenian and Central European fruit gr
 
 ## Supported fruit species and cultivar database
 
-The [species catalog](Catalog/species.tsv) offers **106 choices in ten groups**. These are practical categories for growers. Some choices, such as flat peach and nectarine, distinguish fruit types within a botanical species.
+The [species catalog](Catalog/species.tsv) offers **105 choices in ten groups**. These are practical categories for growers. Peach and Nectarine have separate cultivar lists. Each includes both classic and flat fruit.
 
 | Group | Choices | Fruit species in the picker |
 | --- | ---: | --- |
 | Pome fruit | 11 | Apple, European crabapple, Japanese quince, Loquat, Medlar, Nashi, Pear, Quince, Rowan, Saskatoon, Service tree |
-| Stone fruit | 11 | Apricot, Cherry, Cherry plum, Cornelian cherry, Flat peach, Nanking cherry, Nectarine, Peach, Plum, Sloe, Sour cherry |
+| Stone fruit | 10 | Apricot, Cherry, Cherry plum, Cornelian cherry, Nanking cherry, Nectarine, Peach, Plum, Sloe, Sour cherry |
 | Berries | 27 | Aronia, Autumn olive, Bilberry, Black currant, Black raspberry, Blackberry, Blueberry, Boysenberry, Cloudberry, Cranberry, Elderberry, Goji, Gooseberry, Haskap, Japanese rose hip, Japanese wineberry, Jostaberry, Lingonberry, Loganberry, Mulberry, Raspberry, Red currant, Rose hip, Sea buckthorn, Strawberry, Tayberry, White currant |
 | Nuts | 6 | Almond, Chestnut, Hazelnut, Pecan, Pistachio, Walnut |
 | Fruit vines | 6 | Akebia, Grapevine, Kiwi, Kiwiberry, Passionfruit, Schisandra |
@@ -61,13 +61,13 @@ The [species catalog](Catalog/species.tsv) offers **106 choices in ten groups**.
 | Guavas and relatives | 7 | Cas guava, Feijoa, Guava, Jaboticaba, Jambolan, Pitanga, Strawberry guava |
 | Tropical and subtropical fruit | 14 | Amla, Avocado, Banana, Cherimoya, Dragon fruit, Longan, Lucuma, Lychee, Mango, Papaya, Pineapple, Sapodilla, Tamarillo, White sapote |
 
-In Add plant and Edit plant, open the species list to see the number of choices in each group. Names are sorted alphabetically in the selected language. Typing searches all groups at once.
+In Add plant and Edit plant, open the species list to see the number of choices in each group. Names are sorted alphabetically in the selected language. Typing searches all groups at once. The species picker shows the local name and the botanical name in italics. When a synonym matches instead, it appears on a third line.
 
 Browse the [catalog entries](Catalog/entries.tsv) and [sources](Catalog/sources.tsv). Coverage varies by species. Image-backed suggestions cite their individual source records. The catalog is incomplete; the [Pomology overlay](Catalog/pomology.tsv) adds a separately attributed CC BY-SA 4.0 comparison of 2,670 public fruit profiles across existing and 30 newly added species (1,992 additional cultivar choices, including two individually documented avocado cultivars). Trifoliate orange adds seven independently sourced selections as a separate species. Strawberry guava includes red and yellow forms; Cas guava is a separately attributed species rather than a cultivar. Grapevine combines 87 existing table grape choices and 45 new wine grape cultivars under the unchanged stored species key, with table, wine and dual-purpose filters and usage on plant cards. The supplied [Slovenian vine selection, Appendix 2](https://pisrs.si/api/datoteke/integracije/358406863) adds 42 distinct cultivars and documents all 60 listed cultivars by recommended or permitted region, bringing the grapevine catalogue to 174 choices. A comparison with the Sadika na dom assortment adds 15 further cultivars (189 choices total), with attributed descriptions, without duplicating five existing varieties. Search for **Crimson Seedless** under **Grapevine** using its alias `C 102-26`. The grape catalogue has 92 table-only, 86 wine-only and 11 dual-use choices. The Pomology overlay and grape-use table are embedded in the executable in portable releases for compatibility with the 0.9.1 updater; their editable source tables remain available in the repository.
 
 ### Finding a cultivar
 
-Search by any catalog synonym in all three interface languages. For example, **White Transparent**, **Beličnik** and **Klarapfel** lead to the same apple. The picker sorts by the current language and lists other names below the preferred label. [Cultivar names](src/CultivarNames.tsv) records verified preferences by species. Missing labels fall back to the catalog name. Changing languages leaves stored plant records intact.
+Search by any catalog synonym in all three interface languages. For example, **White Transparent**, **Beličnik** and **Klarapfel** lead to the same apple. Suggestions show the preferred name, the botanical name of the species in italics and only synonyms tagged for the current language. Search still checks all languages, including aliases without a language tag. Try `Malus domestica Gala` or `belicnik` under **Apple**. Exact matches come first. The plant search also highlights matching text. See [localized synonyms](src/CultivarAliases.tsv) for the display list. [Cultivar names](src/CultivarNames.tsv) records verified preferences by species. Missing labels fall back to the catalog name. Changing languages leaves stored plant records intact.
 
 Choose **Apple** and type `Gal` to find **Gala**. Under **Grapevine**, type `Crimson` to find **Crimson Seedless**. Use the arrow keys to navigate suggestions and **Enter** to select one.
 
@@ -75,9 +75,20 @@ The species picker groups the name in your chosen language, scientific name and 
 
 Save a plant with a custom species, variety or rootstock to remember the name under **User added**. Varieties and rootstocks appear only for the corresponding species. Remove a suggestion with the trash icon or **Shift+Delete**. This leaves saved records intact.
 
+### Peaches and nectarines
+
+Choose **Peach** or **Nectarine**, then use **Shape** beside **Variety**. **All** includes entries whose shape is uncertain. **Classic** and **Flat** show only classified entries. Changing species resets the filter. To go straight to flat cultivars, type `flat peach` or `Platerina` in the species field and select the result. Try **Saturn** under Peach or **Cookie** under Nectarine.
+
+| Species | Classic | Flat | Shape unconfirmed | Total |
+| --- | ---: | ---: | ---: | ---: |
+| Peach | 51 | 5 | 11 | 67 |
+| Nectarine | 57 | 3 | 1 | 61 |
+
+The [shape register](Catalog/peach-shapes.tsv) records the evidence for each choice. [PSB Producción Vegetal](https://psbproduccionvegetal.com/en/flat-nectarines/) lists Canoppe, Cookie and Tintosa as flat nectarines. Earlier **Flat peach** plants now appear under **Peach** with their original illustration. Existing journals and backups retain the original identifiers, photos and notes.
+
 ### Rootstock catalog
 
-The **Rootstock** field appears for **71 of the 106** catalog choices. The catalog contains **389 documented species and rootstock combinations**, including propagation options. A rootstock used for two species counts once for each. Multiple sources for the same combination count only once.
+The **Rootstock** field appears for **70 of the 105** catalog choices. The catalog contains **384 documented species and rootstock combinations**, including propagation options. A rootstock used for two species counts once for each. Multiple sources for the same combination count only once.
 
 - Search in English, Slovenian or German. For example, **Pear seedling**, **Sejanec hruške** and **Birnensämling** find the same pear rootstock. Switching languages keeps the stored value and any notes you entered.
 - Select **Own roots** for an ungrafted plant. **(ungrafted)** appears below the name in smaller text. The field starts blank and **Unknown** is available when you do not know the rootstock.
@@ -173,7 +184,7 @@ The [Gala tree record](docs/screenshots/tree-details.png) uses a catalog photogr
 
 The version number appears beside **My Garden Planner** in the top bar. The portable app uses .NET Framework 4.8 or 4.8.1 with WPF on x64 Windows 11. The executable is unsigned. The WebView2 bridge is stored under Data; the updater may initially stage both DLLs beside the executable and moves the verified copies after startup. New CLSS downloads require the Microsoft Edge WebView2 Runtime. Your trees and personal photos are stored in the **Data** folder beside the executable. Export a backup before replacing or moving an existing installation. Reference books open offline inside My Garden Planner using the built-in Windows PDF renderer. Press **Ctrl + F** to search the current book. The search indexes in `Catalog/pdf-search-*.gz` are derived from the text layers of the seven PDFs and follow the same terms as the source books. If a PDF changes, update `references/books.csv`, run `python src/prepare-pdf-search.py` with `pypdfium2` installed and rebuild. Normal builds use the prepared indexes.
 
-**Upgrading from 0.9.0 or earlier** — Install 0.9.4 manually (or use 0.9.1 as an intermediate upgrade). Older installers check downloads against the previous GitHub repository address.
+**Upgrading from 0.9.0 or earlier** — Install 0.9.5 manually (or use 0.9.1 as an intermediate upgrade). Older installers check downloads against the previous GitHub repository address.
 
 1. Export a ZIP with **Backups → Export backup** and close the old app. Save any custom catalog files separately.
 2. Extract the new Windows ZIP into a separate writable folder and run **My Garden Planner.exe**.
@@ -322,10 +333,10 @@ Build the executable from a clean checkout without private location settings. Th
 
 ```powershell
 git fetch --tags
-.\src\build-distribution.ps1 -Version 0.9.4 -OutputDirectory .\release
+.\src\build-distribution.ps1 -Version 0.9.5 -OutputDirectory .\release
 ```
 
-Use the target version in place of 0.9.4. The script selects the highest earlier stable version tag. Before building, check that it matches the last published release and put that release’s full Windows ZIP and SHA256SUMS.txt in `dist/<base>/`. For an offline checkout, specify `-BaseVersion` and optionally `-BaseZip` with the checksum file beside it. Packaging stops if the base cannot be verified or the update is not smaller.
+Use the target version in place of 0.9.5. The script selects the highest earlier stable version tag. Before building, check that it matches the last published release and put that release’s full Windows ZIP and SHA256SUMS.txt in `dist/<base>/`. For an offline checkout, specify `-BaseVersion` and optionally `-BaseZip` with the checksum file beside it. Packaging stops if the base cannot be verified or the update is not smaller.
 
 Attach all three files to the same draft GitHub release before publishing it.
 

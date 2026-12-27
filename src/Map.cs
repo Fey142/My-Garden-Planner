@@ -79,8 +79,8 @@ namespace Orchard
             var button=new Button {
                 Width=34,Height=34,MinHeight=0,Padding=new Thickness(3),
                 BorderThickness=new Thickness(2),BorderBrush=color,Background=Brushes.White,
-                Content=new Image { Source=Art.Fruit(catalog.Icon(tree.Species)),Width=24,Height=24 },
-                ToolTip=Lang.Fruit(tree.Species)+(String.IsNullOrEmpty(tree.Variety)?"":" · "+catalog.VarietyLabel(tree.Species,tree.Variety))
+                Content=new Image { Source=Art.Fruit(catalog.Icon(tree.Species,tree.Variety)),Width=24,Height=24 },
+                ToolTip=catalog.FruitLabel(tree.Species)+(String.IsNullOrEmpty(tree.Variety)?"":" · "+catalog.VarietyLabel(tree.Species,tree.Variety))
             };
             button.Click+=(s,e)=>OpenTree(tree.Id);
             marker.Children.Add(button);

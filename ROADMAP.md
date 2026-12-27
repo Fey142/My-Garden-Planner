@@ -8,10 +8,8 @@ These proposals have no delivery dates.
 
 | Area | Remaining work |
 | --- | --- |
-| Selection animations | Add a short selection hop to language and color palette choices, plant filters, planting status and calendar grouping. Animate transitions between Plants, Location and Calendar in the main menu. Respect the Windows animation setting. |
 | Cultivar names | Seek independent evidence for 695 partially verified and 67 ambiguous entries. Review [possible duplicates and synonym conflicts](Catalog/cultivar-duplicates.tsv) before changing any identities. See the [review log](CULTIVAR_REVIEW_PROGRESS.md). |
-| Species labels and search | In English, show English and botanical names in Add plant and Edit plant. Keep Slovenian aliases searchable with or without diacritics, without listing them in English rows. |
-| Peach and nectarine | Consolidate flat peach under Peach and place flat nectarine cultivars under Nectarine. Preserve saved records, aliases, photos, notes and sources when migrating IDs. |
+| Fruit shape evidence | Find reliable shape descriptions for the 11 peach entries and one nectarine designation marked `?` in the [shape register](Catalog/peach-shapes.tsv). Keep unresolved entries under All. |
 | Regional coverage | Select the remaining passionfruit groups to research. Add documented regional names, edition-specific descriptions and identified photos with reusable licenses. Rare fig species remain outside project scope. |
 | Autumn olive artwork | Review and approve a botanically accurate replacement for the *Elaeagnus umbellata* illustration. Add a separate verified or approved image of yellow-fruited Fortunella (Pointilla Fortunella). |
 | Catalog checks | Extend the existing citation and identity tests to flag missing attribution and conflicting links across all sources before packaging. |

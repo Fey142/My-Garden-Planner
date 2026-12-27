@@ -31,11 +31,14 @@
 !/src/App.cs
 !/src/Dialogs.cs
 !/src/Theme.cs
+!/src/SelectionGlide.cs
 !/src/Language.cs
 !/src/Slovenian.tsv
 !/src/German.tsv
 !/src/Rootstocks.tsv
 !/src/CultivarNames.tsv
+!/src/CultivarAliases.tsv
+!/src/SpeciesAliases.tsv
 !/src/Descriptions.de.tsv
 !/src/Descriptions.sl.tsv
 !/src/PlantingDate.cs
@@ -87,6 +90,7 @@
 !/Catalog/entries.tsv
 !/Catalog/pomology.tsv
 !/Catalog/grape-uses.tsv
+!/Catalog/peach-shapes.tsv
 !/Catalog/places.tsv.gz
 !/Catalog/pdf-search-1923.gz
 !/Catalog/pdf-search-1928.gz

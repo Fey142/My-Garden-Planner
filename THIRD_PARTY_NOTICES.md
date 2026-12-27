@@ -8,7 +8,7 @@ The [MIT grant](LICENSE) covers original My Orchard code. A checkout and a compi
 
 ## Species illustrations
 
-The [species image register](Catalog/species-photos.tsv) maps 106 illustrative images generated with ChatGPT in December 2026 to catalog species IDs. The project owner supplied or approved the generated images. The 32 newly generated fruit icons are separate from the original 73-icon CC0 dedication. The app stores the JPEG copies in its offline asset pack. These images represent species and do not authenticate cultivars. No third-party photo credits or CC0 designations from earlier species images apply to these replacements.
+The [species image register](Catalog/species-photos.tsv) maps 106 illustrative images generated with ChatGPT in December 2026 to 105 catalog species and the separate flat peach variant. The project owner supplied or approved the generated images. The 32 newly generated fruit icons are separate from the original 73-icon CC0 dedication. The app stores the JPEG copies in its offline asset pack. These images represent species and do not authenticate cultivars. No third-party photo credits or CC0 designations from earlier species images apply to these replacements.
 
 ## Cultivar photographs
 

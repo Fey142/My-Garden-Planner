@@ -44,7 +44,7 @@ namespace Orchard
             foreach(var r in rows) {
                 int year;
                 if(!Int32.TryParse(r[2],out year) || String.IsNullOrWhiteSpace(r[6])) continue;
-                string key=r[0]+"/V/"+r[1];
+                string key=MainSpecies(r[0])+"/V/"+r[1];
                 List<VarietyNote> notes;
                 if(!descriptions.TryGetValue(key,out notes)) descriptions[key]=notes=new List<VarietyNote>();
                 string title=year==1923?"Martin Humek · Praktični sadjar (1923)":Library.Title(year);
@@ -66,7 +66,7 @@ namespace Orchard
                 Uri link;
                 if(!sources.TryGetValue(r[2],out source) || String.IsNullOrWhiteSpace(r[3]) ||
                    !Uri.TryCreate(source[3],UriKind.Absolute,out link) || link.Scheme!=Uri.UriSchemeHttps || link.IsUnc) continue;
-                string key=r[0]+"/V/"+r[1];
+                string key=MainSpecies(r[0])+"/V/"+r[1];
                 var note=new VarietyNote{Citation=source[1],SourceUrl=link.AbsoluteUri,Summary=r[3]};
                 if(r[2]=="RAJ2021")
                     regionalNotes.Add(new KeyValuePair<string,VarietyNote>(key,note));

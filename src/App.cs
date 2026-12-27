@@ -23,6 +23,10 @@ namespace Orchard
         public Tree Data {get;set;}
         public string Species {get;set;}
         public string ScientificSuffix {get;set;}
+        public string Botanical {get{return ScientificSuffix.Trim();}}
+        public string VarietyAliases {get;set;}
+        public bool Filtering {get;set;}
+        internal int MatchPriority;
         public string Sex {get;set;}
         public string SexGlyph {get{return CultivarSex.Glyph(Sex);}}
         public string SexTooltip {get{return CultivarSex.Label(Sex);}}
@@ -57,7 +61,7 @@ namespace Orchard
             AppContext.SetSwitch("Switch.System.Net.DontEnableSchUseStrongCrypto",false);
         }
 
-        internal const string ReleaseVersion="0.9.4";
+        internal const string ReleaseVersion="0.9.5";
         readonly Window win;
         readonly Store db;
         readonly ListBox list;
@@ -108,7 +112,9 @@ namespace Orchard
                 if(e.HeightChanged) foreach(var box in boxes) box.Reposition();
             };
             Input("SpeciesInput").TextChanged+=(s,e)=>{ if(editing && !loadingPlant) UpdateDraftHeader(); };
-            Input("VarietyInput").TextChanged+=(s,e)=>{ if(editing && !loadingPlant) UpdateDraftCaption(); };
+            Input("VarietyInput").TextChanged+=(s,e)=>{ if(editing && !loadingPlant) {
+                if(catalog.ShapeSpecies(Input("SpeciesInput").Text)!="")UpdateDraftHeader(); else UpdateDraftCaption();
+            } };
             Input("RootInput").TextChanged+=(s,e)=>automaticSeedlingRootstock=false;
             Click("ToggleDescription",()=>{
                 bool open=UI<StackPanel>("DescriptionEditor").Visibility!=Visibility.Visible;
@@ -127,9 +133,10 @@ namespace Orchard
             });
             Input("DescriptionInput").TextChanged+=(s,e)=>UpdateDraftDetails();
             Input("VarietyInput").TextChanged+=(s,e)=>{ UpdateSeedlingRootstock(); RefreshDescriptionSource(); if(!loadingPlant) UpdateRipeningRole(); };
-            Input("SpeciesInput").TextChanged+=(s,e)=>{ UpdateGrapeUseFilter(); UpdateRootstock(); RefreshDescriptionSource(); if(!loadingPlant) UpdateRipeningRole(); };
+            Input("SpeciesInput").TextChanged+=(s,e)=>{ UpdateGrapeUseFilter(); UpdateShapeFilter(); UpdateRootstock(); RefreshDescriptionSource(); if(!loadingPlant) UpdateRipeningRole(); };
             SetupMap();
             list=UI<ListBox>("List");
+            SuggestBox.InstallSearchLabels(list,()=>Input("Search").Text);
             var sort=UI<ComboBox>("PlantSort");
             string savedSort=db.LoadPlantSort();
             if(sort.Items.Cast<ComboBoxItem>().Any(item=>Equals(item.Tag,savedSort)))
@@ -248,6 +255,7 @@ namespace Orchard
                 }
             };
             win.SizeChanged+=(s,e)=>Resize();
+            SetupSelectionGlides();
             Refresh(null);
         }
         void Resize()
@@ -283,8 +291,8 @@ namespace Orchard
 
         void OrderPlantList(IEnumerable<Row> source,string id,string order)
         {
-            var names=StringComparer.CurrentCultureIgnoreCase;
-            var rows=source.OrderBy(r=>PlantSortKey(r.Data,order))
+            var names=StringComparer.Create(Lang.Culture,true);
+            var rows=source.OrderBy(r=>r.MatchPriority).ThenBy(r=>PlantSortKey(r.Data,order))
                 .ThenBy(r=>catalog.SpeciesSortName(r.Data.Species),names)
                 .ThenBy(r=>r.VarietyLabel,names)
                 .ThenBy(r=>r.Data.Location,names).ToList();
@@ -331,8 +339,8 @@ namespace Orchard
             foreach(string k in new[]{"All","Planted","Planned","Archived"}) Btn(k).Tag=k==filter ? "active":"";
             string search=Input("Search").Text.Trim();
             string fruit=Input("SpeciesFilter").Text.Trim();
-            var rows=pool.Where(t=>(filter=="Archived"||filter=="All"||t.Status==filter) && catalog.Filter(t.Species,fruit) && catalog.Matches(t,search))
-                .Select(catalog.PlantRow);
+            var rows=pool.Where(t=>(filter=="Archived"||filter=="All"||t.Status==filter) && catalog.Filter(t,fruit) && catalog.Matches(t,search))
+                .Select(t=>catalog.PlantRow(t,search,fruit!=""));
             OrderPlantList(rows,id,(string)UI<ComboBox>("PlantSort").SelectedValue);
             Text("Count").Text=list.Items.Count.ToString();
             Show("ListEmpty",list.Items.Count==0);
@@ -382,7 +390,7 @@ namespace Orchard
             Text("Status").Foreground=theme[planted?"Planted":"Planned"];
             UI<Border>("Pill").Background=theme[planted?"PlantedFill":"PlannedFill"];
             UI<System.Windows.Shapes.Ellipse>("Dot").Fill=row.Dot;
-            Text("Title").Text=Lang.Fruit(current.Species); Text("Title").ToolTip=Text("Title").Text;
+            Text("Title").Text=catalog.FruitLabel(current.Species); Text("Title").ToolTip=Text("Title").Text;
             var kind=Text("Kind");
             string varietyLabel=catalog.VarietyLabel(current.Species,current.Variety), sex=catalog.SexFor(current.Species,current.Variety);
             kind.Text=varietyLabel;
@@ -677,6 +685,20 @@ namespace Orchard
                 }
             } else if(automaticSeedlingRootstock) root.Clear();
         }
+        string shapeSpecies="";
+        string ShapeFilter {
+            get { return UI<ComboBox>("FruitShapeFilter").SelectedValue as string ?? "A"; }
+            set { UI<ComboBox>("FruitShapeFilter").SelectedValue=value; }
+        }
+        void UpdateShapeFilter()
+        {
+            string fruit=Input("SpeciesInput").Text;
+            string next=catalog.ShapeSpecies(fruit);
+            if(next!=shapeSpecies)ShapeFilter="A";
+            shapeSpecies=next;
+            if(Catalog.FlatTerm(fruit))ShapeFilter="F";
+            Show("FruitShapeSection",next!="");
+        }
         string grapeFilter="";
         void SetGrapeFilter(string filter)
         {
@@ -714,6 +736,7 @@ namespace Orchard
             Mode(true);
             original=source??new Tree{Status=initialStatus};
             SetGrapeFilter("");
+            ShapeFilter="A";
             draftPoint=TreePoint(original);
             UpdatePin();
             Show("Delete",source!=null);
@@ -721,7 +744,7 @@ namespace Orchard
             Btn("Save").Content=source==null?Lang.T("Save plant"):Lang.T("Save changes");
             loadingPlant=true;
             try {
-                Input("SpeciesInput").Text=Lang.Fruit(original.Species);
+                Input("SpeciesInput").Text=catalog.FruitLabel(original.Species);
                 Input("VarietyInput").Text=catalog.VarietyLabel(original.Species,original.Variety);
                 UpdateRootstock();
                 Input("RootInput").Text=catalog.ShowsRootstock(original.Species)?catalog.RootstockLabel(original.Species,original.Rootstock):"";
@@ -750,7 +773,9 @@ namespace Orchard
             string variety=catalog.StoredVariety(fruit,Input("VarietyInput").Text.Trim());
             string root=catalog.StoredRootstock(fruit,Input("RootInput").Text.Trim());
             // Keep the exact original spelling when the displayed value was not edited.
-            if(Input("SpeciesInput").Text==Lang.Fruit(original.Species)) fruit=original.Species;
+            if(Input("SpeciesInput").Text==catalog.FruitLabel(original.Species) &&
+               (!Catalog.FlatTerm(original.Species) || Input("VarietyInput").Text==catalog.VarietyLabel(original.Species,original.Variety)))
+                fruit=original.Species;
             if(Input("VarietyInput").Text==catalog.VarietyLabel(original.Species,original.Variety)) variety=original.Variety;
             if(Input("RootInput").Text==catalog.RootstockLabel(original.Species,original.Rootstock)) root=original.Rootstock;
             bool showRootstock=catalog.ShowsRootstock(fruit);

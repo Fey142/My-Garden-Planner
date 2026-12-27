@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -54,7 +55,8 @@ namespace Orchard
         bool ignore;
         string query, committedText;
         readonly Func<string,bool> confirm;
-        internal Func<string> GrapeFilter;
+        internal Func<string> GrapeFilter, ShapeFilter;
+        internal Action<bool> ShapeSelected;
         public bool Visible {get{return popup.IsOpen;}}
         // WPF popups live in a separate window and do not follow a moved input.
         internal void Reposition()
@@ -103,8 +105,10 @@ namespace Orchard
             menu.Background=Brushes.Transparent;
             hint.Foreground=theme["ChoiceHint"];
             popup.Child=frame; popup.PlacementTarget=input;
-            bool speciesPicker=input.Name=="SpeciesInput";
-            menu.ItemTemplate=(DataTemplate)win.Resources[speciesPicker?"SpeciesChoice":"Choice"];
+            bool speciesPicker=kind=="S";
+            if(speciesPicker || kind=="V")InstallSearchLabels(menu,()=>query);
+            menu.ItemTemplate=(DataTemplate)win.Resources[speciesPicker?"SpeciesChoice":kind=="V"?"VarietyChoice":"Choice"];
+            if(kind=="V")menu.MaxHeight=320;
             if(kind=="S") {
                 menu.GroupStyle.Add(new GroupStyle{HeaderTemplate=(DataTemplate)win.Resources["FruitHeading"]});
                 menu.MaxHeight=320;
@@ -181,7 +185,16 @@ namespace Orchard
         internal void Accept(Suggestion choice)
         {
             ignore=true;
-            try { Close(); field.Text=choice==allSpecies?"":choice.DisplayName; committedText=field.Text; field.Focus(); field.CaretIndex=field.Text.Length; }
+            try {
+                bool flat=kind=="S" && Catalog.FlatQuery(choice.Name,field.Text);
+                Close();
+                field.Text=choice==allSpecies?"":flat && field.Name=="SpeciesFilter"?
+                    Catalog.FlatLabel(choice.Name):choice.DisplayName;
+                if(ShapeSelected!=null)ShapeSelected(flat);
+                committedText=field.Text;
+                field.Focus();
+                field.CaretIndex=field.Text.Length;
+            }
             finally { ignore=false; }
         }
         // Browsing an accepted value may show the whole list; reopening an
@@ -190,11 +203,15 @@ namespace Orchard
         {
             string text=field.Text;
             if(String.IsNullOrWhiteSpace(text)) return "";
+            if(field.Name=="SpeciesFilter" && text==committedText && Catalog.FlatTerm(text))return "";
             if(text==committedText && Suggestions(text).Exists(o=>
                 String.Equals(o.DisplayName,text,StringComparison.OrdinalIgnoreCase) ||
                 String.Equals(o.Name,text,StringComparison.OrdinalIgnoreCase))) return "";
             return text;
         }
+#if TEST
+        internal ListBox TestMenu { get {return menu;} }
+#endif
         internal int VisibleResultCount { get { return menu.Items.Count; } }
         internal string ActiveQuery { get { return query; } }
         internal void ToggleBrowse()
@@ -213,6 +230,16 @@ namespace Orchard
                 return options;
             }
             if(kind=="R" && !catalog.ShowsRootstock(species.Text)) return new List<Suggestion>();
+            if(kind=="V" && ShapeFilter!=null && catalog.ShapeSpecies(species.Text)!="") {
+                string form=ShapeFilter();
+                if(form!="C" && Catalog.FlatQuery(catalog.ShapeSpecies(species.Text),text) &&
+                    (Catalog.FlatTerm(text) || new[]{"flat","flach","ploscat","ploscata","ploscate","platt"}.Contains(Catalog.Fold(text)))) {
+                    form="F";
+                    text="";
+                }
+                if(form!="A")return catalog.Search(species.Text,kind,text,store.UserOptions)
+                    .Where(x=>x.Shape==form).ToList();
+            }
             var results=catalog.Search(species.Text,kind,text,store.UserOptions);
             if(kind=="V") {
                 string filter=GrapeFilter==null?"":GrapeFilter();
@@ -226,6 +253,60 @@ namespace Orchard
             }
             return results;
         }
+        internal static void InstallSearchLabels(ListBox list,Func<string> query)
+        {
+            var style=new Style(typeof(TextBlock));
+            style.Setters.Add(new EventSetter(FrameworkElement.LoadedEvent,
+                new RoutedEventHandler((s,e)=>HighlightSpecies((TextBlock)s,query()))));
+            style.Setters.Add(new EventSetter(Binding.TargetUpdatedEvent,
+                new EventHandler<DataTransferEventArgs>((s,e)=>{
+                    if(e.Property==FrameworkElement.TagProperty)HighlightSpecies((TextBlock)s,query());
+                })));
+            list.Resources["SearchLabel"]=style;
+        }
+        // Keep the original character offsets when folding accents, spaces and German sharp S.
+        internal static void HighlightSpecies(TextBlock label,string query)
+        {
+            var species=label.Tag as Suggestion;
+            string text=species==null?(label.Tag as string??""):species.MatchingSpeciesAlias(query);
+            // A binding may first update before the template has its data. Always restore
+            // nonempty lines on the next update, including on recycled list items.
+            label.Visibility=text.Length==0?Visibility.Collapsed:Visibility.Visible;
+            label.Text=text;
+            string term=Catalog.Fold(query??"");
+            if(term.Length==0 || text.Length==0)return;
+            string folded=Catalog.Fold(text);
+            var terms=folded.Contains(term)?new[]{term}:query.Split(' ').Select(Catalog.Fold)
+                .Where(t=>t.Length>0 && folded.Contains(t)).Distinct().ToArray();
+            if(terms.Length==0)return;
+            var offsets=new List<int>();
+            var elements=System.Globalization.StringInfo.GetTextElementEnumerator(text);
+            while(elements.MoveNext()) {
+                int length=Catalog.Fold(elements.GetTextElement()).Length;
+                for(int i=0;i<length;i++)offsets.Add(elements.ElementIndex);
+            }
+            var matched=new bool[folded.Length];
+            foreach(string part in terms)
+                for(int pos=folded.IndexOf(part,StringComparison.Ordinal);pos>=0;
+                    pos=folded.IndexOf(part,pos+part.Length,StringComparison.Ordinal))
+                    for(int i=pos;i<pos+part.Length;i++)matched[i]=true;
+            label.Inlines.Clear();
+            int cursor=0;
+            for(int pos=0;pos<matched.Length;pos++) {
+                if(!matched[pos])continue;
+                int start=offsets[pos];
+                while(pos+1<matched.Length && matched[pos+1])pos++;
+                int end=offsets[pos];
+                if(start<cursor)continue;
+                end+=System.Globalization.StringInfo.GetNextTextElement(text,end).Length;
+                if(start>cursor)label.Inlines.Add(text.Substring(cursor,start-cursor));
+                label.Inlines.Add(new System.Windows.Documents.Run(text.Substring(start,end-start)){
+                    FontWeight=FontWeights.Bold,TextDecorations=TextDecorations.Underline});
+                cursor=end;
+            }
+            if(cursor<text.Length)label.Inlines.Add(text.Substring(cursor));
+        }
+
         void Open(string text)
         {
             query=text;
@@ -265,6 +346,9 @@ namespace Orchard
             boxes.Add(new SuggestBox(theme,win,fruit,fruit,"S",db,Ask));
             boxes.Add(new SuggestBox(theme,win,Input("VarietyInput"),fruit,"V",db,Ask));
             boxes[2].GrapeFilter=()=>grapeFilter;
+            boxes[2].ShapeFilter=()=>ShapeFilter;
+            boxes[1].ShapeSelected=flat=>ShapeFilter=flat?"F":"A";
+            UI<ComboBox>("FruitShapeFilter").SelectionChanged+=(s,e)=>boxes[2].Close();
             var grapeUsage=UI<ComboBox>("GrapeUsageFilter");
             grapeUsage.SelectionChanged+=(s,e)=>{
                 var selected=e.AddedItems.Count>0?e.AddedItems[0] as ComboBoxItem:null;
