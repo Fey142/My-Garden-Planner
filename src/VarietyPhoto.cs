@@ -22,7 +22,7 @@ namespace Orchard
         public string[] SpeciesPhotoFor(string fruit,string variety="")
         {
             string[] row;
-            return speciesPhotos.TryGetValue(ArtId(fruit,variety),out row)?row:null;
+            return speciesPhotos.TryGetValue(ArtworkVariant(fruit,variety)??SpeciesKey(fruit),out row)?row:null;
         }
 
         public string[] PhotoFor(Tree tree)
@@ -96,6 +96,14 @@ namespace Orchard
             Text("EditTitle").FontSize=active && editor.ActualWidth<500?21:26;
         }
 
+        static Rect BackdropSample(string artwork)
+        {
+            // Both olive branches cross the left edge. Sample the soft foliage below them.
+            if(artwork=="autumn-olive" || artwork=="autumn-olive-yellow")
+                return new Rect(.065,.82,.09,.11);
+            return new Rect(.005,.34,.18,.18);
+        }
+
         void UpdateDraftHeader()
         {
             string fruit=Input("SpeciesInput").Text.Trim(),variety=Input("VarietyInput").Text.Trim();
@@ -111,12 +119,15 @@ namespace Orchard
                 photo.Tag=species[3];
                 photo.Background=new ImageBrush(image){Stretch=Stretch.UniformToFill,AlignmentX=AlignmentX.Right,
                     AlignmentY=species[3]=="japanese-rosehip"?AlignmentY.Top:AlignmentY.Center};
-                backdrop.Background=new ImageBrush(image){Viewbox=new Rect(.005,.34,.18,.18),Stretch=Stretch.UniformToFill};
+                backdrop.Background=new ImageBrush(image){Viewbox=BackdropSample(species[3]),Stretch=Stretch.UniformToFill};
                 photo.BeginAnimation(UIElement.OpacityProperty,SystemParameters.ClientAreaAnimation?
                     new System.Windows.Media.Animation.DoubleAnimation(0,1,TimeSpan.FromMilliseconds(190)){
                         FillBehavior=System.Windows.Media.Animation.FillBehavior.Stop}:null);
             }
-            if(!active)photo.Background=backdrop.Background=null;
+            if(!active) {
+                photo.Tag=null;
+                photo.Background=backdrop.Background=null;
+            }
             Show("DraftBackdrop",active);
             photo.ToolTip=active?(species[3]=="flat-peach"?Catalog.FlatLabel("Peach"):Lang.Fruit(species[0]))+" · "+species[1]+"\n"+Lang.T("AI-generated illustration · ChatGPT · December 2026"):null;
             Show("DraftImage",active);
@@ -212,7 +223,7 @@ namespace Orchard
                     // Sample the left background of the same illustration behind the transition.
                     var backdrop=new ImageBrush(headerImage) {
                         ViewboxUnits=BrushMappingMode.RelativeToBoundingBox,
-                        Viewbox=new Rect(.005,.34,.18,.18), Stretch=Stretch.UniformToFill
+                        Viewbox=BackdropSample(headerSpeciesId), Stretch=Stretch.UniformToFill
                     };
                     dc.DrawRectangle(backdrop,null,bounds);
                     dc.PushOpacityMask(new LinearGradientBrush(Colors.Transparent,Colors.Black,

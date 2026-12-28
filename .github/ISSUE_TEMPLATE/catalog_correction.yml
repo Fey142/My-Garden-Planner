@@ -1,0 +1,32 @@
+name: Catalog correction
+description: Correct a species, cultivar, synonym, description, photo, translation or rootstock.
+title: "[Catalog] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report will be public. Use public sources and omit private locations, backups and personal photos.
+        [Report security vulnerabilities privately](https://github.com/Fey142/My-Garden-Planner/security/advisories/new).
+  - type: input
+    id: record
+    attributes:
+      label: Species and exact record name
+      placeholder: Apple, White Transparent
+    validations:
+      required: true
+  - type: input
+    id: context
+    attributes:
+      label: App version, interface language and relevant region
+  - type: textarea
+    id: correction
+    attributes:
+      label: Current entry and proposed correction
+      description: Include the exact spelling or wording. Mention any uncertainty about identity or conflicting observations.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Sources and reuse terms
+      description: Give a public reference or publication, edition and page where available. For photographs include creator, source and license.

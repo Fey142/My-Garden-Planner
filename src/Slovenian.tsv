@@ -1,5 +1,6 @@
 Resource	English	Slovenian
 -	Male cultivar	Moška sorta
+-	Reported interspecific cross	Medvrstno križanje po navedbah vira
 -	Female cultivar	Ženska sorta
 -	Cultivar with male and female reproductive flowers	Sorta z moškimi in ženskimi cvetovi oziroma dvospolnimi cvetovi
 -	Probably female - unconfirmed	Verjetno ženska sorta – nepotrjeno
@@ -77,6 +78,8 @@ UiClickForCoordinates	Click for coordinates	Kliknite za koordinate
 UiRetry	Retry	Poskusi znova
 UiAddPlant	Add plant	Dodaj rastlino
 UiSearchPlants	Search plants…	Išči rastline …
+-	Search · {0}…	Išči · {0} …
+-	Close search	Zapri iskanje
 UiSearchTrees	Search plants	Iskanje rastlin
 UiClearSearch	Clear search	Počisti iskanje
 UiSortBy	Sort by	Razvrsti po
@@ -186,6 +189,11 @@ UiClose	Close	Zapri
 UiPlantedStatus	Planted status	Posajena
 UiPlannedStatus	Planned status	Načrtovana
 UiOpenPDF2026	Open PDF 2026	Odpri PDF 2026
+UiBookCount	8 documents	8 dokumentov
+UiBookPages	pp.	str.
+UiWineRegions	Grapevine varieties by region in Slovenia	Rajonizacija vinske trte
+UiVineAppendix	Recommended and permitted varieties by wine-growing district and their synonyms · 4 pages	Priporočene in dovoljene sorte po vinorodnih okoliših ter njihovi sinonimi · 4 strani
+UiOpenVinePDF2022	Open vine selection 2022	Odpri trsni izbor 2022
 UiOpenPDF2022	Open PDF 2022	Odpri PDF 2022
 UiOpenPDF2018	Open PDF 2018	Odpri PDF 2018
 UiOpenPDF2014	Open PDF 2014	Odpri PDF 2014
@@ -288,6 +296,8 @@ UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	Odpri PDF Praktični
 -	Page unavailable	Stran ni na voljo
 -	Exit full screen	Zapusti celozaslonski prikaz
 -	My Garden Planner may already be open. Close the other window and try again.	My Garden Planner je morda že odprt. Zaprite drugo okno in poskusite znova.
+-	Cannot write to the Data folder. Open the application from a writable folder.	Pisanje v mapo Data ni mogoče. Odprite aplikacijo iz mape, v katero lahko pišete.
+-	Cannot read the garden file. Check its location and permissions.	Datoteke z rastlinami ni mogoče prebrati. Preverite njeno lokacijo in dovoljenja.
 -	Missing plant list.	Manjka seznam rastlin.
 -	The garden contains an invalid plant or photo reference.	Vrt vsebuje neveljaven zapis rastline ali sklic na fotografijo.
 -	Unsupported backup version.	Nepodprta različica varnostne kopije.
@@ -299,6 +309,7 @@ UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	Odpri PDF Praktični
 -	Photo exceeds 64 MB.	Fotografija presega 64 MB.
 -	A photo in this backup is damaged.	Fotografija v varnostni kopiji je poškodovana.
 -	Use a .zip file name.	Uporabite ime datoteke s končnico .zip.
+-	This file name is reserved for application images. Choose a different backup name.	To ime datoteke je rezervirano za slike aplikacije. Izberite drugo ime varnostne kopije.
 -	A photo for\s	Fotografija rastline\s
 -	\sis missing or damaged. Remove or replace it in Edit plant before exporting.	\smanjka ali je poškodovana. Pred izvozom jo odstranite ali zamenjajte v obrazcu Uredi rastlino.
 -	This is not a valid My Garden Planner backup.	To ni veljavna varnostna kopija aplikacije My Garden Planner.

@@ -1,29 +1,30 @@
 name: Bug report
-description: Report a reproducible problem or an incorrect catalog record.
+description: Report a reproducible application problem, including installation or update failures.
 title: "[Bug] "
 body:
   - type: markdown
     attributes:
       value: |
-        For security issues, follow SECURITY.md privately. Use fictional trees and locations.
+        [Report vulnerabilities privately](https://github.com/Fey142/My-Garden-Planner/security/advisories/new).
+        Use the Catalog correction form for data errors. Use fictional plants and locations.
         Never attach backups, credentials, personal photos or real map coordinates.
   - type: input
     id: version
     attributes:
       label: My Garden Planner build or commit
-      description: Look beside My Garden Planner in the top bar (0.7.0 and later). Enter unknown if you cannot identify the build.
+      description: Look beside My Garden Planner in the top bar. For an update include the starting and target versions. Enter unknown if necessary.
     validations:
       required: true
   - type: input
     id: environment
     attributes:
       label: Windows version and installation method
-      placeholder: Windows 11, built from source
+      placeholder: Windows 11, portable ZIP, Slovenian, 125% scaling
   - type: textarea
     id: steps
     attributes:
       label: Steps to reproduce
-      description: For a catalog error, include the fruit species, spelling and search term.
+      description: Include interface language and search terms if relevant. For upgrades specify the in-app updater or manual ZIP.
     validations:
       required: true
   - type: textarea
@@ -43,4 +44,4 @@ body:
     id: evidence
     attributes:
       label: Supporting evidence
-      description: For a catalog correction, cite a publication, edition and page or public accession link.
+      description: Share only redacted messages or screenshots made with fictional records. Check map views and file paths before posting.

@@ -58,6 +58,8 @@ def page_index(page, historical):
 def build(row):
     path = ROOT / "references" / row["File"]
     year = int(re.search(r"(?:19|20)\d\d", path.name)[0])
+    if path.name == "Trsni izbor 2022.pdf":  # Distinguish from the 2022 fruit selection.
+        year = 202202
     digest = hashlib.sha256(path.read_bytes()).digest()
     if digest.hex().upper() != row["SHA256"]:
         raise ValueError(f"Check references/books.csv for {path.name}")

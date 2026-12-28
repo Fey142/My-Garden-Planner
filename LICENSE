@@ -1,3 +1,136 @@
+My Garden Planner Personal Use License 1.0
+
+Copyright (c) 2026 Miha Katnik
+Applies beginning with My Garden Planner 0.9.6.
+
+1. Scope
+
+Miha Katnik ("the Licensor") offers these terms to you as an individual.
+"Project Material" means the following material in releases, source trees
+and official Wiki revisions carrying these terms, to the extent that the
+Licensor owns or controls the relevant rights:
+
+- the application, source code, scripts, tests and interface layouts;
+- original documentation, Wiki text, artwork, illustrations and the 46
+  later fruit icons listed in references/fruit-icons/LICENSE.md;
+- original cultivar descriptions, translations, and protected selection,
+  arrangement and compilation of the catalog, including database rights.
+
+Section 5 takes priority wherever separate rights apply. The name and
+logo are subject to section 4.
+
+2. Personal use
+
+The Licensor grants you a worldwide, royalty-free, non-exclusive,
+non-transferable license for your own private, noncommercial purposes to:
+
+- download, install and run the application on your devices;
+- inspect the source, build it, test it and make private modifications;
+- consult and make private copies of the documentation and Wiki, and
+  use the catalog to manage your own garden;
+- make, move and restore personal backups of your installation and data.
+
+You may also prepare and submit changes to the official project under
+section 6. You must retain copyright, license and attribution notices in
+your copies and modifications. All other rights are reserved, subject to
+section 5.
+
+3. Uses requiring prior written permission
+
+Except as permitted here or under section 5, obtain the Licensor's prior
+written permission before you:
+
+- use Project Material for a business, a professional service, paid work,
+  commercial growing, or on behalf of an organization;
+- sell, rent, sublicense, publish, host for others, redistribute or share
+  Project Material, in whole or in part, free of charge or for payment;
+- distribute a build, port, fork or modified version under any name,
+  including a renamed or rebranded edition;
+- incorporate protected code, artwork, descriptions or other Project
+  Material into another product, service, application or dataset;
+- extract or reuse all or a substantial part of a protected database,
+  or repeatedly extract small portions where database rights prohibit it;
+- remove or obscure ownership, license or attribution notices.
+
+You may share links to the official project and its release pages.
+For other uses, request permission from Miha Katnik through the official
+repository's issue tracker at
+https://github.com/Fey142/My-Garden-Planner/issues
+Identify the material, version and intended use. Keep confidential details
+out of public issues. Permission must expressly cover the proposed use.
+
+4. Name and logo
+
+You may identify the project accurately by name, retain its branding in
+your private copies and use its name and logo as needed for an official
+project contribution. Other use of the name or logo as branding requires
+prior written permission to the extent protected by law. Do not imply
+official status, sponsorship or endorsement without authorization.
+
+5. Earlier releases, separate rights and user data
+
+This license does not limit rights already granted under earlier licenses.
+Original code previously released under MIT, including in version 0.9.5,
+remains available under MIT to the extent of those grants. See the notice
+below. Later additions are covered by these personal use terms unless
+separately licensed.
+
+Third-party material and separately licensed components retain their own
+terms, even when embedded, combined, translated or adapted. In particular,
+the Pomology overlay and its corresponding translations and adaptations
+are under CC BY-SA 4.0. The original 73 fruit icons from 0.6.0 and their preview sheet
+retain their CC0 1.0 dedication. See THIRD_PARTY_NOTICES.md, CC0-1.0.txt
+and the individual source and photo registers. This license imposes no
+additional restrictions on separately granted rights.
+
+No ownership is claimed over facts, cultivar names as such, public-domain
+material or your own journal entries, notes, photographs, location data
+and original contributions. You may use and export your own content freely.
+Copying project or third-party content into a journal or backup does not
+change the terms for that content.
+
+Nothing here restricts rights under applicable law that cannot be waived
+or limited by contract, including applicable software exceptions. Rights
+granted through GitHub's Terms of Service, including viewing and forking
+public repositories within GitHub, are preserved.
+
+6. Contributions
+
+You may copy and share the changes and supporting excerpts needed to
+report issues or propose improvements to the official My Garden Planner
+repository, including through GitHub forks and pull requests. Retain the
+applicable notices and identify separately licensed material.
+
+You retain ownership of your work. By intentionally submitting an original
+contribution for inclusion under these terms, you grant the Licensor a
+non-exclusive, worldwide, royalty-free license to use, modify, reproduce
+and distribute that contribution as part of the project and to sublicense
+it for those purposes under this license. Separately identified third-party
+material remains subject to its own terms. Only submit material you have
+the right to contribute.
+
+7. Duration and termination
+
+This grant continues while you comply with its terms. If you breach them,
+your permissions under this license end and you must stop using Project
+Material under this grant. Section 5 continues to apply. Termination does
+not affect your own data or rights under separate licenses.
+
+8. Warranty and liability
+
+Project Material is provided "as is", without warranties of any kind,
+including merchantability, fitness for a particular purpose and
+non-infringement, to the extent permitted by law. To the extent allowed
+by law, the Licensor and contributors are not liable for losses arising
+from its use, including lost data or profits. These terms preserve all
+mandatory consumer rights and any liability that cannot lawfully be
+excluded or limited.
+
+-----------------------------------------------------------------------
+Historical notice for code previously released under MIT
+Verbatim LICENSE from release 0.9.5. Its scope is that earlier release.
+-----------------------------------------------------------------------
+
 MIT License
 
 Copyright (c) 2026 Miha Katnik

@@ -16,6 +16,8 @@
 /.github/ISSUE_TEMPLATE/*
 !/.github/ISSUE_TEMPLATE/bug_report.yml
 !/.github/ISSUE_TEMPLATE/feature_request.yml
+!/.github/ISSUE_TEMPLATE/catalog_correction.yml
+!/.github/ISSUE_TEMPLATE/config.yml
 !/Instructions.txt
 !/docs/
 /docs/*
@@ -29,14 +31,19 @@
 !/src/
 /src/*
 !/src/App.cs
+!/src/app.manifest
 !/src/Dialogs.cs
 !/src/Theme.cs
 !/src/SelectionGlide.cs
+!/src/SortMenuMotion.cs
+!/src/PlantToolbar.cs
 !/src/Language.cs
 !/src/Slovenian.tsv
 !/src/German.tsv
 !/src/Rootstocks.tsv
 !/src/CultivarNames.tsv
+!/src/CultivarArtwork.tsv
+!/src/CultivarOrigins.tsv
 !/src/CultivarAliases.tsv
 !/src/SpeciesAliases.tsv
 !/src/Descriptions.de.tsv
@@ -97,6 +104,7 @@
 !/Catalog/pdf-search-2010.gz
 !/Catalog/pdf-search-2014.gz
 !/Catalog/pdf-search-2018.gz
+!/Catalog/pdf-search-202202.gz
 !/Catalog/pdf-search-2022.gz
 !/Catalog/pdf-search-2026.gz
 !/Catalog/species.tsv
@@ -116,24 +124,38 @@
 !/Catalog/species-photos/apricot.jpg
 !/Catalog/species-photos/aronia.jpg
 !/Catalog/species-photos/autumn-olive.jpg
+!/Catalog/species-photos/autumn-olive-yellow.jpg
 !/Catalog/species-photos/bilberry.jpg
 !/Catalog/species-photos/blackberry.jpg
 !/Catalog/species-photos/blackcurrant.jpg
 !/Catalog/species-photos/blueberry.jpg
+!/Catalog/species-photos/blueberry-pink.jpg
 !/Catalog/species-photos/boysenberry.jpg
 !/Catalog/species-photos/carob.jpg
 !/Catalog/species-photos/cherry-plum.jpg
+!/Catalog/species-photos/cherry-plum-red.jpg
+!/Catalog/species-photos/cherry-plum-gold.jpg
+!/Catalog/species-photos/cherry-plum-purple.jpg
 !/Catalog/species-photos/chestnut.jpg
 !/Catalog/species-photos/cornelian-cherry.jpg
+!/Catalog/species-photos/cornelian-cherry-yellow.jpg
 !/Catalog/species-photos/crabapple.jpg
 !/Catalog/species-photos/cranberry.jpg
 !/Catalog/species-photos/elderberry.jpg
 !/Catalog/species-photos/feijoa.jpg
 !/Catalog/species-photos/fig.jpg
+!/Catalog/species-photos/fig-green.jpg
+!/Catalog/species-photos/fig-gold.jpg
+!/Catalog/species-photos/fig-brown.jpg
 !/Catalog/species-photos/flat-peach.jpg
 !/Catalog/species-photos/goji.jpg
 !/Catalog/species-photos/gooseberry.jpg
+!/Catalog/species-photos/gooseberry-red.jpg
+!/Catalog/species-photos/gooseberry-gold.jpg
 !/Catalog/species-photos/grape.jpg
+!/Catalog/species-photos/grape-white.jpg
+!/Catalog/species-photos/grape-pink.jpg
+!/Catalog/species-photos/grape-blue.jpg
 !/Catalog/species-photos/grapefruit.jpg
 !/Catalog/species-photos/guava.jpg
 !/Catalog/species-photos/haskap.jpg
@@ -143,7 +165,11 @@
 !/Catalog/species-photos/jostaberry.jpg
 !/Catalog/species-photos/jujube.jpg
 !/Catalog/species-photos/kiwi.jpg
+!/Catalog/species-photos/kiwi-gold.jpg
+!/Catalog/species-photos/kiwi-red.jpg
 !/Catalog/species-photos/kiwiberry.jpg
+!/Catalog/species-photos/kiwiberry-blush.jpg
+!/Catalog/species-photos/kiwiberry-red.jpg
 !/Catalog/species-photos/kumquat.jpg
 !/Catalog/species-photos/lemon.jpg
 !/Catalog/species-photos/lime.jpg
@@ -154,6 +180,7 @@
 !/Catalog/species-photos/medlar.jpg
 !/Catalog/species-photos/mulberry.jpg
 !/Catalog/species-photos/nanking-cherry.jpg
+!/Catalog/species-photos/nanking-cherry-white.jpg
 !/Catalog/species-photos/nashi.jpg
 !/Catalog/species-photos/nectarine.jpg
 !/Catalog/species-photos/olive.jpg
@@ -166,9 +193,13 @@
 !/Catalog/species-photos/persimmon.jpg
 !/Catalog/species-photos/pistachio.jpg
 !/Catalog/species-photos/plum.jpg
+!/Catalog/species-photos/plum-green.jpg
+!/Catalog/species-photos/plum-yellow.jpg
+!/Catalog/species-photos/plum-red.jpg
 !/Catalog/species-photos/pomegranate.jpg
 !/Catalog/species-photos/quince.jpg
 !/Catalog/species-photos/raspberry.jpg
+!/Catalog/species-photos/raspberry-gold.jpg
 !/Catalog/species-photos/redcurrant.jpg
 !/Catalog/species-photos/rosehip.jpg
 !/Catalog/species-photos/japanese-rosehip.jpg
@@ -182,6 +213,9 @@
 !/Catalog/species-photos/strawberry-tree.jpg
 !/Catalog/species-photos/strawberry.jpg
 !/Catalog/species-photos/sweet-cherry.jpg
+!/Catalog/species-photos/sweet-cherry-yellow.jpg
+!/Catalog/species-photos/sweet-cherry-bicolor.jpg
+!/Catalog/species-photos/sweet-cherry-dark.jpg
 !/Catalog/species-photos/tayberry.jpg
 !/Catalog/species-photos/walnut.jpg
 !/Catalog/species-photos/whitecurrant.jpg
@@ -193,6 +227,7 @@
 !/references/Sadni izbor 2010.pdf
 !/references/Sadni izbor 2014.pdf
 !/references/Sadni izbor 2018.pdf
+!/references/Trsni izbor 2022.pdf
 !/references/Sadni_izbor_2022.pdf
 !/references/Sadni-izbor-2026_koncna-elektronska-oblika.pdf
 !/references/fruit-icons/
@@ -204,23 +239,37 @@
 !/references/fruit-icons/apricot.png
 !/references/fruit-icons/aronia.png
 !/references/fruit-icons/autumn-olive.png
+!/references/fruit-icons/autumn-olive-yellow.png
 !/references/fruit-icons/bilberry.png
 !/references/fruit-icons/blackberry.png
 !/references/fruit-icons/blackcurrant.png
 !/references/fruit-icons/blueberry.png
+!/references/fruit-icons/blueberry-pink.png
 !/references/fruit-icons/boysenberry.png
 !/references/fruit-icons/carob.png
 !/references/fruit-icons/cherry-plum.png
+!/references/fruit-icons/cherry-plum-red.png
+!/references/fruit-icons/cherry-plum-gold.png
+!/references/fruit-icons/cherry-plum-purple.png
 !/references/fruit-icons/chestnut.png
 !/references/fruit-icons/cornelian-cherry.png
+!/references/fruit-icons/cornelian-cherry-yellow.png
 !/references/fruit-icons/crabapple.png
 !/references/fruit-icons/cranberry.png
 !/references/fruit-icons/elderberry.png
 !/references/fruit-icons/feijoa.png
 !/references/fruit-icons/fig.png
+!/references/fruit-icons/fig-green.png
+!/references/fruit-icons/fig-gold.png
+!/references/fruit-icons/fig-brown.png
 !/references/fruit-icons/goji.png
 !/references/fruit-icons/gooseberry.png
+!/references/fruit-icons/gooseberry-red.png
+!/references/fruit-icons/gooseberry-gold.png
 !/references/fruit-icons/grape.png
+!/references/fruit-icons/grape-white.png
+!/references/fruit-icons/grape-pink.png
+!/references/fruit-icons/grape-blue.png
 !/references/fruit-icons/grapefruit.png
 !/references/fruit-icons/guava.png
 !/references/fruit-icons/haskap.png
@@ -230,7 +279,11 @@
 !/references/fruit-icons/jostaberry.png
 !/references/fruit-icons/jujube.png
 !/references/fruit-icons/kiwi.png
+!/references/fruit-icons/kiwi-gold.png
+!/references/fruit-icons/kiwi-red.png
 !/references/fruit-icons/kiwiberry.png
+!/references/fruit-icons/kiwiberry-blush.png
+!/references/fruit-icons/kiwiberry-red.png
 !/references/fruit-icons/kumquat.png
 !/references/fruit-icons/lemon.png
 !/references/fruit-icons/lime.png
@@ -241,6 +294,7 @@
 !/references/fruit-icons/medlar.png
 !/references/fruit-icons/mulberry.png
 !/references/fruit-icons/nanking-cherry.png
+!/references/fruit-icons/nanking-cherry-white.png
 !/references/fruit-icons/nashi.png
 !/references/fruit-icons/nectarine.png
 !/references/fruit-icons/olive.png
@@ -254,9 +308,13 @@
 !/references/fruit-icons/persimmon.png
 !/references/fruit-icons/pistachio.png
 !/references/fruit-icons/plum.png
+!/references/fruit-icons/plum-green.png
+!/references/fruit-icons/plum-yellow.png
+!/references/fruit-icons/plum-red.png
 !/references/fruit-icons/pomegranate.png
 !/references/fruit-icons/quince.png
 !/references/fruit-icons/raspberry.png
+!/references/fruit-icons/raspberry-gold.png
 !/references/fruit-icons/redcurrant.png
 !/references/fruit-icons/rosehip.png
 !/references/fruit-icons/japanese-rosehip.png
@@ -270,6 +328,9 @@
 !/references/fruit-icons/strawberry-tree.png
 !/references/fruit-icons/strawberry.png
 !/references/fruit-icons/sweet-cherry.png
+!/references/fruit-icons/sweet-cherry-yellow.png
+!/references/fruit-icons/sweet-cherry-bicolor.png
+!/references/fruit-icons/sweet-cherry-dark.png
 !/references/fruit-icons/tayberry.png
 !/references/fruit-icons/walnut.png
 !/references/fruit-icons/whitecurrant.png
@@ -1360,7 +1421,9 @@ Backups/
 *api-key*
 *api_key*
 
-# Cultivar name review evidence (not part of distribution).
-!/CULTIVAR_REVIEW_PROGRESS.md
-!/Catalog/cultivar-review.tsv
-!/Catalog/cultivar-duplicates.tsv
+# Local review records
+/CULTIVAR_REVIEW_PROGRESS.md
+/CULTIVAR_REVIEW_FINAL_REPORT.md
+/InternalReviews/
+/Catalog/cultivar-review.tsv
+/Catalog/cultivar-duplicates.tsv

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability privately
+    url: https://github.com/Fey142/My-Garden-Planner/security/advisories/new
+    about: Send sensitive security reports directly to the maintainer.
+  - name: My Garden Planner user guide
+    url: https://github.com/Fey142/My-Garden-Planner/wiki
+    about: Read the installation, update and garden management guides.

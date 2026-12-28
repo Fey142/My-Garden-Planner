@@ -35,6 +35,8 @@ namespace Orchard
             Add("Line","DFE5DC","344F42","414141");
             Add("HarvestOverlap","103C2C","34835C","34835C");
             Add("HarvestActive","347650","7CCC97","7CCC97");
+            Add("HarvestSwitchOn","199C56","219B61","22AD60");
+            Add("HarvestSwitchOff","79867D","526B60","626262");
             Add("HarvestMixed","898D4A","898D4A","898D4A");
             Add("HarvestPlanned","DC983A","FFD396","FFD396");
             Add("HarvestPlannedOverlap","A6600C","DC983A","DC983A");
@@ -217,7 +219,7 @@ namespace Orchard
             }
             Click("Settings",()=>{
                 CloseSuggestions();
-                placePopup.IsOpen=false;
+                ClosePlaces(true);
                 UI<Grid>("Workspace").IsEnabled=false;
                 Show("SettingsPanel",true);
                 UI<Grid>("SettingsPanel").Focus();

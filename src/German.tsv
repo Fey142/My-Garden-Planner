@@ -1,5 +1,6 @@
 Resource	English	German
 -	Male cultivar	Männliche Sorte
+-	Reported interspecific cross	Interspezifische Kreuzung laut Quelle
 -	Female cultivar	Weibliche Sorte
 -	Cultivar with male and female reproductive flowers	Sorte mit männlichen und weiblichen oder zwittrigen Blüten
 -	Probably female - unconfirmed	Wahrscheinlich weibliche Sorte – unbestätigt
@@ -77,6 +78,8 @@ UiClickForCoordinates	Click for coordinates	Für Koordinaten klicken
 UiRetry	Retry	Erneut versuchen
 UiAddPlant	Add plant	Pflanze hinzufügen
 UiSearchPlants	Search plants…	Pflanzen suchen …
+-	Search · {0}…	Suche · {0} …
+-	Close search	Suche schließen
 UiSearchTrees	Search plants	Pflanzen suchen
 UiClearSearch	Clear search	Suche löschen
 UiSortBy	Sort by	Sortieren nach
@@ -186,6 +189,11 @@ UiClose	Close	Schließen
 UiPlantedStatus	Planted status	Gepflanzt
 UiPlannedStatus	Planned status	Geplant
 UiOpenPDF2026	Open PDF 2026	PDF 2026 öffnen
+UiBookCount	8 documents	8 Dokumente
+UiBookPages	pp.	S.
+UiWineRegions	Grapevine varieties by region in Slovenia	Rebsorten nach Weinbaugebiet in Slowenien
+UiVineAppendix	Recommended and permitted varieties by wine-growing district and their synonyms · 4 pages	Empfohlene und zugelassene Rebsorten nach Weinbaugebiet und ihre Synonyme · 4 Seiten
+UiOpenVinePDF2022	Open vine selection 2022	Rebsortenauswahl 2022 öffnen
 UiOpenPDF2022	Open PDF 2022	PDF 2022 öffnen
 UiOpenPDF2018	Open PDF 2018	PDF 2018 öffnen
 UiOpenPDF2014	Open PDF 2014	PDF 2014 öffnen
@@ -288,6 +296,8 @@ UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	PDF Praktični sadja
 -	Page unavailable	Seite nicht verfügbar
 -	Exit full screen	Vollbild verlassen
 -	My Garden Planner may already be open. Close the other window and try again.	My Garden Planner ist möglicherweise bereits geöffnet. Schließen Sie das andere Fenster und versuchen Sie es erneut.
+-	Cannot write to the Data folder. Open the application from a writable folder.	Der Ordner Data ist schreibgeschützt. Öffnen Sie die Anwendung in einem Ordner mit Schreibzugriff.
+-	Cannot read the garden file. Check its location and permissions.	Die Gartendatei kann nicht gelesen werden. Prüfen Sie den Speicherort und die Zugriffsrechte.
 -	Missing plant list.	Pflanzenliste fehlt.
 -	The garden contains an invalid plant or photo reference.	Der Garten enthält einen ungültigen Pflanzeneintrag oder Fotoverweis.
 -	Unsupported backup version.	Nicht unterstützte Sicherungsversion.
@@ -299,6 +309,7 @@ UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	PDF Praktični sadja
 -	Photo exceeds 64 MB.	Foto überschreitet 64 MB.
 -	A photo in this backup is damaged.	Ein Foto in dieser Sicherung ist beschädigt.
 -	Use a .zip file name.	Verwenden Sie einen Dateinamen mit der Endung .zip.
+-	This file name is reserved for application images. Choose a different backup name.	Dieser Dateiname ist für die Bilder der Anwendung reserviert. Wählen Sie einen anderen Namen für die Sicherung.
 -	A photo for\s	Ein Foto von\s
 -	\sis missing or damaged. Remove or replace it in Edit plant before exporting.	\sfehlt oder ist beschädigt. Entfernen oder ersetzen Sie es vor dem Export unter „Pflanze bearbeiten“.
 -	This is not a valid My Garden Planner backup.	Dies ist keine gültige My Garden Planner-Sicherung.

@@ -70,7 +70,7 @@ namespace Orchard
         internal static Version VersionOf(string value)
         {
             Version v;
-            return value!=null && Regex.IsMatch(value,@"^[vV]?\d+\.\d+\.\d+$") &&
+            return value!=null && Regex.IsMatch(value,@"\A[vV]?[0-9]+\.[0-9]+\.[0-9]+\z") &&
                 Version.TryParse(value.TrimStart('v','V'),out v)?v:null;
         }
         internal static OrchardRelease ParseRelease(Stream stream)
@@ -448,7 +448,8 @@ namespace Orchard
                 while((line=reader.ReadLine())!=null) {
                     if(line.StartsWith("## ",StringComparison.Ordinal)) {
                         if(active)break;
-                        active=line.Substring(3).Trim()==ReleaseVersion;
+                        string heading=line.Substring(3).Trim();
+                        active=heading==ReleaseVersion || heading.EndsWith(" - "+ReleaseVersion,StringComparison.Ordinal);
                     } else if(active)notes.Add(line);
                 }
             }
@@ -462,7 +463,7 @@ namespace Orchard
             var panel=(FrameworkElement)((DataTemplate)win.Resources["UpdateConfirmation"]).LoadContent();
             var dialog=ThemedDialog(panel,dialogTitle,650);
             dialog.SizeToContent=SizeToContent.Manual;
-            dialog.Height=Math.Min(670,SystemParameters.WorkArea.Height-32);
+            dialog.Height=Math.Min(670,Dialogs.AvailableSize(win).Height-32);
             ((TextBlock)panel.FindName("ReleaseTitle")).Text=dialogTitle+"  v"+release.Version.ToString(3);
             ((TextBlock)panel.FindName("DownloadSize")).Text=size;
             ((TextBlock)panel.FindName("InstallQuestion")).Text=Lang.T("Install update")+"?";
@@ -505,6 +506,12 @@ namespace Orchard
             dialog.Loaded+=(s,e)=>scroll.Focus();
             return dialog;
         }
+        static string DownloadSize(long bytes)
+        {
+            if(bytes<1000) return bytes.ToString(Lang.Culture)+" B";
+            if(bytes<1000000) return (bytes/1000.0).ToString("0.#",Lang.Culture)+" kB";
+            return (bytes/1000000.0).ToString("0.##",Lang.Culture)+" MB";
+        }
         async void InstallUpdate()
         {
             if(updateChecking||updateWorking||!updateAvailable||updateRelease==null)return;
@@ -515,7 +522,7 @@ namespace Orchard
             string stage=null;
             try{
                 var a=OrchardUpdater.FullAsset(r); var patch=OrchardUpdater.PatchAsset(r,ReleaseVersion);
-                string size=patch==null?Math.Round(a.Size/1000000.0)+" MB":Math.Round(patch.Size/1000000.0)+" MB; "+Lang.T("full download if needed")+": "+Math.Round(a.Size/1000000.0)+" MB";
+                string size=patch==null?DownloadSize(a.Size):DownloadSize(patch.Size)+"; "+Lang.T("full download if needed")+": "+DownloadSize(a.Size);
                 var confirmation=UpdateDialog(r,size);
                 confirmation.Owner=win;
                 if(confirmation.ShowDialog()!=true)return;

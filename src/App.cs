@@ -12,6 +12,7 @@ using System.Windows.Media;
 using Microsoft.Win32;
 
 [assembly: AssemblyTitle("My Garden Planner")]
+[assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 [assembly: AssemblyProduct("My Garden Planner")]
 [assembly: AssemblyVersion(Orchard.App.ReleaseVersion+".0")]
 [assembly: AssemblyInformationalVersion(Orchard.App.ReleaseVersion)]
@@ -31,6 +32,7 @@ namespace Orchard
         public string SexGlyph {get{return CultivarSex.Glyph(Sex);}}
         public string SexTooltip {get{return CultivarSex.Label(Sex);}}
         public string VarietyLabel {get;set;}
+        public string StatusLabel {get{return Lang.Status(Data.Status);}}
         public string LocationSuffix {get{return String.IsNullOrWhiteSpace(Data.Location)?"":(String.IsNullOrWhiteSpace(Data.Variety)?"":" · ")+Data.Location;}}
         public bool Parthenocarpic {get;set;}
         public string ParthenocarpyGlyph {get{return Parthenocarpic?" P":"";}}
@@ -61,7 +63,7 @@ namespace Orchard
             AppContext.SetSwitch("Switch.System.Net.DontEnableSchUseStrongCrypto",false);
         }
 
-        internal const string ReleaseVersion="0.9.5";
+        internal const string ReleaseVersion="0.9.6";
         readonly Window win;
         readonly Store db;
         readonly ListBox list;
@@ -106,14 +108,15 @@ namespace Orchard
             UI<Border>("Banner").SizeChanged+=(s,e)=>PaintHeader();
             UI<Border>("DraftFade").SizeChanged+=(s,e)=>PaintDraftFade();
             UI<Border>("DraftFade").IsVisibleChanged+=(s,e)=>PaintDraftFade();
-            win.DpiChanged+=(s,e)=>PaintDraftFade();
+            win.DpiChanged+=WindowDpiChanged;
             UI<DockPanel>("Editor").SizeChanged+=(s,e)=>SizeDraftHeader();
             UI<Grid>("EditorHeading").SizeChanged+=(s,e)=>{
                 if(e.HeightChanged) foreach(var box in boxes) box.Reposition();
             };
             Input("SpeciesInput").TextChanged+=(s,e)=>{ if(editing && !loadingPlant) UpdateDraftHeader(); };
             Input("VarietyInput").TextChanged+=(s,e)=>{ if(editing && !loadingPlant) {
-                if(catalog.ShapeSpecies(Input("SpeciesInput").Text)!="")UpdateDraftHeader(); else UpdateDraftCaption();
+                if(catalog.HasVarietyArtwork(Input("SpeciesInput").Text)) UpdateDraftHeader();
+                else UpdateDraftCaption();
             } };
             Input("RootInput").TextChanged+=(s,e)=>automaticSeedlingRootstock=false;
             Click("ToggleDescription",()=>{
@@ -138,6 +141,8 @@ namespace Orchard
             list=UI<ListBox>("List");
             SuggestBox.InstallSearchLabels(list,()=>Input("Search").Text);
             var sort=UI<ComboBox>("PlantSort");
+            var animatedFilters=new[]{sort,UI<ComboBox>("GrapeUsageFilter"),UI<ComboBox>("FruitShapeFilter")};
+            foreach(var combo in animatedFilters) new SortMenuMotion(combo);
             string savedSort=db.LoadPlantSort();
             if(sort.Items.Cast<ComboBoxItem>().Any(item=>Equals(item.Tag,savedSort)))
                 sort.SelectedValue=savedSort;
@@ -147,17 +152,8 @@ namespace Orchard
                 OrderPlantList(list.Items.Cast<Row>(),current==null?null:current.Id,order);
                 db.SavePlantSort(order);
             };
-            Input("SpeciesFilter").TextChanged+=(s,e)=>{
-                Show("ClearSpecies",Input("SpeciesFilter").Text.Length>0);
-                if(!changing) Refresh(current==null?null:current.Id);
-            };
-            Click("ClearSpecies",()=>{ Input("SpeciesFilter").Clear(); Input("Search").Focus(); });
+            SetupPlantToolbar();
             list.SelectionChanged+=(s,e)=>{ if(!changing) Display(); };
-            Input("Search").TextChanged+=(s,e)=>{
-                Show("ClearSearch",Input("Search").Text.Length>0);
-                if(!changing) Refresh(current==null?null:current.Id);
-            };
-            Click("ClearSearch",()=>{ Input("Search").Clear(); Input("Search").Focus(); });
             foreach(var name in new[]{"All","Planted","Planned","Archived"}) {
                 string key=name;
                 Click(key,()=>{ filter=key; Refresh(current==null?null:current.Id); });
@@ -200,6 +196,14 @@ namespace Orchard
             drop.Drop+=(s,e)=>{ if(e.Data.GetDataPresent(DataFormats.FileDrop)) AddFiles((string[])e.Data.GetData(DataFormats.FileDrop)); };
             win.Closing+=(s,e)=>{ if(busy || (editing && !MayDiscard())) e.Cancel=true; };
             win.PreviewKeyDown+=(s,e)=>{
+                if(e.Key==Key.Escape) {
+                    foreach(var combo in animatedFilters) {
+                        if(!combo.IsDropDownOpen) continue;
+                        combo.IsDropDownOpen=false;
+                        e.Handled=true;
+                        return;
+                    }
+                }
                 if(pendingDeleteButton!=null && e.Key==Key.Escape) {
                     CancelDelete();
                     e.Handled=true;
@@ -222,7 +226,7 @@ namespace Orchard
                 if(e.Key==Key.Escape && (ClosePlaces() || CloseSuggestions())) { e.Handled=true; return; }
                 if(UI<Grid>("LibraryPanel").IsVisible) {
                     if(e.Key==Key.Escape) References(false);
-                    if(e.Key==Key.Tab || e.Key==Key.Escape) e.Handled=true;
+                    if(e.Key==Key.Escape) e.Handled=true;
                     return;
                 }
                 if(UI<Grid>("Overlay").IsVisible) { if(e.Key==Key.Escape) BackupPanel(false); return; }
@@ -243,14 +247,14 @@ namespace Orchard
                 if(Keyboard.Modifiers==ModifierKeys.Control) {
                     if(!editing && e.Key==Key.N) Edit(null);
                     else if(editing && e.Key==Key.S) Save();
-                    else if(!editing && e.Key==Key.F) { SelectMap(false); Input("Search").Focus(); Input("Search").SelectAll(); }
+                    else if(!editing && e.Key==Key.F) { SelectMap(false); OpenPlantSearch(); }
                     else return;
                     e.Handled=true;
                 } else if(e.Key==Key.Escape) {
                     if(editing) Cancel();
                     else if(OnHarvest && TableDayPinned) ReleaseTableDay();
                     else if(OnHarvest || UI<Border>("MapPage").IsVisible) SelectMap(false);
-                    else Input("Search").Clear();
+                    else if(plantSearchOpen) ClearOrCloseSearch();
                     e.Handled=true;
                 }
             };
@@ -258,17 +262,44 @@ namespace Orchard
             SetupSelectionGlides();
             Refresh(null);
         }
+        bool dpiRefreshPending;
+        void WindowDpiChanged(object sender,DpiChangedEventArgs e)
+        {
+            // Child images also raise this routed event when added to PriorMap,
+            // even at 120 -> 120 DPI. Rebuilding the map in response loops forever.
+            if(!ReferenceEquals(e.OriginalSource,win) || dpiRefreshPending ||
+                (e.OldDpi.DpiScaleX==e.NewDpi.DpiScaleX && e.OldDpi.DpiScaleY==e.NewDpi.DpiScaleY)) return;
+            dpiRefreshPending=true;
+            win.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded,new Action(()=>{
+                dpiRefreshPending=false;
+                if(!win.IsVisible) return;
+                UpdateCaption();
+                PaintHeader();
+                PaintDraftFade();
+                if(harvestScale!=null) harvestScale.InvalidateVisual();
+                if(mapView.IsVisible && online) RenderTiles();
+                foreach(var box in boxes) if(box.Visible) box.Reposition();
+            }));
+        }
+
         void Resize()
         {
             double w=Math.Max(830,win.ActualWidth);
             var tabs=UI<Border>("Tabs");
             bool narrow=w<1050;
+            // With a second tab row the smallest window otherwise shows only
+            // the top of the first plant. Preserve the controls' hit targets.
+            bool compact=narrow && win.ActualHeight>0 && win.ActualHeight<650;
+            UI<Grid>("TreePage").Margin=compact?new Thickness(26,7,26,7):new Thickness(26,24,26,26);
+            UI<StackPanel>("ListControls").Margin=compact?new Thickness(17,8,17,6):new Thickness(17,19,17,13);
+            UI<DockPanel>("ListHeading").Margin=new Thickness(1,0,0,compact?6:14);
+            UI<Grid>("PlantSearchRow").Margin=new Thickness(0,0,0,compact?6:12);
             var filters=UI<System.Windows.Controls.Primitives.UniformGrid>("StatusFilters");
             filters.Columns=w<(Lang.Translated?1210:1040)?2:4;
             foreach(Button button in filters.Children) button.FontSize=filters.Columns==4?12:13;
             Text("PlantsHeading").FontSize=Lang.Translated && w<1020?18:22;
             Btn("New").FontSize=Lang.Translated && w<1020?12:13;
-            Text("NewLabel").Text=Lang.T(Lang.Code=="de" && w<1110?"Add":"Add plant");
+            FitPlantHeading();
             Grid.SetRow(tabs,narrow?1:0);
             Grid.SetColumn(tabs,narrow?0:1);
             Grid.SetColumnSpan(tabs,narrow?3:1);
@@ -656,12 +687,13 @@ namespace Orchard
             Btn("SetPlanned").Tag=status=="Planned"?"active":"";
             Btn("SetPlanted").Tag=status=="Planted"?"active":"";
         }
-        void Mode(bool edit)
+        void Mode(bool edit,bool adding=false)
         {
             CancelDelete();
             EndPhotoUndo();
             CloseSuggestions();
             editing=edit;
+            newPlantSurface.SetAdding(edit && adding);
             UI<Border>("Tabs").IsEnabled=!edit;
             if(edit) SelectMap(false);
             Show("CardReader",!edit); Show("Editor",edit);
@@ -733,7 +765,7 @@ namespace Orchard
         void Edit(Tree source,string initialStatus="Planted")
         {
             returnToHarvest=OnHarvest;
-            Mode(true);
+            Mode(true,source==null);
             original=source??new Tree{Status=initialStatus};
             SetGrapeFilter("");
             ShapeFilter="A";
@@ -936,8 +968,9 @@ namespace Orchard
         {
             try {
                 var application=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};
-                using(var store=new Store(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Data"))) {
-                    Lang.Code=store.LoadLanguage();
+                string dataPath=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Data");
+                Lang.Code=Store.LoadLanguage(dataPath);
+                using(var store=new Store(dataPath)) {
                     if(store.NeedsRecovery) {
                         var resources=Dialogs.StartupResources(store.LoadPalette());
                         if(!Dialogs.Ask(null,Lang.T("The local plant file could not be read. Restore from a My Garden Planner backup? The unreadable file will be kept in the Data folder."),resources))return;

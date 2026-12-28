@@ -38,7 +38,7 @@ namespace Orchard
                 using(var zip=new GZipStream(resource,CompressionMode.Decompress))
                 using(var reader=new BinaryReader(zip)) {
                     using(var hash=SHA256.Create())
-                    using(var file=File.OpenRead(path))
+                    using(var file=path==null ? AssetResources.Open("book-"+year+".pdf") : File.OpenRead(path))
                         if(!reader.ReadBytes(32).SequenceEqual(hash.ComputeHash(file)) || reader.ReadInt32()!=count)
                             throw new InvalidDataException();
                     var pages=new SearchPage[count];
@@ -138,7 +138,7 @@ namespace Orchard
         void FindInPdf()
         {
             var raw=Input("PdfFind").Text;
-            var query=String.Join(" ",raw.Normalize(NormalizationForm.FormKC).Split((char[])null,
+            var query=String.Join(" ",Catalog.NormalizeSearch(raw,NormalizationForm.FormKC).Split((char[])null,
                 StringSplitOptions.RemoveEmptyEntries).Select(Catalog.Fold).Where(word=>word.Length>0));
             Show("PdfFindClear",raw.Length>0);
             searchLength=query.Length;

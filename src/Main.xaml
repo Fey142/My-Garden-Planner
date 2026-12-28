@@ -19,13 +19,15 @@
        </ToggleButton>
        <ContentPresenter x:Name="UsageSelection" IsHitTestVisible="False" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
                          HorizontalAlignment="Left" VerticalAlignment="Center" Margin="9,0,25,0"/>
-       <Path IsHitTestVisible="False" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0"
+       <Path x:Name="MenuArrow" IsHitTestVisible="False" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0"
              Data="M0,0 L4,4 L8,0" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
        <Popup x:Name="PART_Popup" Placement="Bottom" PlacementTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}" VerticalOffset="4"
-              AllowsTransparency="True" IsOpen="{TemplateBinding IsDropDownOpen}" Focusable="False">
-        <Border MinWidth="130" CornerRadius="8" Padding="4" Background="{DynamicResource Paper}" BorderBrush="{DynamicResource PopupEdge}" BorderThickness="1">
-         <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
-        </Border>
+              AllowsTransparency="True" PopupAnimation="None" Focusable="False">
+        <Grid MinWidth="130">
+         <Border x:Name="SortSurface" CornerRadius="8" Padding="4" Background="{DynamicResource Paper}" BorderBrush="{DynamicResource PopupEdge}" BorderThickness="1">
+          <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
+         </Border>
+        </Grid>
        </Popup>
       </Grid>
      </ControlTemplate>
@@ -37,10 +39,17 @@
        <Setter.Value>
         <ControlTemplate TargetType="ComboBoxItem">
          <Border x:Name="UsageOption" Padding="9,6" MinHeight="30" CornerRadius="6" Background="Transparent">
-          <ContentPresenter VerticalAlignment="Center"/>
+          <DockPanel>
+           <Path x:Name="UsageCheck" DockPanel.Dock="Right" Visibility="Hidden" VerticalAlignment="Center" Margin="6,0,0,0"
+                 Stroke="{DynamicResource Green}" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M1,6 L5,10 L13,2"/>
+           <ContentPresenter VerticalAlignment="Center"/>
+          </DockPanel>
          </Border>
          <ControlTemplate.Triggers>
-          <Trigger Property="IsSelected" Value="True"><Setter TargetName="UsageOption" Property="Background" Value="{DynamicResource ActiveRow}"/></Trigger>
+          <Trigger Property="IsSelected" Value="True">
+           <Setter TargetName="UsageOption" Property="Background" Value="{DynamicResource ActiveRow}"/>
+           <Setter TargetName="UsageCheck" Property="Visibility" Value="Visible"/>
+          </Trigger>
           <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="UsageOption" Property="Background" Value="{DynamicResource ChoiceSelect}"/></Trigger>
          </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -151,9 +160,14 @@
     </StackPanel>
    </DockPanel>
   </DataTemplate>
+  <Style x:Key="SpeciesCheck" TargetType="Path">
+   <Setter Property="Visibility" Value="Collapsed"/>
+  </Style>
   <DataTemplate x:Key="SpeciesChoice">
    <DockPanel>
     <Button DockPanel.Dock="Right" Style="{StaticResource RemoveSuggestion}"/>
+    <Path x:Name="CurrentSpecies" DockPanel.Dock="Right" Style="{DynamicResource SpeciesCheck}" VerticalAlignment="Center" Margin="4,0,9,0"
+          Stroke="{DynamicResource Green}" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M1,6 L5,10 L13,2"/>
     <StackPanel Margin="8,4,8,5">
      <TextBlock Style="{DynamicResource SearchLabel}" Tag="{Binding DisplayPicker, NotifyOnTargetUpdated=True}" FontSize="15" Foreground="{DynamicResource ChoiceText}" FontWeight="SemiBold" TextWrapping="Wrap"/>
      <TextBlock x:Name="Scientific" Style="{DynamicResource SearchLabel}" Tag="{Binding ScientificName, NotifyOnTargetUpdated=True}" FontSize="13" FontStyle="Italic" Foreground="{DynamicResource Secondary}" TextWrapping="Wrap"/>
@@ -602,12 +616,35 @@
      </Border>
     </Grid>
    </Border>
+   <!-- Reserve the gutter even when filtering makes the list short. -->
    <ScrollViewer x:Name="HarvestPage" Grid.Row="1" Visibility="Collapsed" Margin="24,18,12,16"
-                 VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                 VerticalScrollBarVisibility="Visible" HorizontalScrollBarVisibility="Disabled">
+    <ScrollViewer.Resources>
+     <Style TargetType="ScrollBar" BasedOn="{StaticResource {x:Type ScrollBar}}">
+      <Style.Triggers>
+       <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0"/></Trigger>
+      </Style.Triggers>
+     </Style>
+    </ScrollViewer.Resources>
     <StackPanel Margin="2,0,12,10">
      <DockPanel Margin="1,0,0,15">
       <Border DockPanel.Dock="Right" VerticalAlignment="Center" CornerRadius="14" Background="{DynamicResource HarvestBadge}" Padding="13,5">
-       <TextBlock x:Name="HarvestCount" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Green}"/>
+       <StackPanel x:Name="HarvestCount" Orientation="Horizontal" TextElement.FontSize="13" TextElement.FontWeight="SemiBold" TextElement.Foreground="{DynamicResource Green}">
+        <TextBlock x:Name="HarvestPrefix"/>
+        <Grid>
+         <TextBlock x:Name="AlternateDated" Visibility="Hidden" Typography.NumeralAlignment="Tabular"/>
+         <TextBlock x:Name="HarvestDated" TextAlignment="Right" Typography.NumeralAlignment="Tabular"/>
+        </Grid>
+        <TextBlock x:Name="HarvestOf"/>
+        <Grid>
+         <TextBlock x:Name="AlternateTotal" Visibility="Hidden" Typography.NumeralAlignment="Tabular"/>
+         <TextBlock x:Name="HarvestTotal" TextAlignment="Right" Typography.NumeralAlignment="Tabular"/>
+        </Grid>
+        <Grid>
+         <TextBlock x:Name="AlternateEntries" Visibility="Hidden"/>
+         <TextBlock x:Name="HarvestEntries"/>
+        </Grid>
+       </StackPanel>
       </Border>
       <CheckBox x:Name="ShowPlannedHarvest" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,16,0"
                 Content="{DynamicResource UiShowPlannedHarvest}" FontSize="13" Foreground="{DynamicResource Text}" Cursor="Hand">
@@ -615,16 +652,17 @@
         <ControlTemplate TargetType="CheckBox">
          <Border x:Name="SwitchFrame" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="7" Padding="5,6">
           <StackPanel Orientation="Horizontal">
-           <Border x:Name="Track" Background="{DynamicResource Muted}" Width="32" Height="18" CornerRadius="9" Padding="3,0">
-            <Ellipse x:Name="Knob" Fill="{DynamicResource CanvasBase}" Width="12" Height="12" HorizontalAlignment="Left"/>
-           </Border>
+           <Grid Width="52" Height="28" UseLayoutRounding="False">
+            <Border x:Name="Track" Background="{DynamicResource HarvestSwitchOff}" CornerRadius="14"/>
+            <Border x:Name="ActiveTrack" Background="{DynamicResource HarvestSwitchOn}" CornerRadius="14" Opacity="0"/>
+            <Ellipse x:Name="Knob" Fill="White" Width="22" Height="22" Margin="3" HorizontalAlignment="Left" RenderTransformOrigin=".5,.5"/>
+           </Grid>
            <ContentPresenter VerticalAlignment="Center" Margin="8,0,0,0"/>
           </StackPanel>
          </Border>
          <ControlTemplate.Triggers>
           <Trigger Property="IsChecked" Value="True">
-           <Setter TargetName="Track" Property="Background" Value="{DynamicResource Green}"/>
-           <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource OnAccent}"/>
+           <Setter TargetName="ActiveTrack" Property="Opacity" Value="1"/>
            <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/>
           </Trigger>
           <Trigger Property="IsMouseOver" Value="True">
@@ -795,19 +833,65 @@
     <Grid.ColumnDefinitions><ColumnDefinition Width="31*" MinWidth="270" MaxWidth="382"/><ColumnDefinition Width="20"/><ColumnDefinition Width="69*"/></Grid.ColumnDefinitions>
     <Border x:Name="Sidebar" Style="{StaticResource Card}">
      <DockPanel>
-      <StackPanel DockPanel.Dock="Top" Margin="17,19,17,13">
-       <DockPanel LastChildFill="False" Margin="1,0,0,14">
-        <Button x:Name="New" DockPanel.Dock="Right" Style="{StaticResource Primary}" MinHeight="34" Padding="7,5" FontSize="13" AutomationProperties.Name="{DynamicResource UiAddPlant}">
-         <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" FontSize="13" Margin="0,0,6,0" Text="&#xE710;"/><TextBlock x:Name="NewLabel" Text="{DynamicResource UiAddPlant}"/></StackPanel>
+      <StackPanel x:Name="ListControls" DockPanel.Dock="Top" Margin="17,19,17,13">
+       <DockPanel x:Name="ListHeading" Margin="1,0,0,14">
+        <Button x:Name="New" DockPanel.Dock="Right" Height="40" MinWidth="94" Padding="0" FontSize="13" Foreground="{DynamicResource OnAccent}" AutomationProperties.Name="{DynamicResource UiAddPlant}" ToolTip="{DynamicResource UiAddPlant}">
+         <Button.Template>
+          <ControlTemplate TargetType="Button">
+           <Grid Background="Transparent">
+            <ContentPresenter/>
+            <Border x:Name="FocusRing" IsHitTestVisible="False" CornerRadius="20" BorderThickness="1" Margin="-2"/>
+           </Grid>
+           <ControlTemplate.Triggers>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="FocusRing" Property="BorderBrush" Value="{DynamicResource FocusEdge}"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".5"/></Trigger>
+           </ControlTemplate.Triggers>
+          </ControlTemplate>
+         </Button.Template>
+         <Grid x:Name="NewFace" IsHitTestVisible="False">
+          <TextBlock x:Name="NewLabel" Text="{DynamicResource UiAddPlant}" Margin="34,0" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+         </Grid>
         </Button>
-        <TextBlock x:Name="PlantsHeading" Text="{DynamicResource UiPlants}" Style="{StaticResource Heading}" FontSize="22"/>
-        <Border Background="{DynamicResource Badge}" CornerRadius="14" Padding="6,2" VerticalAlignment="Center" Margin="6,3,0,0"><TextBlock x:Name="Count" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource BadgeText}"/></Border>
+        <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="0,0,5,0">
+         <StackPanel Orientation="Horizontal">
+          <TextBlock x:Name="PlantsHeading" Text="{DynamicResource UiPlants}" Style="{StaticResource Heading}" FontSize="22"/>
+          <Border Background="{DynamicResource Badge}" CornerRadius="14" Padding="6,2" VerticalAlignment="Center" Margin="6,3,0,0"><TextBlock x:Name="Count" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource BadgeText}"/></Border>
+         </StackPanel>
+        </Viewbox>
        </DockPanel>
        <Grid x:Name="PlantSearchRow" Margin="0,0,0,12">
         <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-        <TextBox x:Name="Search" Tag="{DynamicResource UiSearchPlants}" Padding="36,9,32,9" AutomationProperties.Name="{DynamicResource UiSearchTrees}"/>
-        <TextBlock Style="{StaticResource Glyph}" Text="&#xE721;" Margin="12,0,0,0" Foreground="{DynamicResource SearchIcon}" IsHitTestVisible="False"/>
-        <Button x:Name="ClearSearch" HorizontalAlignment="Right" Padding="6,3" Width="30" MinHeight="26" Margin="0,4,4,4" Visibility="Collapsed" Background="Transparent" BorderBrush="Transparent" ToolTip="{DynamicResource UiClearSearch}" Content="×" FontSize="17"/>
+        <Grid x:Name="SearchTrack" Height="40">
+         <Grid x:Name="SpeciesFilterRow" Margin="0,0,48,0">
+          <TextBox x:Name="SpeciesFilter" Tag="{DynamicResource UiAllFruitSpecies}" MaxLength="100" AutomationProperties.Name="{DynamicResource UiFilterByFruitSpecies}"/>
+          <Button x:Name="ClearSpecies" HorizontalAlignment="Right" Padding="4,2" Width="26" MinHeight="26" Margin="0,4,34,4" Visibility="Collapsed" Background="Transparent" BorderBrush="Transparent" ToolTip="{DynamicResource UiClearSpeciesFilter}" Content="×" FontSize="17"/>
+         </Grid>
+         <Border x:Name="SearchShell" HorizontalAlignment="Right" Width="40" CornerRadius="20" Background="{DynamicResource Green}" ClipToBounds="True">
+          <Grid>
+           <Button x:Name="ExpandSearch" Width="40" Height="40" Padding="0" HorizontalAlignment="Left" BorderThickness="0" Background="Transparent" Foreground="{DynamicResource OnAccent}" AutomationProperties.Name="{DynamicResource UiSearchTrees}" ToolTip="{DynamicResource UiSearchTrees}">
+            <Path Stroke="{DynamicResource OnAccent}" StrokeThickness="1.9" StrokeEndLineCap="Round" Data="M 14.5,8.5 A 6,6 0 1 1 2.5,8.5 A 6,6 0 1 1 14.5,8.5 M 13,13 L 18,18"/>
+           </Button>
+           <Grid x:Name="SearchInside" Margin="39,3,3,3" Visibility="Collapsed" ClipToBounds="True">
+            <TextBox x:Name="Search" MinHeight="0" Tag="{DynamicResource UiSearchPlants}" Padding="10,0,30,0" AutomationProperties.Name="{DynamicResource UiSearchTrees}">
+             <TextBox.Template>
+              <ControlTemplate TargetType="TextBox">
+               <Border Background="{TemplateBinding Background}" CornerRadius="17">
+                <Grid>
+                 <TextBlock x:Name="Hint" Text="{TemplateBinding Tag}" Margin="{TemplateBinding Padding}" IsHitTestVisible="False" Foreground="{DynamicResource Placeholder}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Visibility="Collapsed"/>
+                 <ScrollViewer x:Name="PART_ContentHost"/>
+                </Grid>
+               </Border>
+               <ControlTemplate.Triggers>
+                <Trigger Property="Text" Value=""><Setter TargetName="Hint" Property="Visibility" Value="Visible"/></Trigger>
+               </ControlTemplate.Triggers>
+              </ControlTemplate>
+             </TextBox.Template>
+            </TextBox>
+            <Button x:Name="ClearSearch" HorizontalAlignment="Right" Padding="0" Width="30" MinHeight="28" Margin="0,2,2,2" Background="Transparent" BorderBrush="Transparent" Content="×" FontSize="17"/>
+           </Grid>
+          </Grid>
+         </Border>
+        </Grid>
         <ComboBox x:Name="PlantSort" AutomationProperties.Name="{DynamicResource UiSortBy}" SelectedValuePath="Tag" SelectedIndex="0"
                   Grid.Column="1" Margin="8,0,0,0" Width="40" Height="40" ToolTip="{DynamicResource UiSortBy}" FontSize="13" Foreground="{DynamicResource Green}" Cursor="Hand">
          <ComboBox.Template>
@@ -827,10 +911,13 @@
             <Path IsHitTestVisible="False" Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center"
                   Data="M4,6 H16 M6,10 H14 M8.5,14 H11.5" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.6"
                   StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-            <Popup x:Name="PART_Popup" Placement="Bottom" PlacementTarget="{Binding RelativeSource={RelativeSource TemplatedParent},Path=Parent}" VerticalOffset="4" AllowsTransparency="True" IsOpen="{TemplateBinding IsDropDownOpen}">
-             <Border MinWidth="238" Width="{Binding RelativeSource={RelativeSource TemplatedParent},Path=Parent.ActualWidth}" CornerRadius="9" Padding="4,4,4,9" Background="{DynamicResource Paper}" BorderBrush="{DynamicResource PopupEdge}" BorderThickness="1">
-              <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
-             </Border>
+            <!-- SortMenuMotion keeps the popup alive for the exit transition. -->
+            <Popup x:Name="PART_Popup" Placement="Bottom" PlacementTarget="{Binding RelativeSource={RelativeSource TemplatedParent},Path=Parent}" VerticalOffset="4" AllowsTransparency="True" PopupAnimation="None">
+             <Grid MinWidth="238" Width="{Binding RelativeSource={RelativeSource TemplatedParent},Path=Parent.ActualWidth}">
+              <Border x:Name="SortSurface" CornerRadius="9" Padding="4,4,4,9" Background="{DynamicResource Paper}" BorderBrush="{DynamicResource PopupEdge}" BorderThickness="1">
+               <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
+              </Border>
+             </Grid>
             </Popup>
            </Grid>
           </ControlTemplate>
@@ -842,10 +929,17 @@
             <Setter.Value>
              <ControlTemplate TargetType="ComboBoxItem">
               <Border x:Name="Option" Padding="9,7" MinHeight="34" CornerRadius="6" Background="Transparent">
-               <ContentPresenter VerticalAlignment="Center"/>
+               <DockPanel>
+                <Path x:Name="SortCheck" DockPanel.Dock="Right" Visibility="Hidden" VerticalAlignment="Center" Margin="6,0,0,0"
+                      Stroke="{DynamicResource Green}" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M1,6 L5,10 L13,2"/>
+                <ContentPresenter VerticalAlignment="Center"/>
+               </DockPanel>
               </Border>
               <ControlTemplate.Triggers>
-               <Trigger Property="IsSelected" Value="True"><Setter TargetName="Option" Property="Background" Value="{DynamicResource ActiveRow}"/></Trigger>
+               <Trigger Property="IsSelected" Value="True">
+                <Setter TargetName="Option" Property="Background" Value="{DynamicResource ActiveRow}"/>
+                <Setter TargetName="SortCheck" Property="Visibility" Value="Visible"/>
+               </Trigger>
                <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Option" Property="Background" Value="{DynamicResource ChoiceSelect}"/></Trigger>
               </ControlTemplate.Triggers>
              </ControlTemplate>
@@ -858,10 +952,6 @@
          <ComboBoxItem Content="{DynamicResource UiPlantingYearOldestFirst}" Tag="Oldest"/>
          <ComboBoxItem Content="{DynamicResource UiRipeningTime}" Tag="Ripening"/>
         </ComboBox>
-       </Grid>
-       <Grid Margin="0,0,0,12">
-        <TextBox x:Name="SpeciesFilter" Tag="{DynamicResource UiAllFruitSpecies}" MaxLength="100" AutomationProperties.Name="{DynamicResource UiFilterByFruitSpecies}"/>
-        <Button x:Name="ClearSpecies" HorizontalAlignment="Right" Padding="4,2" Width="26" MinHeight="26" Margin="0,4,34,4" Visibility="Collapsed" Background="Transparent" BorderBrush="Transparent" ToolTip="{DynamicResource UiClearSpeciesFilter}" Content="×" FontSize="17"/>
        </Grid>
        <Border Background="{DynamicResource PanelStrip}" CornerRadius="10" Padding="1">
         <Grid>
@@ -880,7 +970,7 @@
       </Border>
       <Border DockPanel.Dock="Top" Style="{StaticResource Rule}"/>
       <Grid Margin="9,9,9,8">
-       <ListBox x:Name="List" BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
+       <ListBox x:Name="List" BorderThickness="0" Background="Transparent" VirtualizingPanel.ScrollUnit="Pixel" ScrollViewer.HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
         <ListBox.Template>
          <ControlTemplate TargetType="ListBox">
           <ScrollViewer Focusable="False" CanContentScroll="True" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
@@ -909,7 +999,7 @@
            <Border Height="46" Width="46" Background="{DynamicResource IconGround}" CornerRadius="12" Margin="0,0,12,0">
             <Border Background="{Binding Preview}" CornerRadius="12"/>
            </Border>
-           <Ellipse DockPanel.Dock="Right" Width="9" Height="9" Fill="{Binding Dot}" Margin="9,0,3,0" ToolTip="{Binding Data.Status}"/>
+           <Ellipse DockPanel.Dock="Right" Width="9" Height="9" Fill="{Binding Dot}" Margin="9,0,3,0" ToolTip="{Binding StatusLabel}"/>
            <Grid>
            <StackPanel x:Name="StandardRow" VerticalAlignment="Center">
             <TextBlock FontSize="16" Foreground="{DynamicResource PlantName}" TextWrapping="Wrap">
@@ -1285,78 +1375,138 @@
     </StackPanel>
    </Border>
   </Grid>
-  <Grid x:Name="LibraryPanel" Background="{DynamicResource Shade}" Visibility="Collapsed" Focusable="True" FocusVisualStyle="{x:Null}" KeyboardNavigation.TabNavigation="None">
-   <Border Style="{StaticResource Card}" Width="550" Padding="23" VerticalAlignment="Center" Margin="0,10">
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-    <StackPanel Margin="0,0,4,0">
-     <DockPanel Margin="0,0,0,10">
+  <Grid x:Name="LibraryPanel" Background="{DynamicResource Shade}" Visibility="Collapsed" Focusable="True" FocusVisualStyle="{x:Null}" KeyboardNavigation.TabNavigation="Cycle">
+   <Grid.Resources>
+    <Style x:Key="Book" TargetType="Button">
+     <Setter Property="Margin" Value="5"/>
+     <Setter Property="Cursor" Value="Hand"/>
+     <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+     <Setter Property="Template">
+      <Setter.Value>
+       <ControlTemplate TargetType="Button">
+        <Border x:Name="Face" Background="{DynamicResource Field}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="11">
+         <Border.RenderTransform><TranslateTransform/></Border.RenderTransform>
+         <ContentPresenter VerticalAlignment="Center"/>
+        </Border>
+        <ControlTemplate.Triggers>
+         <Trigger Property="IsMouseOver" Value="True">
+          <Setter TargetName="Face" Property="Background" Value="{DynamicResource ChoiceHover}"/>
+          <Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource HoverEdge}"/>
+          <Trigger.EnterActions><BeginStoryboard><Storyboard>
+           <DoubleAnimation Storyboard.TargetName="Face" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" To="-2" Duration="0:0:0.14" DecelerationRatio="1"/>
+          </Storyboard></BeginStoryboard></Trigger.EnterActions>
+          <Trigger.ExitActions><BeginStoryboard><Storyboard>
+           <DoubleAnimation Storyboard.TargetName="Face" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" To="0" Duration="0:0:0.12"/>
+          </Storyboard></BeginStoryboard></Trigger.ExitActions>
+         </Trigger>
+         <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource Link}"/></Trigger>
+         <Trigger Property="IsPressed" Value="True"><Setter TargetName="Face" Property="Opacity" Value="0.76"/></Trigger>
+        </ControlTemplate.Triggers>
+       </ControlTemplate>
+      </Setter.Value>
+     </Setter>
+    </Style>
+    <Style x:Key="BookHeading" TargetType="TextBlock">
+     <Setter Property="FontFamily" Value="Georgia"/><Setter Property="FontSize" Value="19"/>
+     <Setter Property="Margin" Value="5,14,5,6"/>
+    </Style>
+   </Grid.Resources>
+   <Border Style="{StaticResource Card}" MaxWidth="794" Padding="21,17" VerticalAlignment="Center" Margin="26,12">
+    <DockPanel>
+     <DockPanel DockPanel.Dock="Top" Margin="5,0,5,12">
       <Button x:Name="CloseLibrary" DockPanel.Dock="Right" Style="{StaticResource ClosePanel}" AutomationProperties.Name="{DynamicResource UiCloseReferences}"/>
-      <TextBlock Text="{DynamicResource UiReferences}" Foreground="{DynamicResource CountIcon}" Style="{StaticResource Label}" VerticalAlignment="Center"/>
+      <TextBlock Text="{DynamicResource UiReferences}" FontFamily="Georgia" FontSize="28" VerticalAlignment="Center" Margin="0,0,16,0"/>
+      <TextBlock Text="{DynamicResource UiBookCount}" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/>
      </DockPanel>
-     <TextBlock Text="{DynamicResource UiSlovenianFruitSelection}" FontFamily="Georgia" FontSize="25"/>
-     <TextBlock Text="{DynamicResource UiSlovenianPDFsOpenFromTheLocalReferencesFol}" Foreground="{DynamicResource Muted}" Margin="0,7,0,20"/>
-     <Border Style="{StaticResource Rule}"/>
-     <DockPanel Margin="0,11">
-      <Button x:Name="Open2026" DockPanel.Dock="Right" VerticalAlignment="Center" Content="{DynamicResource UiOpenPDF}" AutomationProperties.Name="{DynamicResource UiOpenPDF2026}"/>
+     <Border DockPanel.Dock="Top" Style="{StaticResource Rule}" Margin="5,0"/>
+     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
       <StackPanel>
-       <TextBlock Text="Sadni izbor za Slovenijo 2026" FontWeight="SemiBold" FontSize="16"/>
-       <TextBlock Text="{DynamicResource Ui2026ElectronicEdition155Pages}" Foreground="{DynamicResource Muted}" Margin="0,4,0,0"/>
+       <TextBlock Text="{DynamicResource UiSlovenianFruitSelection}" Style="{StaticResource BookHeading}"/>
+       <UniformGrid x:Name="BookGrid" Columns="3">
+        <Button x:Name="Open2026" Style="{StaticResource Book}" AutomationProperties.Name="{DynamicResource UiOpenPDF2026}" ToolTip="{DynamicResource Ui2026ElectronicEdition155Pages}">
+         <DockPanel Margin="12,10">
+          <Image x:Name="Cover2026" Width="86" Height="112" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" Margin="0,0,15,0"/>
+          <StackPanel VerticalAlignment="Center">
+           <TextBlock Text="2026" FontFamily="Georgia" FontSize="25" Margin="0,0,0,5"/>
+           <TextBlock Foreground="{DynamicResource Muted}" VerticalAlignment="Center"><Run Text="155"/><Run Text="&#160;"/><Run Text="{DynamicResource UiBookPages}"/></TextBlock>
+           <TextBlock Text="{DynamicResource UiOpenPDF}" Foreground="{DynamicResource Link}" FontWeight="SemiBold" Margin="0,15,0,0" TextWrapping="Wrap"/>
+          </StackPanel>
+         </DockPanel>
+        </Button>
+        <Button x:Name="Open2022" Style="{StaticResource Book}" AutomationProperties.Name="{DynamicResource UiOpenPDF2022}" ToolTip="{DynamicResource Ui2022ElectronicVersion159Pages}">
+         <DockPanel Margin="12,10">
+          <Image x:Name="Cover2022" Width="86" Height="112" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" Margin="0,0,15,0"/>
+          <StackPanel VerticalAlignment="Center">
+           <TextBlock Text="2022" FontFamily="Georgia" FontSize="25" Margin="0,0,0,5"/>
+           <TextBlock Foreground="{DynamicResource Muted}" VerticalAlignment="Center"><Run Text="159"/><Run Text="&#160;"/><Run Text="{DynamicResource UiBookPages}"/></TextBlock>
+           <TextBlock Text="{DynamicResource UiOpenPDF}" Foreground="{DynamicResource Link}" FontWeight="SemiBold" Margin="0,15,0,0" TextWrapping="Wrap"/>
+          </StackPanel>
+         </DockPanel>
+        </Button>
+        <Button x:Name="Open2018" Style="{StaticResource Book}" AutomationProperties.Name="{DynamicResource UiOpenPDF2018}" ToolTip="{DynamicResource Ui2018Published2019148Pages}">
+         <DockPanel Margin="12,10">
+          <Image x:Name="Cover2018" Width="86" Height="112" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" Margin="0,0,15,0"/>
+          <StackPanel VerticalAlignment="Center">
+           <TextBlock Text="2018" FontFamily="Georgia" FontSize="25" Margin="0,0,0,5"/>
+           <TextBlock Foreground="{DynamicResource Muted}" VerticalAlignment="Center"><Run Text="148"/><Run Text="&#160;"/><Run Text="{DynamicResource UiBookPages}"/></TextBlock>
+           <TextBlock Text="{DynamicResource UiOpenPDF}" Foreground="{DynamicResource Link}" FontWeight="SemiBold" Margin="0,15,0,0" TextWrapping="Wrap"/>
+          </StackPanel>
+         </DockPanel>
+        </Button>
+        <Button x:Name="Open2014" Style="{StaticResource Book}" AutomationProperties.Name="{DynamicResource UiOpenPDF2014}" ToolTip="{DynamicResource Ui2014Published201574Pages}">
+         <DockPanel Margin="12,10">
+          <Image x:Name="Cover2014" Width="86" Height="112" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" Margin="0,0,15,0"/>
+          <StackPanel VerticalAlignment="Center">
+           <TextBlock Text="2014" FontFamily="Georgia" FontSize="25" Margin="0,0,0,5"/>
+           <TextBlock Foreground="{DynamicResource Muted}" VerticalAlignment="Center"><Run Text="74"/><Run Text="&#160;"/><Run Text="{DynamicResource UiBookPages}"/></TextBlock>
+           <TextBlock Text="{DynamicResource UiOpenPDF}" Foreground="{DynamicResource Link}" FontWeight="SemiBold" Margin="0,15,0,0" TextWrapping="Wrap"/>
+          </StackPanel>
+         </DockPanel>
+        </Button>
+        <Button x:Name="Open2010" Style="{StaticResource Book}" AutomationProperties.Name="{DynamicResource UiOpenPDF2010}" ToolTip="{DynamicResource Ui2010Published2011110Pages}">
+         <DockPanel Margin="12,10">
+          <Image x:Name="Cover2010" Width="86" Height="112" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" Margin="0,0,15,0"/>
+          <StackPanel VerticalAlignment="Center">
+           <TextBlock Text="2010" FontFamily="Georgia" FontSize="25" Margin="0,0,0,5"/>
+           <TextBlock Foreground="{DynamicResource Muted}" VerticalAlignment="Center"><Run Text="110"/><Run Text="&#160;"/><Run Text="{DynamicResource UiBookPages}"/></TextBlock>
+           <TextBlock Text="{DynamicResource UiOpenPDF}" Foreground="{DynamicResource Link}" FontWeight="SemiBold" Margin="0,15,0,0" TextWrapping="Wrap"/>
+          </StackPanel>
+         </DockPanel>
+        </Button>
+        <Button x:Name="Open1928" Style="{StaticResource Book}" AutomationProperties.Name="{DynamicResource UiOpenPDF1928}" ToolTip="{DynamicResource Ui1928MHumekNUKDLibSi122Pages}">
+         <DockPanel Margin="12,10">
+          <Image x:Name="Cover1928" Width="86" Height="112" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" Margin="0,0,15,0"/>
+          <StackPanel VerticalAlignment="Center">
+           <TextBlock Text="1928" FontFamily="Georgia" FontSize="25" Margin="0,0,0,5"/>
+           <TextBlock Foreground="{DynamicResource Muted}" VerticalAlignment="Center"><Run Text="122"/><Run Text="&#160;"/><Run Text="{DynamicResource UiBookPages}"/></TextBlock>
+           <TextBlock Text="{DynamicResource UiOpenPDF}" Foreground="{DynamicResource Link}" FontWeight="SemiBold" Margin="0,15,0,0" TextWrapping="Wrap"/>
+          </StackPanel>
+         </DockPanel>
+        </Button>
+       </UniformGrid>
+       <TextBlock Text="{DynamicResource UiWineRegions}" Style="{StaticResource BookHeading}"/>
+        <Button x:Name="Open202202" Style="{StaticResource Book}" AutomationProperties.Name="{DynamicResource UiOpenVinePDF2022}" ToolTip="{DynamicResource UiVineAppendix}">
+         <DockPanel Margin="12,10">
+          <Image x:Name="Cover202202" Width="48" Height="38" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" Margin="0,0,15,0"/>
+          <TextBlock DockPanel.Dock="Right" Text="›" Foreground="{DynamicResource Link}" FontSize="25" VerticalAlignment="Center" Margin="18,0,5,0"/>
+          <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center"><TextBlock Foreground="{DynamicResource Muted}" VerticalAlignment="Center"><Run Text="4"/><Run Text="&#160;"/><Run Text="{DynamicResource UiBookPages}"/></TextBlock></StackPanel>
+          <TextBlock Text="2022" Foreground="{DynamicResource Link}" FontWeight="SemiBold" Margin="0,0,25,0" VerticalAlignment="Center"/>
+          <TextBlock Text="Trsni izbor · Priloga 2" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+         </DockPanel>
+        </Button>
+       <TextBlock Text="{DynamicResource UiHistoricalReference}" Style="{StaticResource BookHeading}"/>
+        <Button x:Name="Open1923" Style="{StaticResource Book}" AutomationProperties.Name="{DynamicResource UiOpenPDFPraktiNiSadjar1923}" ToolTip="Martin Humek · 1923 · NUK / dLib.si">
+         <DockPanel Margin="12,10">
+          <Image x:Name="Cover1923" Width="48" Height="38" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" Margin="0,0,15,0"/>
+          <TextBlock DockPanel.Dock="Right" Text="›" Foreground="{DynamicResource Link}" FontSize="25" VerticalAlignment="Center" Margin="18,0,5,0"/>
+          <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center"><TextBlock Foreground="{DynamicResource Muted}" VerticalAlignment="Center"><Run Text="432"/><Run Text="&#160;"/><Run Text="{DynamicResource UiBookPages}"/></TextBlock></StackPanel>
+          <TextBlock Text="1923" Foreground="{DynamicResource Link}" FontWeight="SemiBold" Margin="0,0,25,0" VerticalAlignment="Center"/>
+          <TextBlock Text="Praktični sadjar" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+         </DockPanel>
+        </Button>
       </StackPanel>
-     </DockPanel>
-     <Border Style="{StaticResource Rule}"/>
-     <DockPanel Margin="0,11">
-      <Button x:Name="Open2022" DockPanel.Dock="Right" VerticalAlignment="Center" Content="{DynamicResource UiOpenPDF}" AutomationProperties.Name="{DynamicResource UiOpenPDF2022}"/>
-      <StackPanel>
-       <TextBlock Text="Sadni izbor za Slovenijo 2022" FontWeight="SemiBold" FontSize="16"/>
-       <TextBlock Text="{DynamicResource Ui2022ElectronicVersion159Pages}" Foreground="{DynamicResource Muted}" Margin="0,4,0,0"/>
-      </StackPanel>
-     </DockPanel>
-     <Border Style="{StaticResource Rule}"/>
-     <DockPanel Margin="0,11">
-      <Button x:Name="Open2018" DockPanel.Dock="Right" VerticalAlignment="Center" Content="{DynamicResource UiOpenPDF}" AutomationProperties.Name="{DynamicResource UiOpenPDF2018}"/>
-      <StackPanel Margin="0,0,6,0">
-       <TextBlock Text="Sadni izbor za Slovenijo 2018" FontWeight="SemiBold" FontSize="16" TextWrapping="Wrap"/>
-       <TextBlock Text="{DynamicResource Ui2018Published2019148Pages}" Foreground="{DynamicResource Muted}" Margin="0,4,0,0"/>
-      </StackPanel>
-     </DockPanel>
-     <Border Style="{StaticResource Rule}"/>
-     <DockPanel Margin="0,11">
-      <Button x:Name="Open2014" DockPanel.Dock="Right" VerticalAlignment="Center" Content="{DynamicResource UiOpenPDF}" AutomationProperties.Name="{DynamicResource UiOpenPDF2014}"/>
-      <StackPanel Margin="0,0,6,0">
-       <TextBlock Text="Sadni izbor za Slovenijo 2014" FontWeight="SemiBold" FontSize="16" TextWrapping="Wrap"/>
-       <TextBlock Text="{DynamicResource Ui2014Published201574Pages}" Foreground="{DynamicResource Muted}" Margin="0,4,0,0"/>
-      </StackPanel>
-     </DockPanel>
-     <Border Style="{StaticResource Rule}"/>
-     <DockPanel Margin="0,11">
-      <Button x:Name="Open2010" DockPanel.Dock="Right" VerticalAlignment="Center" Content="{DynamicResource UiOpenPDF}" AutomationProperties.Name="{DynamicResource UiOpenPDF2010}"/>
-      <StackPanel Margin="0,0,6,0">
-       <TextBlock Text="Sadni izbor za Slovenijo 2010" FontWeight="SemiBold" FontSize="16" TextWrapping="Wrap"/>
-       <TextBlock Text="{DynamicResource Ui2010Published2011110Pages}" Foreground="{DynamicResource Muted}" Margin="0,4,0,0"/>
-      </StackPanel>
-     </DockPanel>
-     <Border Style="{StaticResource Rule}"/>
-     <DockPanel Margin="0,11">
-      <Button x:Name="Open1928" DockPanel.Dock="Right" VerticalAlignment="Center" Content="{DynamicResource UiOpenPDF}" AutomationProperties.Name="{DynamicResource UiOpenPDF1928}"/>
-      <StackPanel Margin="0,0,6,0">
-       <TextBlock Text="Sadni izbor za Slovenijo v besedi in sliki" FontWeight="SemiBold" FontSize="16" TextWrapping="Wrap"/>
-       <TextBlock Text="{DynamicResource Ui1928MHumekNUKDLibSi122Pages}" Foreground="{DynamicResource Muted}" Margin="0,4,0,0"/>
-      </StackPanel>
-     </DockPanel>
-     <Border Style="{StaticResource Rule}"/>
-     <TextBlock Text="{DynamicResource UiHistoricalReference}" FontFamily="Georgia" FontSize="23" Margin="0,17,0,0"/>
-     <DockPanel Margin="0,13,0,18">
-      <Button x:Name="Open1923" DockPanel.Dock="Right" VerticalAlignment="Center" Content="{DynamicResource UiOpenPDF}" AutomationProperties.Name="{DynamicResource UiOpenPDFPraktiNiSadjar1923}"/>
-      <StackPanel>
-       <TextBlock Text="Praktični sadjar" FontWeight="SemiBold" FontSize="16"/>
-       <TextBlock Text="Martin Humek   ·   1923   ·   NUK / dLib.si" Foreground="{DynamicResource Muted}" Margin="0,4,0,0"/>
-      </StackPanel>
-     </DockPanel>
-     <Border CornerRadius="9" Padding="12" Background="{DynamicResource ReferenceHint}">
-      <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource CountText}" LineHeight="19" FontSize="13" Text="{DynamicResource UiPDFsOpenLocallyHistoricalNamesFollowTheOri}"/>
-     </Border>
-    </StackPanel>
-    </ScrollViewer>
+     </ScrollViewer>
+    </DockPanel>
    </Border>
   </Grid>
   <Grid x:Name="RipeningPanel" Background="{DynamicResource Shade}" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">

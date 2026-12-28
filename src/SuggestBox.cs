@@ -50,6 +50,8 @@ namespace Orchard
         readonly Catalog catalog;
         readonly Store store;
         readonly Popup popup=new Popup{Placement=PlacementMode.Bottom,AllowsTransparency=true,StaysOpen=true,VerticalOffset=3};
+        readonly OriginMenuMotion motion;
+        Suggestion markedSpecies;
         readonly ListBox menu=new ListBox{MaxHeight=237,BorderThickness=new Thickness(0),Focusable=false,HorizontalContentAlignment=HorizontalAlignment.Stretch};
         readonly TextBlock hint=new TextBlock{FontSize=12,Margin=new Thickness(9,7,9,7),TextWrapping=TextWrapping.Wrap};
         bool ignore;
@@ -57,16 +59,16 @@ namespace Orchard
         readonly Func<string,bool> confirm;
         internal Func<string> GrapeFilter, ShapeFilter;
         internal Action<bool> ShapeSelected;
-        public bool Visible {get{return popup.IsOpen;}}
+        public bool Visible {get{return motion.IsOpen;}}
         // WPF popups live in a separate window and do not follow a moved input.
         internal void Reposition()
         {
-            if(!popup.IsOpen)return;
+            if(!Visible)return;
             double offset=popup.VerticalOffset;
             popup.VerticalOffset=offset+1;
             popup.VerticalOffset=offset;
         }
-        public void Close() {popup.IsOpen=false;}
+        public void Close() {motion.Close();}
         public SuggestBox(Palette theme,Window win,TextBox input,TextBox fruit,string type,Store data,Func<string,bool> ask)
         {
             field=input; species=fruit; kind=type; store=data; catalog=data.Catalog; confirm=ask; palette=theme;
@@ -104,7 +106,9 @@ namespace Orchard
             frame.Resources.MergedDictionaries.Add(theme.Resources);
             menu.Background=Brushes.Transparent;
             hint.Foreground=theme["ChoiceHint"];
-            popup.Child=frame; popup.PlacementTarget=input;
+            popup.PlacementTarget=input;
+            motion=new OriginMenuMotion(popup,frame,180);
+            if(kind=="S") menu.Resources["SpeciesCheck"]=win.Resources["SpeciesCheck"];
             bool speciesPicker=kind=="S";
             if(speciesPicker || kind=="V")InstallSearchLabels(menu,()=>query);
             menu.ItemTemplate=(DataTemplate)win.Resources[speciesPicker?"SpeciesChoice":kind=="V"?"VarietyChoice":"Choice"];
@@ -137,10 +141,10 @@ namespace Orchard
             input.TextChanged+=(s,e)=>{
                 if(ignore) return;
                 committedText=input.IsKeyboardFocusWithin?null:input.Text;
-                if(input.IsKeyboardFocusWithin && input.IsVisible && input.IsEnabled) Open(input.Text);
+                if(input.IsKeyboardFocusWithin && input.IsVisible && input.IsEnabled) Open(input.Text,true);
             };
             input.IsKeyboardFocusWithinChanged+=(s,e)=>{ if(!input.IsKeyboardFocusWithin) Close(); };
-            input.IsVisibleChanged+=(s,e)=>{ if(!input.IsVisible) Close(); };
+            input.IsVisibleChanged+=(s,e)=>{ if(!input.IsVisible) motion.Close(true); };
             input.PreviewKeyDown+=(s,e)=>{
                 var key=e.Key==Key.System?e.SystemKey:e.Key;
                 if(Visible && key==Key.Delete && Keyboard.Modifiers==ModifierKeys.Shift && menu.SelectedItem!=null) {
@@ -161,10 +165,10 @@ namespace Orchard
                 }
             };
             win.PreviewMouseDown+=(s,e)=>{ if(Visible && !container.IsMouseOver) Close(); };
-            win.Deactivated+=(s,e)=>Close();
-            win.LocationChanged+=(s,e)=>Close();
-            win.SizeChanged+=(s,e)=>Close();
-            win.Closed+=(s,e)=>Close();
+            win.Deactivated+=(s,e)=>motion.Close(true);
+            win.LocationChanged+=(s,e)=>motion.Close(true);
+            win.SizeChanged+=(s,e)=>motion.Close(true);
+            win.Closed+=(s,e)=>motion.Close(true);
         }
         void Remove(Suggestion choice)
         {
@@ -307,10 +311,34 @@ namespace Orchard
             if(cursor<text.Length)label.Inlines.Add(text.Substring(cursor));
         }
 
-        void Open(string text)
+        // The applied filter is independent of the keyboard highlight. Bind
+        // the tick to the actual row so it survives container recycling.
+        void MarkSpecies(Suggestion current)
+        {
+            if(markedSpecies==current) return;
+            markedSpecies=current;
+            var style=new Style(typeof(System.Windows.Shapes.Path));
+            style.Setters.Add(new Setter(UIElement.VisibilityProperty,Visibility.Collapsed));
+            if(current!=null) {
+                var match=new DataTrigger{Binding=new Binding(),Value=current};
+                match.Setters.Add(new Setter(UIElement.VisibilityProperty,Visibility.Visible));
+                style.Triggers.Add(match);
+            }
+            menu.Resources["SpeciesCheck"]=style;
+        }
+
+        void Open(string text,bool typing=false)
         {
             query=text;
             var results=Suggestions(text);
+            if(field.Name=="SpeciesFilter") {
+                Suggestion current=null;
+                if(String.IsNullOrWhiteSpace(text)) {
+                    current=String.IsNullOrWhiteSpace(field.Text)?allSpecies:
+                        results.FirstOrDefault(row=>row!=allSpecies && catalog.Filter(row.Name,field.Text));
+                }
+                MarkSpecies(current);
+            }
             if(kind=="S" && field.Name!="SpeciesFilter" && String.IsNullOrWhiteSpace(text)) {
                 var grouped=new ListCollectionView(results);
                 grouped.GroupDescriptions.Add(new PropertyGroupDescription("DisplayCategory"));
@@ -321,7 +349,7 @@ namespace Orchard
             hint.Text=results.Count==0 ? (field.Name=="SpeciesFilter"?Lang.T("No matching species."):kind!="S" && !catalog.Known(species.Text)?Lang.T("Select a listed species for suggestions, or type your own value."):Lang.T("No matches. You can keep your own text."))
                 :Lang.Count(results.Count,"result","results","zadetek","zadetka","zadetki","zadetkov")+Lang.T("   ·   ↑ ↓  Browse    Enter  Select    Esc  Close");
             popup.Width=Math.Max(325,field.ActualWidth);
-            popup.IsOpen=true;
+            motion.Show(typing?(FrameworkElement)field:arrow,typing?150:300,typing);
             if(results.Count>0) {
                 if(kind=="S" && String.IsNullOrWhiteSpace(text)) menu.UpdateLayout();
                 menu.ScrollIntoView(results[0]);
@@ -361,8 +389,14 @@ namespace Orchard
                 // Nested TextBox content scrolling during typing is not editor scrolling.
                 if(ReferenceEquals(e.OriginalSource,editScroll) && e.VerticalChange!=0) CloseSuggestions();
             };
+            var books=UI<System.Windows.Controls.Primitives.UniformGrid>("BookGrid");
+            books.SizeChanged+=(s,e)=>{
+                int columns=Math.Max(1,Math.Min(3,(int)(books.ActualWidth/231)));
+                if(books.Columns!=columns) books.Columns=columns;
+            };
             Click("References",()=>References(true));
             Click("CloseLibrary",()=>References(false));
+            Click("Open202202",()=>OpenPDF(202202));
             Click("Open2022",()=>OpenPDF(2022));
             Click("Open2026",()=>OpenPDF(2026));
             Click("Open1923",()=>OpenPDF(1923));
@@ -377,7 +411,7 @@ namespace Orchard
             CloseSuggestions();
             Show("LibraryPanel",show);
             UI<Grid>("Workspace").IsEnabled=!show;
-            if(show) UI<Grid>("LibraryPanel").Focus();
+            if(show) { UI<Grid>("LibraryPanel").Focus(); LoadCovers(); }
             else Btn("References").Focus();
         }
     }

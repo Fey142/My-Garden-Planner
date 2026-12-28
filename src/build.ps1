@@ -50,8 +50,8 @@ try {
         $dest = Join-Path $bridgeDir (Split-Path $dll -Leaf)
         if (!(Test-Path $dest) -or (Get-FileHash $dest).Hash -ne (Get-FileHash $dll).Hash) { Copy-Item -LiteralPath $dll -Destination $dest }
     }
-    $flags += "/r:$core",'/r:System.Drawing.dll'
-    $sources += 'Pof.cs','ClssViewer.cs','PofMap.cs','SelectionGlide.cs'
+    $flags += "/r:$core",'/r:System.Drawing.dll','/win32manifest:app.manifest'
+    $sources += 'Pof.cs','ClssViewer.cs','PofMap.cs','SelectionGlide.cs','SortMenuMotion.cs','PlantToolbar.cs'
     $sources += '/resource:..\Catalog\selection.tsv,selection.tsv'
     $sources += 'Map.cs','MapProjection.cs','OnlineMap.cs','MapTiles.cs','MapLoading.cs','AutoMaps.cs','PlaceSearch.cs','MapNavigation.cs','Updater.cs','UpdaterPatch.cs','/resource:MapRegions.tsv,MapRegions.tsv'
     $flags += '/r:System.Net.Http.dll'
@@ -66,16 +66,28 @@ try {
     }
     Add-OrchardAsset 'OrchardPanorama.png' 'OrchardPanorama.png'
     Add-OrchardAsset 'places.tsv.gz' '..\Catalog\places.tsv.gz'
-    foreach ($year in 1923,1928,2010,2014,2018,2022,2026) {
+    # Older updaters require the exact same portable file list for both ZIPs.
+    Add-OrchardAsset 'book-202202.pdf' '..\references\Trsni izbor 2022.pdf'
+    foreach ($year in 1923,1928,2010,2014,2018,202202,2022,2026) {
         Add-OrchardAsset "pdf-search-$year.gz" "..\Catalog\pdf-search-$year.gz"
     }
     $sources += 'VarietyDetails.cs','/resource:..\Catalog\descriptions.tsv,descriptions.tsv','/resource:..\Catalog\variety-details.tsv,variety-details.tsv'
     $sources += 'VarietyPhoto.cs','/resource:..\Catalog\variety-photos.tsv,variety-photos.tsv'
-    $sources += '/resource:..\Catalog\species-photos.tsv,species-photos.tsv'
+    $sources += '/resource:CultivarOrigins.tsv,CultivarOrigins.tsv'
+    $sources += '/resource:..\Catalog\species-photos.tsv,species-photos.tsv','/resource:CultivarArtwork.tsv,CultivarArtwork.tsv'
     $species = Import-Csv '..\Catalog\species.tsv' -Delimiter "`t" -Encoding UTF8
     $images = Import-Csv '..\Catalog\species-photos.tsv' -Delimiter "`t" -Encoding UTF8
-    # The former picker entry is still an artwork variant for flat peaches.
-    $species = @($species) + [PSCustomObject]@{Name='Flat peach'; SpeciesId='flat-peach'}
+    # Artwork variants do not add picker entries or change saved species IDs.
+    $variants = Import-Csv 'CultivarArtwork.tsv' -Delimiter "`t" -Encoding UTF8 | Sort-Object Species,Artwork -Unique
+    $variantImages = foreach ($variant in $variants) {
+        $parent = @($species | Where-Object Name -CEQ $variant.Species)
+        if ($parent.Count -ne 1 -or !$variant.Artwork.StartsWith($parent[0].SpeciesId + '-')) {
+            throw "Invalid cultivar artwork: $($variant.Artwork)"
+        }
+        [PSCustomObject]@{Name=$variant.Species; SpeciesId=$variant.Artwork}
+    }
+    $species += $variantImages
+    $species += [PSCustomObject]@{Name='Flat peach'; SpeciesId='flat-peach'}
     if ($images.Count -ne $species.Count -or ($species.SpeciesId | Sort-Object -Unique).Count -ne $species.Count) {
         throw 'Expected one image per unique catalog species ID.'
     }
@@ -84,7 +96,8 @@ try {
         $matchesById = @($images | Where-Object { $_.SpeciesId -ceq $id })
         $photo = $matchesById[0]
         if ($id -cnotmatch '^[a-z0-9-]+$' -or $matchesById.Count -ne 1 -or $photo.Species -cne $plant.Name -or
-            $photo.File -cne "$id.jpg" -or !$photo.Source -or !$photo.Created -or !(Test-Path -LiteralPath "..\Catalog\species-photos\$id.jpg" -PathType Leaf)) {
+            $photo.File -cne "$id.jpg" -or !$photo.Source -or !$photo.Created -or !(Test-Path -LiteralPath "..\Catalog\species-photos\$id.jpg" -PathType Leaf) -or
+            !(Test-Path -LiteralPath "..\references\fruit-icons\$id.png" -PathType Leaf)) {
             throw "Missing or inconsistent species image for $id."
         }
         Add-OrchardAsset "Species.$id.jpg" "..\Catalog\species-photos\$id.jpg"
@@ -95,7 +108,7 @@ try {
         Add-OrchardAsset ("Variety."+$file) ("..\Catalog\variety-photos\"+$file)
     }
     $icons = Get-ChildItem -LiteralPath '..\references\fruit-icons' -Filter '*.png' -File
-    if ($icons.Count -ne 106) { throw 'Expected the complete set of 106 fruit icons.' }
+    if ($icons.Count -ne $species.Count) { throw "Expected $($species.Count) fruit icons including artwork variants." }
     foreach ($icon in $icons) {
         Add-OrchardAsset ("Fruit."+$icon.Name) $icon.FullName
     }
@@ -136,7 +149,7 @@ try {
         }finally{if(Test-Path -LiteralPath $packTemp){[IO.File]::Delete($packTemp)}}
     }
     if ($Test) {
-        & $compiler @flags /define:TEST /out:Test.exe @sources Test.cs PofTests.cs MapLoadingTests.cs UpdaterTests.cs
+        & $compiler @flags /define:TEST /r:System.Windows.Forms.dll /out:Test.exe @sources Test.cs PofTests.cs MapLoadingTests.cs UpdaterTests.cs
         if ($LASTEXITCODE) { throw 'Test compilation failed.' }
         $testdir = Join-Path $env:TEMP ('MyOrchard-' + [guid]::NewGuid().ToString('N'))
         if($WebViewSmoke){

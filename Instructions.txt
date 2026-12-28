@@ -1,4 +1,11 @@
-My Garden Planner 0.9.5 for Windows 11
+My Garden Planner 0.9.6 for Windows 11
+
+Personal use from version 0.9.6
+Read LICENSE before installing or upgrading. You may use My Garden Planner
+for your own garden, make private changes and keep personal backups for free.
+For business use or redistribution, obtain written permission from Miha Katnik.
+Your own journal entries and photos remain yours. See THIRD_PARTY_NOTICES.md
+for materials with separate terms.
 
 Getting started
 The top bar shows the running version beside My Garden Planner.
@@ -8,7 +15,7 @@ in a folder where you have permission to save files. Keep
 Catalog and references beside the executable. WebView2 bridge DLLs are stored in Data after first start; incoming releases can stage them beside the EXE. The app stores My Orchard.assets.zip under Data after first start; it contains offline images and search indexes and is excluded from journal backups. A new release may initially place it beside the EXE for compatibility.
 
 Upgrading from 0.9.0 or earlier
-Install 0.9.5 manually (or 0.9.1 as an intermediate step). Older versions check downloads against the
+Install 0.9.6 manually (or 0.9.1 as an intermediate step). Older versions check downloads against the
 previous GitHub repository address. Use Backups > Export backup in
 the old app, then close it. Save any custom catalog files separately.
 Extract the new ZIP to a separate writable folder. Open My Garden
@@ -164,13 +171,23 @@ Finding plants and varieties
   All includes entries of uncertain shape. Select the species result for
   flat peach or flat nectarine to start with the Flat filter. Earlier flat
   peach entries appear under Peach and retain their original records.
-• Search plants (Ctrl+F) searches text fields, including notes. Enter more
-  than one word to search across fields. For example, try Gala M9.
+• Choose a species and status, then click the magnifying glass or press Ctrl+F.
+  The search box replaces the species list while keeping both filters active.
+  Search across names, notes and other fields. For example, try Gala M9.
+  Press Esc or click the cross once to clear your text and again to return
+  to the species list. Click the magnifying glass again to close immediately.
+• Hover over Add plant to reveal the orange plus. Click either part of the
+  button or press Ctrl+N to add a plant. The plus stays separate until
+  you save the plant or cancel the new entry.
 
 Plant card images
-There are 106 AI-generated headers for 105 species, including a separate
-flat peach illustration (ChatGPT, December 2026). Custom species use
-the orchard illustration. A matching
+There are 132 AI-generated headers for 105 fruit choices (ChatGPT, December 2026).
+Flat peaches have a separate illustration. Autumn olive shows red fruit
+by default. Amber and Fortunella (Pointilla Fortunella) use a yellow
+header and icon. Cornelian cherry shows yellow fruit for Alosza, Flava,
+Jantarnyj, Nieżnyj and Pervenets. Grapevines show white, pink or blue
+berries according to the cultivar. Plums and sweet cherries each have four colours. Clearing the variety restores the
+original species artwork. Custom species use the orchard illustration. A matching
 cultivar photograph appears separately below the variety details. Hover
 over an image for its source. Your personal photos stay in Photos.
 

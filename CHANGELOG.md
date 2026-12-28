@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.9.6
+
+- Review the new [My Garden Planner Personal Use License 1.0](LICENSE) before upgrading. Personal, noncommercial use remains free. Commercial use and redistribution require prior written permission. Earlier MIT grants, CC0 icons and separately licensed content retain their terms.
+- Select the magnifying glass or press Ctrl+F to search within the current species and status filters. Press Esc once to clear the text and again to return to the species list. Click either part of the Add plant button to start a record. The orange plus stays separate until you save or cancel.
+- Switch between monitors with different scaling settings. The window adjusts to each display and avoids repeated map redraws when switching tabs.
+- The catalog includes 132 header illustrations and matching icons for 105 fruit choices. Color variants cover 616 cultivar entries across 13 fruit choices.
+- Keep photo links intact after a failed edit. Reject ambiguous backups, duplicate plant IDs and invalid map positions. Explain access problems when opening a garden.
+- Keep the archive form open when switching languages. Reuse unchanged calendar entries when moving between days and speed up repeated searches in plant notes.
+- Bundle the 2022 grape appendix in the asset pack for compatibility with the 0.9.5 updater. Show small update sizes in kB or bytes.
+- Kiwi headers show one fruit cut lengthwise on the vine. The header and icon show golden flesh for Dorì, Hort16A, Jintao, Jinyan, Soreli and ZESY002 (SunGold), a red center for Hongyang and green flesh by default.
+- Find Kiwi under Actinidia chinensis, Actinidia deliciosa or Actinidia spp. Issai and Ananasnaya now appear only under Kiwiberry, including in older journals and backups. Jinyan, Bingo, Issai and Ken's Red have separate, source-linked notes on their parentage.
+- The plant header and list icon show a red blush for six kiwiberry cultivars and wine-red fruit for Hardy Red, Ken's Red and Scarlet September Kiwi. Male pollinizers keep the default artwork.
+- The plant header and list icon now follow fruit color for 7 gooseberry, 38 cherry plum and 151 fig entries. Figs use skin color. Unmapped cultivars keep the species artwork.
+- The header and icon now show pink blueberries for Pink Lemonade, golden raspberries for Golden Queen and Sucré de Metz, and white Nanking cherries for Belaya, Leucocarpa and White Ninja.
+- Search the 2022 Slovenian vine selection offline and open the relevant PDF page from each of the 60 regional cultivar notes.
+- Plums and sweet cherries each have four fruit colors. The header and icon follow the selected cultivar for 80 plum and 125 sweet cherry entries, including existing plants.
+- The header and icon now show yellow fruit for five Cornelian cherry cultivars and white, pink or blue grapes for 186 grapevine cultivars. The artwork follows the selected variety in the editor and updates existing plants automatically.
+- Autumn olive has a new red-fruited header and icon. Selecting Amber or Fortunella (including Pointilla Fortunella) switches both to yellow fruit. Existing journal entries use the same artwork automatically.
+- Plant sorting, grape use, fruit shape and species filters open from their controls and mark the active choice. Species, variety and rootstock suggestions open from the dropdown arrow. Typing in search fields, including place search, reveals results gently without replaying the animation on every keystroke. Menus respect the Windows animation setting.
+- The calendar’s Show planned plants switch now uses a 450 ms Toggle Squash animation in all three palettes. It switches instantly when Windows animations are disabled.
+
 ## 0.9.5
 
 - Tap Pill Glide moves the selection highlight between main tabs, plant filters, planting states, calendar groups, languages and color palettes. Turning off Windows animations makes selections change instantly.

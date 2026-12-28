@@ -52,6 +52,7 @@ namespace Orchard
     {
         public string Name { get; private set; }
         internal string Shape=""; // C, F or empty when the form is not documented
+        internal string Artwork;
         internal string GrapeUse="";
         internal string GrapeUseSource="";
         internal bool MatchesGrapeUse(string filter) {
@@ -293,10 +294,25 @@ namespace Orchard
         readonly Suggestion ownRoots=OwnRootOption(new Suggestion(Lang.OwnRoots));
         readonly Suggestion unknown=new Suggestion("Unknown"){Priority=-1};
         public bool UsingFallback {get;private set;}
+        // A pasted value can end in a split surrogate at a TextBox length limit.
+        // Repair only the search key. Leave the user's original text alone.
+        internal static string NormalizeSearch(string raw,NormalizationForm form)
+        {
+            try { return raw.Normalize(form); }
+            catch(ArgumentException) {
+                var valid=new StringBuilder(raw.Length);
+                for(int i=0;i<raw.Length;i++) {
+                    if(Char.IsSurrogatePair(raw,i)) { valid.Append(raw[i]); valid.Append(raw[++i]); }
+                    else if(!Char.IsSurrogate(raw[i]) && raw[i]!='\ufffe' && raw[i]!='\uffff') valid.Append(raw[i]);
+                }
+                return valid.ToString().Normalize(form);
+            }
+        }
         public static string Fold(string raw)
         {
+            if(String.IsNullOrEmpty(raw)) return "";
             var s=new StringBuilder();
-            foreach(char c in raw.Normalize(NormalizationForm.FormD).ToLowerInvariant()) {
+            foreach(char c in NormalizeSearch(raw,NormalizationForm.FormD).ToLowerInvariant()) {
                 if(c=='ß') s.Append("ss");
                 else if(c=='ł') s.Append('l');
                 else if(c=='đ') s.Append('d');
@@ -331,6 +347,13 @@ namespace Orchard
                 extraSearchNames.Clear(); sources.Clear(); species.Clear(); choices.Clear(); groups.Clear(); index.Clear(); historical.Clear(); icons.Clear();
                 speciesIds.Clear(); withoutRootstock.Clear(); pomologyNotes.Clear();
                 Load(true);
+            }
+            // Attach artwork to catalog identities once, after any fallback and alias resolution.
+            foreach(var r in Rows("CultivarArtwork.tsv",3,true)) {
+                var cultivar=ArtworkCultivar(r[0],r[1]);
+                if(cultivar==null || cultivar.Name!=r[1])continue;
+                cultivar.Artwork=r[2];
+                artworkSpecies.Add(SpeciesKey(r[0]));
             }
             LoadDescriptions(folder);
             // Include aliases and translated labels, even if an older backup predates an entry.
@@ -385,6 +408,15 @@ namespace Orchard
             p.Value.Select(name=>new {Key=Fold(name),Species=p.Key})).ToDictionary(x=>x.Key,x=>x.Species);
 
         static string MainSpecies(string name) { return name=="Flat peach"?"Peach":name; }
+        // Only these two exact names were offered under both kiwi groups in 0.9.5.
+        internal static bool LegacyKiwiberry(string fruit,string variety)
+        {
+            return (String.Equals(fruit,"Kiwi",StringComparison.OrdinalIgnoreCase) ||
+                    String.Equals(fruit,"Kivi",StringComparison.OrdinalIgnoreCase) ||
+                    String.Equals(fruit,"Kiwifruit",StringComparison.OrdinalIgnoreCase)) &&
+                (String.Equals(variety,"Issai",StringComparison.OrdinalIgnoreCase) ||
+                 String.Equals(variety,"Ananasnaya",StringComparison.OrdinalIgnoreCase));
+        }
         static string MainId(string id) { return id=="flat-peach"?"peach":id; }
         internal string ShapeSpecies(string fruit)
         {
@@ -412,10 +444,25 @@ namespace Orchard
             if(option!=null && option.Shape!="")return option.Shape;
             return FlatTerm(fruit)?"F":"";
         }
-        internal string ArtId(string fruit,string variety)
+        readonly HashSet<string> artworkSpecies=new HashSet<string>{"peach"};
+        internal bool HasVarietyArtwork(string fruit) { return artworkSpecies.Contains(SpeciesKey(fruit)); }
+        Suggestion ArtworkCultivar(string fruit,string variety)
+        {
+            var item=ExactVariety(fruit,variety);
+            // Humek-only choices are indexed by their printed spelling. Never
+            // merge historical spellings or change the saved name for artwork.
+            string canonical;
+            if(item==null && !String.IsNullOrWhiteSpace(variety) && species.TryGetValue(Fold(fruit),out canonical))
+                historical.TryGetValue(canonical+"/V/"+variety,out item);
+            return item;
+        }
+        string ArtworkVariant(string fruit,string variety)
         {
             string id=SpeciesKey(fruit);
-            return id=="peach" && FruitShape(fruit,variety)=="F"?"flat-peach":id;
+            if(id=="peach")return FruitShape(fruit,variety)=="F"?"flat-peach":null;
+            if(!artworkSpecies.Contains(id))return null;
+            var cultivar=ArtworkCultivar(fruit,variety);
+            return cultivar==null?null:cultivar.Artwork;
         }
         public bool ShowsRootstock(string fruit)
         {
@@ -461,7 +508,8 @@ namespace Orchard
         }
         public string Icon(string fruit,string variety="")
         {
-            if(ArtId(fruit,variety)=="flat-peach")return "flat-peach";
+            string artwork=ArtworkVariant(fruit,variety);
+            if(artwork!=null)return artwork;
             string spec;
             return species.TryGetValue(Fold(fruit),out spec)?icons[spec]:"-";
         }
@@ -604,8 +652,13 @@ namespace Orchard
                 }
                 Suggestion item=targets[r[4]];
                 item.Cite("POM","Pomology.eu",citation);
-                foreach(string alias in r[3].Split('|')) {
+                // Correct the imported alias before building both search and identity keys.
+                // RHS Plants lists Bornholm under Bornholms Diamant, separately from Brown Turkey.
+                string aliases=r[3];
+                if(fruit=="Fig" && item.Name=="Bornholms Diamant") aliases+="|Bornholm";
+                foreach(string alias in aliases.Split('|')) {
                     if(String.IsNullOrWhiteSpace(alias)) continue;
+                    if(fruit=="Fig" && item.Name=="Brown Turkey" && Fold(alias)=="bornholm") continue;
                     string key=group+"/"+Fold(alias); Suggestion prior;
                     if(occupied.TryGetValue(key,out prior)&&prior!=item) { item.AddSearchKey(alias); continue; }
                     item.Add(alias);
@@ -627,7 +680,7 @@ namespace Orchard
             var displayAliases=Rows("SpeciesAliases.tsv",3,true).ToLookup(r=>r[0]);
             var kinds=Rows("species.tsv",2,embedded).ToList();
             var bundledLabels=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
-            if(!embedded && kinds.Any(r=>r.Length<8))
+            if(!embedded && kinds.Any(r=>r.Length<8 || r[0]=="Kiwi" && r[7]=="Actinidia spp.|Actinidia"))
                 foreach(var r in Rows("species.tsv",8,true)) bundledLabels[r[0]]=r[7];
             // Older local catalogs only have the original icon slug. Use the bundled
             // defaults for those IDs, leaving unknown/custom species visible.
@@ -638,7 +691,7 @@ namespace Orchard
                 if(r[0]=="Flat peach")continue;
                 string icon=r.Length>3?r[3]:"-";
                 string labels;
-                if(r.Length>7) labels=r[7];
+                if(r.Length>7 && !(r[0]=="Kiwi" && r[7]=="Actinidia spp.|Actinidia")) labels=r[7];
                 else bundledLabels.TryGetValue(r[0],out labels);
                 AddSpecies(r[0],r[1],r.Length>2?r[2]:"Other fruit",icon,r.Length>4?r[4]:"",labels);
                 foreach(var row in displayAliases[r[0]])choices.Last().SetDisplayAliases(row[1],row[2]);
@@ -662,6 +715,7 @@ namespace Orchard
             }
             var unique=new Dictionary<string,Suggestion>();
             foreach(var r in Rows("entries.tsv",9,embedded)) {
+                if(r[1]=="V" && LegacyKiwiberry(r[0],r[2])) r[0]="Kiwiberry";
                 if(!species.ContainsKey(Fold(r[0])) || (r[1]!="R" && r[1]!="V") || r[2].Length==0 || r[2].Length>150) throw new InvalidDataException("entries.tsv");
                 string group=species[Fold(r[0])]+"/"+r[1],key=group+"/"+Fold(r[2]);
                 Suggestion item;
@@ -822,6 +876,7 @@ namespace Orchard
         bool InCatalog(string id,string kind,string name)
         {
             if(kind=="S") return Known(name);
+            if(kind=="V" && LegacyKiwiberry(id,name)) return true;
             string key=kind+"/"+Fold(name);
             return builtInKeys.Contains(key) || builtInKeys.Contains(id+"/"+key);
         }
@@ -1012,9 +1067,9 @@ namespace Orchard
         }
         public bool Matches(Tree t,string text)
         {
-            if(t.Matches(text)) return true;
+            if(String.IsNullOrWhiteSpace(text) || t.Matches(text)) return true;
             string spec;
-            var tokens=new List<string>{Fold(t.Species),Fold(t.Variety),Fold(t.Rootstock),Fold(t.Location),Fold(t.Notes),t.Year,Fold(t.Status)};
+            var tokens=new List<string>{Fold(t.Species),Fold(t.Variety),Fold(t.Rootstock),Fold(t.Location),t.Year,Fold(t.Status)};
             if(Lang.Translated) {
                 tokens.Add(Fold(Lang.Status(t.Status)));
                 tokens.Add(Fold(Lang.Variety(t.Variety)));
@@ -1032,7 +1087,9 @@ namespace Orchard
                 if(index.TryGetValue(spec+"/R/"+tokens[2],out item) && item!=null) tokens.AddRange(item.Keys);
             }
             var terms=text.Split(new[]{' '},StringSplitOptions.RemoveEmptyEntries).Select(Fold).Where(q=>q.Length>0).ToArray();
-            return terms.Length!=0 && terms.All(q=>tokens.Any(tk=>tk.Contains(q)));
+            string notes=null;
+            return terms.Length!=0 && terms.All(q=>tokens.Any(tk=>tk.Contains(q)) ||
+                (notes??(notes=t.SearchNotes())).Contains(q));
         }
     }
 
@@ -1040,6 +1097,7 @@ namespace Orchard
     {
         public static readonly int[] Earlier={2018,2014,2010,1928};
         public static string Title(int year) {
+            if(year==202202) return "Trsni izbor (2022) · Priloga 2";
             return year==1928?"Sadni izbor za Slovenijo v besedi in sliki (1928)":"Sadni izbor za Slovenijo "+year;
         }
         public static string HistoricalBook(string baseDirectory)
@@ -1052,6 +1110,7 @@ namespace Orchard
             switch(year) {
                 case 1923: return HistoricalBook(baseDirectory);
                 case 1928: case 2010: case 2014: case 2018: file="Sadni izbor "+year+".pdf"; break;
+                case 202202: file="Trsni izbor 2022.pdf"; break;
                 case 2022: file="Sadni_izbor_2022.pdf"; break;
                 case 2026: file="Sadni-izbor-2026_koncna-elektronska-oblika.pdf"; break;
                 default: throw new ArgumentOutOfRangeException("year");

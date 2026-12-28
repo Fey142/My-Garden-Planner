@@ -1,4 +1,6 @@
 using System;
+using System.Runtime.InteropServices;
+using System.Windows.Interop;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -10,6 +12,31 @@ namespace Orchard
     // Startup recovery and the updater helper can run before App and its artwork load.
     static class Dialogs
     {
+        [StructLayout(LayoutKind.Sequential)]
+        struct MonitorInfo
+        {
+            public int Size;
+            public int Left,Top,Right,Bottom;
+            public int WorkLeft,WorkTop,WorkRight,WorkBottom;
+            public int Flags;
+        }
+        [DllImport("user32.dll")]
+        static extern IntPtr MonitorFromWindow(IntPtr window,uint flags);
+        [DllImport("user32.dll",CharSet=CharSet.Unicode)]
+        static extern bool GetMonitorInfo(IntPtr monitor,ref MonitorInfo info);
+
+        internal static Size AvailableSize(Window owner)
+        {
+            var handle=owner==null?IntPtr.Zero:new WindowInteropHelper(owner).Handle;
+            var info=new MonitorInfo{Size=Marshal.SizeOf(typeof(MonitorInfo))};
+            const uint nearest=2;
+            if(handle==IntPtr.Zero || !GetMonitorInfo(MonitorFromWindow(handle,nearest),ref info))
+                return SystemParameters.WorkArea.Size;
+            var dpi=VisualTreeHelper.GetDpi(owner);
+            return new Size((info.WorkRight-info.WorkLeft)/dpi.DpiScaleX,
+                            (info.WorkBottom-info.WorkTop)/dpi.DpiScaleY);
+        }
+
         internal static ResourceDictionary StartupResources(ColorPalette choice)
         {
             var palette=new Palette();
@@ -33,7 +60,7 @@ namespace Orchard
                 Background=Brushes.Transparent,FontFamily=new FontFamily("Segoe UI"),FontSize=14,
                 ShowInTaskbar=owner==null,UseLayoutRounding=true,
                 WindowStartupLocation=owner==null?WindowStartupLocation.CenterScreen:WindowStartupLocation.CenterOwner,
-                Width=Math.Min(width,SystemParameters.WorkArea.Width-24),SizeToContent=SizeToContent.Height
+                Width=Math.Min(width,AvailableSize(owner).Width-24),SizeToContent=SizeToContent.Height
             };
             dialog.Resources.MergedDictionaries.Add(resources??owner.Resources);
             dialog.SetResourceReference(Window.ForegroundProperty,"Text");
@@ -58,7 +85,7 @@ namespace Orchard
             if(owner!=null)dialog.Owner=owner;
             ((TextBlock)panel.FindName("DiscardTitle")).Text=title;
             ((TextBlock)panel.FindName("DiscardQuestion")).Text=text;
-            ((ScrollViewer)panel.FindName("PromptScroll")).MaxHeight=Math.Max(90,SystemParameters.WorkArea.Height-240);
+            ((ScrollViewer)panel.FindName("PromptScroll")).MaxHeight=Math.Max(90,AvailableSize(owner).Height-240);
             var keep=(Button)panel.FindName("KeepEditing");
             var discard=(Button)panel.FindName("DiscardChanges");
             var close=(Button)panel.FindName("CloseDiscard");

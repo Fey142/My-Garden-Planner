@@ -1,4 +1,4 @@
-My Garden Planner 0.9.4 — Local catalog
+My Garden Planner 0.9.6 — Local catalog
 
 Editing the catalog
 Catalog tables are UTF-8 plain text files with tab-separated columns.
@@ -13,7 +13,7 @@ and src/CultivarAliases.tsv for language-specific display synonyms. Use
 the parent species, canonical name, language code (en, sl or de) and a
 pipe-separated list of existing aliases. Unmarked aliases stay searchable.
 The botanical line comes from the species record. It never changes a
-cultivar key. Check cultivar-review.tsv before adding language tags.
+cultivar key. Verify names against reliable sources before adding language tags.
 
 Use src/Rootstocks.tsv for descriptive rootstock labels. Match the first
 column to Display in entries.tsv or selection.tsv. Provide English,
@@ -159,11 +159,16 @@ sorted alphabetically. Editing the tables does not require recompilation.
 
 Primerjava.tsv provides a static comparison of Slovenian editions.
 Source IDs beginning with IMG_ identify individual names from the photo
-register in variety-photos.tsv. The 106 AI-generated illustrations
+register in variety-photos.tsv. The 132 AI-generated illustrations
 (ChatGPT, December 2026) are listed in species-photos.tsv. Each image has a
 species-photos/<SpeciesId>.jpg file. The 105 species IDs in species.tsv
-are supplemented by the flat-peach variant for Peach.
-The build embeds these images for display in plant card headers. Cultivar
+are supplemented by flat peach and 26 colour variants. The embedded
+src/CultivarArtwork.tsv contains 616 entries across 13 fruit choices and
+maps canonical cultivar names to artwork within each species. Exact
+synonyms select the same image. All variants keep the parent species ID.
+The grape illustrations group berry skins into white, pink and blue.
+Regional entries covering multiple colours keep the species artwork.
+The asset pack supplies the images for plant card headers. Cultivar
 photos appear separately below the variety details.
 
 Scope and limitations
@@ -207,6 +212,7 @@ grape-uses.tsv: Identifies table (T), wine (W), or dual-purpose (B) cultivars
 under the stable Table grape key. This is a practical use classification, not
 legal authorization for commercial wine production. Source RAJ2021 in
 entries.tsv and variety-details.tsv records the Slovenian regional selection.
+RAJ2021 is a stable internal key. The linked and bundled appendix is from 2022.
 The Pomology overlay and grape-use table are embedded in the portable
 executable to preserve compatibility with the 0.9.1 updater. Their source
 tables are in the public repository; local copies can override the resources.

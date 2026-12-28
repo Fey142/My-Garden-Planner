@@ -163,6 +163,7 @@ namespace Orchard
             if(code==Lang.Code) return;
             if(!db.SaveLanguage(code)) { Message(Lang.T("Could not save language."),true); return; }
             var filterBox=Input("SpeciesFilter");
+            string archiving=current!=null && UI<Border>("ArchiveForm").Visibility==Visibility.Visible?current.Id:null;
             bool flatFilter=Catalog.FlatTerm(filterBox.Text);
             string filtered=catalog.StoredFruit(filterBox.Text);
             // Switch only recognized labels. Do not trim free text or lose a hidden rootstock draft.
@@ -181,7 +182,12 @@ namespace Orchard
             changing=true;
             if(catalog.Known(filtered)) filterBox.Text=flatFilter?Catalog.FlatLabel(filtered):Lang.Fruit(filtered);
             changing=false;
+            UpdatePlantSearchLabels();
             Refresh(current==null?null:current.Id);
+            if(archiving!=null && current!=null && current.Id==archiving) {
+                Show("ArchiveFooter",false);
+                Show("ArchiveForm",true);
+            }
             foreach(string grid in new[]{"RipenMonths","DateMonths"}) {
                 var months=UI<Panel>(grid);
                 for(int i=0;i<months.Children.Count;i++)

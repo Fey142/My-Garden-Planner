@@ -1,14 +1,14 @@
 # Third-party notices and redistribution review
 
-The [MIT grant](LICENSE) covers original My Orchard code. A checkout and a compiled application contain material with other rights. This inventory records the available evidence. It does not certify permission to redistribute the complete repository or a binary.
+From 0.9.6 the [My Garden Planner Personal Use License 1.0](LICENSE) covers the project material defined in section 1. The earlier MIT grant for original code is reproduced in that file. Each separate license below governs its own material, including embedded copies. Check the rights for each component before reuse.
 
 ## Pomology catalog data
 
-[Pomology — pomology.eu](https://pomology.eu/) provides cultivar listings and an [open API](https://pomology.eu/api/v1) labeled CC BY-SA 4.0. The separate [Pomology overlay](Catalog/pomology.tsv) is adapted from its public index as accessed 26 December 2026: cultivar names and aliases were reconciled with existing records; short summaries were generated from public descriptive traits, translated, and simplified. All overlay data and its corresponding translations and adaptations are distributed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), with a direct URL per profile. No Pomology images or restricted member research dossiers are included. The MIT grant applies to original software only; existing third-party data retain their separate terms.
+[Pomology — pomology.eu](https://pomology.eu/) provides cultivar listings and an [open API](https://pomology.eu/api/v1) labeled CC BY-SA 4.0. The separate [Pomology overlay](Catalog/pomology.tsv) is adapted from its public index as accessed 26 December 2026: cultivar names and aliases were reconciled with existing records; short summaries were generated from public descriptive traits, translated, and simplified. All overlay data and its corresponding translations and adaptations are distributed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), with a direct URL per profile. No Pomology images or restricted member research dossiers are included.
 
 ## Species illustrations
 
-The [species image register](Catalog/species-photos.tsv) maps 106 illustrative images generated with ChatGPT in December 2026 to 105 catalog species and the separate flat peach variant. The project owner supplied or approved the generated images. The 32 newly generated fruit icons are separate from the original 73-icon CC0 dedication. The app stores the JPEG copies in its offline asset pack. These images represent species and do not authenticate cultivars. No third-party photo credits or CC0 designations from earlier species images apply to these replacements.
+The [species image register](Catalog/species-photos.tsv) maps 132 ChatGPT illustrations from December 2026 to 105 catalog species plus flat peach, yellow autumn olive, yellow Cornelian cherry, pink blueberry, golden raspberry, white Nanking cherry, two additional colors each for gooseberries, kiwiberries and kiwis and three additional colors each for grapes, plums, sweet cherries, cherry plums and figs. The [icon directory](references/fruit-icons/) contains 132 PNG files. The [original CC0 dedication](references/fruit-icons/LICENSE.md) covers the 73 icons from 0.6.0 and their preview sheet. Of those icons, 71 are still bundled. The 61 later icons include both autumn olive designs and the new Cornelian cherry, grape, plum, sweet cherry, blueberry, raspberry, Nanking cherry, gooseberry, cherry plum, fig, kiwiberry and kiwi artwork. These later icons and original header illustrations fall under the personal use license to the extent of the author's rights. The application logo is separate. The offline illustrations represent the plants and do not authenticate cultivars.
 
 ## Cultivar photographs
 
@@ -39,7 +39,7 @@ Use [variety-photos.tsv](Catalog/variety-photos.tsv) as the **per-image attribut
 | Material | Status |
 | --- | --- |
 | [Original 73 fruit icons and preview sheet](references/fruit-icons/LICENSE.md) | Generated with ChatGPT for My Orchard. Miha Katnik applies [CC0 1.0 Universal](CC0-1.0.txt) to his rights in these works. This dedication excludes cultivar photographs. |
-| `src/Orchard.ico` and embedded visual artwork | The build can render the application icon using [Art.cs](src/Art.cs). Confirm rights in rendered artwork and any inputs separately from the code. |
+| `src/GardenPlanner.ico` and embedded visual artwork | The build can render the application icon using [Art.cs](src/Art.cs). Confirm rights in rendered artwork and any inputs separately from the code. |
 | Place search | Place names and coordinates © [GeoNames](https://www.geonames.org/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Source files](https://download.geonames.org/export/dump/) include cities500.zip, SI.zip, countryInfo.txt and admin1CodesASCII.txt. [Preparation script](src/prepare-places.cjs) filters populated places, deduplicates IDs, normalizes names, selects aliases and adds region and country labels. The compressed index in Catalog/places.tsv.gz is bundled with the executable. No GeoNames web service is used. |
 | Automatic country selection | [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/), public domain. [MapRegions.tsv](src/MapRegions.tsv) contains the exterior rings for SVN, AUT and CHE extracted from [1:10m Admin 0 Countries](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_10m_admin_0_countries.geojson). Used only as a guide to imagery coverage. |
 | Austria | [© basemap.at](https://basemap.at/orthofoto/) Orthofoto, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The app scales the imagery and adds markers. Keep the attribution visible. |
@@ -52,6 +52,8 @@ Use [variety-photos.tsv](Catalog/variety-photos.tsv) as the **per-image attribut
 | README badges and Windows symbols | Badges are served by [Shields.io](https://shields.io/). Windows fonts and glyphs are platform resources. No font redistribution rights are granted. |
 
 ## Data and publications
+
+The [peach and nectarine shape register](Catalog/peach-shapes.tsv) documents classification evidence. The [species aliases](src/SpeciesAliases.tsv) and [cultivar aliases](src/CultivarAliases.tsv) support multilingual search. Preserve source identifiers and uncertainty flags when reusing these records. The same source terms apply to data embedded in the executable and to separately distributed copies.
 
 **Clearance required before publication.** The [source register](Catalog/sources.tsv) maps IDs in [entries.tsv](Catalog/entries.tsv) to publications. A citation establishes provenance. Permission to republish a compilation, extract, image or text needs a separate basis.
 
@@ -68,7 +70,7 @@ Use [variety-photos.tsv](Catalog/variety-photos.tsv) as the **per-image attribut
 | Slovenian vine selection and nursery grape cultivars (0.9.2) | The supplied official Appendix 2, individually cited cultivar research, extension guides and nursery sources support factual names, regional classifications and independently worded descriptions. No additional source photographs or documents are bundled. |
 | Other data | Review species names, aliases, summaries, comparison tables and identification citations independently. [Wikidata structured data](https://www.wikidata.org/wiki/Wikidata:Licensing) is CC0. Referenced photographs and external sources have separate terms. |
 
-The [book manifest](references/books.csv) identifies seven optional PDFs. The repository includes compressed copies as separate files. The PDFs remain separate from the executable. The embedded search indexes (`Catalog/pdf-search-*.gz`) contain normalized text and character positions derived from those editions. The same source terms apply to these indexes. The project MIT license does not cover the PDFs. The project owner reports that redistribution of all seven books is permitted. No independent license verification is recorded here. Do not redistribute books or private imagery without permission.
+The [book manifest](references/books.csv) identifies eight optional PDFs. These include seven compressed books and the original [Slovenian vine selection, Appendix 2 (2022)](https://pisrs.si/api/datoteke/integracije/351458733) from PISRS. The PDFs remain separate from the executable. The embedded search indexes (`Catalog/pdf-search-*.gz`) contain normalized text and character positions derived from those editions. The same source terms apply to these indexes. The PDFs are outside the project license. The project owner reports that redistribution of all seven books is permitted. No independent license verification is recorded here. Do not redistribute books or private imagery without permission.
 
 ## Software and services
 

@@ -1,16 +1,19 @@
-# My Orchard fruit icons
+# My Garden Planner fruit icons
 
-**SPDX-License-Identifier: CC0-1.0**
+These icons were generated with ChatGPT for this project, originally named My Orchard. The following terms apply to the rights held by Miha Katnik. The application logo, header illustrations and cultivar photographs are separate works.
 
-Miha Katnik applies the [Creative Commons CC0 1.0 Universal Public Domain Dedication](../../CC0-1.0.txt) to all copyright and related rights he holds in the following works in My Orchard 0.6.0.
+## Original 73 icons and preview sheet — CC0 1.0
 
-- The original 73 fruit icon PNG files in this directory (My Orchard 0.6.0).
-- The [preview sheet](../../Catalog/Slicice.png) in Catalog.
+Miha Katnik dedicated his rights in the following PNG files and the [preview sheet](https://github.com/Fey142/My-Garden-Planner/blob/0.6.0/Catalog/Slicice.png) to the public domain in [My Orchard 0.6.0](https://github.com/Fey142/My-Garden-Planner/tree/0.6.0/references/fruit-icons). You may copy, modify and distribute these works, including commercially, without credit to the extent allowed by law. Where waiver is ineffective, the fallback license in [CC0 1.0 Universal](../../CC0-1.0.txt) applies.
 
-The later Japanese rose hip icon (japanese-rosehip.png) was also generated with ChatGPT for My Orchard in December 2026.
+`akebia.png`, `almond.png`, `apple.png`, `apricot.png`, `aronia.png`, `bilberry.png`, `blackberry.png`, `blackcurrant.png`, `blueberry.png`, `boysenberry.png`, `carob.png`, `cherry-plum.png`, `chestnut.png`, `cornelian-cherry.png`, `crabapple.png`, `cranberry.png`, `elderberry.png`, `feijoa.png`, `fig.png`, `goji.png`, `gooseberry.png`, `grape.png`, `grapefruit.png`, `guava.png`, `haskap.png`, `hazelnut.png`, `japanese-quince.png`, `japanese-wineberry.png`, `jostaberry.png`, `jujube.png`, `kiwi.png`, `kiwiberry.png`, `kumquat.png`, `lemon.png`, `lime.png`, `lingonberry.png`, `loganberry.png`, `loquat.png`, `mandarin.png`, `medlar.png`, `mulberry.png`, `nanking-cherry.png`, `nashi.png`, `nectarine.png`, `olive.png`, `orange.png`, `passionfruit.png`, `pawpaw.png`, `peach.png`, `pear.png`, `pecan.png`, `persimmon.png`, `pistachio.png`, `pomegranate.png`, `quince.png`, `raspberry.png`, `redcurrant.png`, `rosehip.png`, `rowan.png`, `schisandra.png`, `sea-buckthorn.png`, `service-tree.png`, `serviceberry.png`, `sloe.png`, `sour-cherry.png`, `strawberry-tree.png`, `strawberry.png`, `sweet-cherry.png`, `tayberry.png`, `walnut.png`, `whitecurrant.png`
 
-The project owner confirms that the fruit icons were generated with ChatGPT for My Orchard. You may copy, modify and distribute the covered work, including commercially, without credit to the extent allowed by law. Where waiver is ineffective, the fallback license in CC0 applies.
+The two replaced icons are the [original plum PNG](https://github.com/Fey142/My-Garden-Planner/blob/0.6.0/references/fruit-icons/plum.png) and the [original autumn olive PNG from 0.6.0](https://github.com/Fey142/My-Garden-Planner/blob/0.6.0/references/fruit-icons/autumn-olive.png). Both originals retain CC0. Version 0.9.6 replaces them under the same filenames.
 
-This dedication does not extend to cultivar photographs, other artwork, application code, fonts, datasets, maps or books. Third-party rights remain unaffected. No endorsement is implied.
+## Later 61 icons — My Garden Planner Personal Use License 1.0
 
-[Official legal text](https://creativecommons.org/publicdomain/zero/1.0/legalcode.en)
+Starting with 0.9.6, the [project license](../../LICENSE) covers the author's rights in the following additional icons. This group includes Japanese rose hip, the 32 icons added in 0.9.2 and 28 icons introduced in 0.9.6 (red and yellow autumn olive, yellow Cornelian cherry, white, pink and blue grapes, four plum colors, three additional sweet cherry colors, pink blueberry, golden raspberry, white Nanking cherry, two additional colors each for gooseberries, kiwiberries and kiwis and three additional colors each for cherry plums and figs). The original Cornelian cherry and grape icons retain their CC0 dedication.
+
+`amla.png`, `argan.png`, `autumn-olive.png`, `autumn-olive-yellow.png`, `avocado.png`, `banana.png`, `bergamot.png`, `bitter-orange.png`, `black-raspberry.png`, `blueberry-pink.png`, `calamondin.png`, `caper.png`, `cas-guava.png`, `cherimoya.png`, `cherry-plum-gold.png`, `cherry-plum-purple.png`, `cherry-plum-red.png`, `citron.png`, `cloudberry.png`, `cornelian-cherry-yellow.png`, `date.png`, `dragonfruit.png`, `fig-brown.png`, `fig-gold.png`, `fig-green.png`, `flat-peach.png`, `gooseberry-gold.png`, `gooseberry-red.png`, `grape-blue.png`, `grape-pink.png`, `grape-white.png`, `jaboticaba.png`, `jambolan.png`, `japanese-rosehip.png`, `kiwi-gold.png`, `kiwi-red.png`, `kiwiberry-blush.png`, `kiwiberry-red.png`, `longan.png`, `lucuma.png`, `lychee.png`, `mango.png`, `nanking-cherry-white.png`, `papaya.png`, `pineapple.png`, `pitanga.png`, `plum.png`, `plum-green.png`, `plum-red.png`, `plum-yellow.png`, `pomelo.png`, `pricklypear.png`, `raspberry-gold.png`, `sapodilla.png`, `strawberry-guava.png`, `sweet-cherry-bicolor.png`, `sweet-cherry-dark.png`, `sweet-cherry-yellow.png`, `tamarillo.png`, `trifoliate-orange.png`, `whitesapote.png`
+
+Third-party rights remain unaffected. Use of these works does not imply endorsement.

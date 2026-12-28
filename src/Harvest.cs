@@ -7,6 +7,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 
 namespace Orchard
 {
@@ -70,6 +71,14 @@ namespace Orchard
         public readonly bool[] Planted=new bool[RipeningPeriod.Days];
         public readonly bool[] Planned=new bool[RipeningPeriod.Days];
         public readonly bool[] Overlap=new bool[RipeningPeriod.Days];
+        readonly bool[] membershipChange=new bool[RipeningPeriod.Days];
+        internal bool SamePlants(int from,int to)
+        {
+            if(from<0 || to<0) return false;
+            for(int i=Math.Min(from,to)+1;i<=Math.Max(from,to);i++)
+                if(membershipChange[i]) return false;
+            return true;
+        }
         public readonly string CountLabel;
 
         readonly Catalog catalog;
@@ -87,6 +96,8 @@ namespace Orchard
                 string variety=catalog.HarvestVarietyKey(tree);
                 if(variety!=null) varieties.Add(variety);
                 int start=period.Start, length=period.Length;
+                membershipChange[start]=true;
+                membershipChange[(start+length)%Active.Length]=true;
                 wraps|=period.End<start;
                 for(int i=0;i<length;i++) {
                     int day=(start+i)%Active.Length;
@@ -205,9 +216,11 @@ namespace Orchard
         {
             if(inspectedHarvest==null) return;
             if(selectedDay!=day) {
+                bool same=inspectedHarvest.SamePlants(selectedDay,day);
                 selectedDay=day;
                 PositionHarvestMarker();
-                ShowRipeningPlants(inspectedHarvest,day);
+                Text("SummaryDate").Text=Lang.Date(new DateTime(2000,1,1).AddDays(day));
+                if(!same) ShowRipeningPlants(inspectedHarvest,day);
             }
             if(pin && (day!=pinnedDay || !tableDayLocked)) {
                 tableDayLocked=true;
@@ -265,7 +278,7 @@ namespace Orchard
             expandedSpecies.UnionWith(view.Expanded);
             var planned=UI<CheckBox>("ShowPlannedHarvest");
             planned.IsChecked=!view.HidePlanned;
-            RoutedEventHandler filterChanged=(s,e)=>{ SaveHarvestView(); RenderHarvest(); };
+            RoutedEventHandler filterChanged=(s,e)=>{ AnimatePlannedSwitch(planned); SaveHarvestView(); RenderHarvest(); };
             planned.Checked+=filterChanged;
             planned.Unchecked+=filterChanged;
             Click("IndividualHarvest",()=>ChangeHarvestMode(HarvestMode.Individual));
@@ -403,6 +416,51 @@ namespace Orchard
             }
         }
 
+        static void AnimatePlannedSwitch(CheckBox toggle)
+        {
+            if(!toggle.IsVisible || toggle.Template==null) return;
+            toggle.ApplyTemplate();
+            var knob=toggle.Template.FindName("Knob",toggle) as FrameworkElement;
+            var rail=toggle.Template.FindName("ActiveTrack",toggle) as Border;
+            if(knob==null || rail==null) return;
+            var old=knob.RenderTransform.Value;
+            bool on=toggle.IsChecked==true;
+            double direction=on?1:-1;
+            // The template owns the final alignment, including startup and reduced motion.
+            if(!SystemParameters.ClientAreaAnimation) {
+                knob.RenderTransform=Transform.Identity;
+                rail.BeginAnimation(UIElement.OpacityProperty,null);
+                return;
+            }
+            double travel=rail.ActualWidth-knob.Width-knob.Margin.Left-knob.Margin.Right;
+            if(travel<=0) return;
+            var scale=new ScaleTransform();
+            var move=new TranslateTransform();
+            var group=new TransformGroup();
+            group.Children.Add(scale);
+            group.Children.Add(move);
+            knob.RenderTransform=group;
+            // Redirect from the current visual position even on a rapid reversal.
+            double start=old.OffsetX-direction*travel;
+            double strength=Math.Min(1,Math.Abs(start)/travel);
+            move.BeginAnimation(TranslateTransform.XProperty,SquashFrames(start,start*19/24,start*9/24,0,start/48,0));
+            scale.BeginAnimation(ScaleTransform.ScaleXProperty,SquashFrames(old.M11,1+.42*strength,1+.53*strength,1-.12*strength,1+.04*strength,1));
+            scale.BeginAnimation(ScaleTransform.ScaleYProperty,SquashFrames(old.M22,1-.12*strength,1-.15*strength,1+.09*strength,1-.02*strength,1));
+            double from=rail.GetAnimationBaseValue(UIElement.OpacityProperty).Equals(rail.Opacity) ? (on?0:1) : rail.Opacity;
+            rail.BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(from,on?1:0,TimeSpan.FromMilliseconds(190)){FillBehavior=FillBehavior.Stop});
+        }
+
+        static DoubleAnimationUsingKeyFrames SquashFrames(params double[] values)
+        {
+            var motion=new DoubleAnimationUsingKeyFrames {Duration=TimeSpan.FromMilliseconds(450),FillBehavior=FillBehavior.Stop};
+            double[] times={0,.17,.29,.48,.68,1};
+            for(int i=0;i<times.Length;i++)
+                motion.KeyFrames.Add(new SplineDoubleKeyFrame(values[i],KeyTime.FromPercent(times[i]),
+                    i<3 ? new KeySpline(.35,0,.68,.65) : new KeySpline(.2,.55,.42,1)));
+            motion.Freeze();
+            return motion;
+        }
+
         bool OnHarvest { get { return UI<ScrollViewer>("HarvestPage").Visibility==Visibility.Visible; } }
 
         void ShowHarvest(string revealId=null)
@@ -472,10 +530,17 @@ namespace Orchard
             }
             foreach(var tree in all.Where(t=>!t.Ripening.HasValue)) AddHarvestPlant(missing,tree,revealId);
             int count=withDates.Count;
-            int total=all.Count;
-            string entries=Lang.Code=="sl" ? (total%100==1?"vnosa":"vnosov") :
-                Lang.Code=="de" ? (total==1?"Eintrag":"Einträgen") : (total==1?"entry":"entries");
-            Text("HarvestCount").Text=Lang.T("With ripening period")+": "+count+Lang.T(" of ")+total+" "+entries;
+            // Reserve each field independently so neither digits nor plural forms shift adjacent words.
+            var alternate=includePlanned?eligible.Where(t=>t.Status=="Planted").ToList():eligible;
+            Text("HarvestPrefix").Text=Lang.T("With ripening period")+": ";
+            Text("HarvestDated").Text=count.ToString();
+            Text("AlternateDated").Text=alternate.Count(t=>t.Ripening.HasValue).ToString();
+            Text("HarvestOf").Text=Lang.T(" of ");
+            Text("HarvestTotal").Text=all.Count.ToString();
+            Text("AlternateTotal").Text=alternate.Count.ToString();
+            Text("HarvestEntries").Text=HarvestEntriesLabel(all.Count);
+            Text("AlternateEntries").Text=HarvestEntriesLabel(alternate.Count);
+            System.Windows.Automation.AutomationProperties.SetName(UI<StackPanel>("HarvestCount"),HarvestCountText());
             Text("UndatedCount").Text=missing.Children.Count.ToString(CultureInfo.InvariantCulture);
             Show("HarvestEmpty",count==0);
             Text("HarvestEmpty").Text=all.Count==0 && !includePlanned && eligible.Count>0
@@ -484,6 +549,19 @@ namespace Orchard
                 Lang.T("Edit a plant below to add its ripening period.");
             Show("UndatedEmpty",missing.Children.Count==0);
             if(missing.Children.Count>0) missing.Children.Insert(0,HarvestRow(null,false));
+        }
+
+        string HarvestCountText()
+        {
+            return Text("HarvestPrefix").Text+Text("HarvestDated").Text+Text("HarvestOf").Text+
+                Text("HarvestTotal").Text+Text("HarvestEntries").Text;
+        }
+
+        static string HarvestEntriesLabel(int total)
+        {
+            string entries=Lang.Code=="sl" ? (total%100==1?"vnosa":"vnosov") :
+                Lang.Code=="de" ? (total==1?"Eintrag":"Einträgen") : (total==1?"entry":"entries");
+            return " "+entries;
         }
 
         HarvestTimeline RenderSummary(HarvestGroup group)
@@ -501,7 +579,6 @@ namespace Orchard
 
         void ShowRipeningPlants(HarvestGroup group,int day)
         {
-            Text("SummaryDate").Text=Lang.Date(new DateTime(2000,1,1).AddDays(day));
             var items=UI<WrapPanel>("SummaryPlants");
             items.Children.Clear();
             if(!group.Active[day]) {

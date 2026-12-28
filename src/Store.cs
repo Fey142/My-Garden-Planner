@@ -17,6 +17,27 @@ namespace Orchard
         public double? E, N, Latitude, Longitude;
         public string Species="", Variety="", Rootstock="", Year="", Location="", Notes="", Status="Planted";
         public string VarietyDescription="";
+        // Keep the journal spelling for unchanged legacy plants, including backup exports.
+        // All views and filters work with the same current species in memory.
+        string originalKiwiSpecies;
+        internal void ResolveLegacyKiwi()
+        {
+            if(!Catalog.LegacyKiwiberry(Species,Variety)) return;
+            originalKiwiSpecies=Species;
+            Species="Kiwiberry";
+        }
+        internal Tree ForStorage()
+        {
+            if(originalKiwiSpecies==null || Species!="Kiwiberry" || !Catalog.LegacyKiwiberry(originalKiwiSpecies,Variety)) return this;
+            var copy=(Tree)MemberwiseClone();
+            copy.Species=originalKiwiSpecies;
+            return copy;
+        }
+        internal void PreserveLegacySpecies(Tree previous)
+        {
+            if(previous.Id==Id && previous.Species==Species && previous.Variety==Variety)
+                originalKiwiSpecies=previous.originalKiwiSpecies;
+        }
         public bool Archived;
         public string ArchiveDate,ArchiveReason;
         // Only the old preset codes are translated. User text may itself be "Other".
@@ -42,6 +63,16 @@ namespace Orchard
             return copy;
         }
         public string Title { get { return String.IsNullOrWhiteSpace(Variety) ? Species : Variety; } }
+        // Private search cache, never part of a journal or backup.
+        string noteSource, noteKey;
+        internal string SearchNotes()
+        {
+            if(Notes!=noteSource) {
+                noteKey=Catalog.Fold(Notes);
+                noteSource=Notes;
+            }
+            return noteKey;
+        }
         public string Subtitle { get { return String.Join("  ·  ", new[]{Variety.Length>0 ? Species : "", Location}.Where(x=>x.Length>0).DefaultIfEmpty(Status)); } }
         public bool Matches(string search)
         {
@@ -98,6 +129,23 @@ namespace Orchard
     {
         const int Limit=64*1024*1024;
         readonly string root, manifest, photos;
+
+        string PageFile(int id) { return Path.Combine(root,"pdf-page-"+id+".txt"); }
+        internal int LastPage(int id)
+        {
+            try {
+                int page;
+                string path=PageFile(id);
+                if(File.Exists(path) && Int32.TryParse(File.ReadAllText(path),out page) && page>0) return page;
+            } catch(IOException) {} catch(UnauthorizedAccessException) {}
+            return 1;
+        }
+        internal void SavePage(int id,int page)
+        {
+            if(page<1) return;
+            try { File.WriteAllText(PageFile(id),page.ToString()); }
+            catch(IOException) {} catch(UnauthorizedAccessException) {}
+        }
         readonly FileStream session;
         public List<Tree> Trees { get; private set; }
         internal List<MapBookmark> Bookmarks {get; private set;}
@@ -127,14 +175,29 @@ namespace Orchard
             root=Path.GetFullPath(folder);
             manifest=Path.Combine(root,"orchard.json");
             photos=Path.Combine(root,"Photos");
-            Directory.CreateDirectory(photos);
-            try { session=new FileStream(Path.Combine(root,"session.lock"),FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None,1,FileOptions.DeleteOnClose); }
-            catch(IOException) { throw new IOException(Lang.T("My Garden Planner may already be open. Close the other window and try again.")); }
+            try {
+                Directory.CreateDirectory(photos);
+                session=new FileStream(Path.Combine(root,"session.lock"),FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None,1,FileOptions.DeleteOnClose);
+            } catch(UnauthorizedAccessException) {
+                throw new UnauthorizedAccessException(Lang.T("Cannot write to the Data folder. Open the application from a writable folder.")+"\n"+root);
+            } catch(IOException ex) {
+                int code=ex.HResult & 0xffff;
+                if(code!=32 && code!=33) throw;
+                throw new IOException(Lang.T("My Garden Planner may already be open. Close the other window and try again."));
+            }
             try {
                 Trees=new List<Tree>();
                 Bookmarks=new List<MapBookmark>();
                 UserOptions=new List<UserOption>();
-                if(File.Exists(manifest)) using(var f=File.OpenRead(manifest)) {
+                // File.Exists also returns false for inaccessible paths and
+                // directories. Only a genuinely absent journal is an empty garden.
+                FileStream input;
+                try { input=File.OpenRead(manifest); }
+                catch(FileNotFoundException) { return; }
+                catch(UnauthorizedAccessException) {
+                    throw new UnauthorizedAccessException(Lang.T("Cannot read the garden file. Check its location and permissions.")+"\n"+manifest);
+                }
+                using(var f=input) {
                     try { var data=Read(f); Trees=data.Trees; UserOptions=data.UserOptions; Bookmarks=data.Bookmarks; }
                     catch(System.Runtime.Serialization.SerializationException) { NeedsRecovery=true; }
                     catch(System.Xml.XmlException) { NeedsRecovery=true; }
@@ -148,12 +211,13 @@ namespace Orchard
         public static bool ValidYear(string year) { return year!=null && (year=="" || Regex.IsMatch(year,@"\A[1-9][0-9]{3}\z")); }
         static void Validate(List<Tree> list)
         {
-            var ids=new HashSet<string>();
+            var ids=new HashSet<Guid>();
             if(list==null) throw new InvalidDataException(Lang.T("Missing plant list."));
             foreach(Tree t in list) {
                 Guid id;
-                if(t==null || !Guid.TryParseExact(t.Id,"N",out id) || !ids.Add(t.Id) ||
-                   t.E.HasValue!=t.N.HasValue || (t.E.HasValue && (!Finite(t.E.Value) || !Finite(t.N.Value))) ||
+                if(t==null || !Guid.TryParseExact(t.Id,"N",out id) || !ids.Add(id) ||
+                   t.E.HasValue!=t.N.HasValue || (t.E.HasValue && (!Finite(t.E.Value) || !Finite(t.N.Value) ||
+                       !MapProjection.OnWorldMap(MapProjection.Geographic(new System.Windows.Point(t.E.Value,t.N.Value))))) ||
                    t.Latitude.HasValue!=t.Longitude.HasValue ||
                    (t.Latitude.HasValue && (t.E.HasValue || !MapProjection.OnWorldMap(
                        new System.Windows.Point(t.Longitude.Value,t.Latitude.Value)))) ||
@@ -178,7 +242,10 @@ namespace Orchard
             if(obj.Bookmarks==null) obj.Bookmarks=new List<MapBookmark>();
             ValidateBookmarks(obj.Bookmarks);
             // Older orchards and backups do not have a per-plant description.
-            foreach(var tree in obj.Trees) if(tree.VarietyDescription==null) tree.VarietyDescription="";
+            foreach(var tree in obj.Trees) {
+                if(tree.VarietyDescription==null) tree.VarietyDescription="";
+                tree.ResolveLegacyKiwi();
+            }
             if(obj.UserOptions==null) {
                 // Older backups only record the choices still attached to saved plants.
                 obj.UserOptions=new List<UserOption>();
@@ -200,7 +267,7 @@ namespace Orchard
         }
         static void Write(Stream s,List<Tree> trees,List<UserOption> options,List<MapBookmark> bookmarks)
         {
-            new DataContractJsonSerializer(typeof(OrchardFile)).WriteObject(s,new OrchardFile{ Trees=trees,UserOptions=options,Bookmarks=bookmarks });
+            new DataContractJsonSerializer(typeof(OrchardFile)).WriteObject(s,new OrchardFile{ Trees=trees.Select(t=>t.ForStorage()).ToList(),UserOptions=options,Bookmarks=bookmarks });
         }
         static void Replace(string temp,string dest)
         {
@@ -246,7 +313,8 @@ namespace Orchard
             } catch(IOException) {} catch(UnauthorizedAccessException) {}
             return ColorPalette.DaylightBlaze;
         }
-        internal string LoadLanguage()
+        internal string LoadLanguage() { return LoadLanguage(root); }
+        internal static string LoadLanguage(string root)
         {
             try {
                 var file=new FileInfo(Path.Combine(root,"language.txt"));
@@ -379,7 +447,7 @@ namespace Orchard
         }
 
         // Copy selected files only on Save. Backups and imports use the same content checks.
-        string Import(Stream input,string extension,string expected,Dictionary<string,string> pending=null)
+        string Import(Stream input,string extension,string expected,Dictionary<string,string> pending=null,HashSet<string> created=null)
         {
             string tmp=Photo(Guid.NewGuid().ToString("N")+".tmp");
             try {
@@ -395,8 +463,12 @@ namespace Orchard
                 if(expected!=null && expected!=name) throw new InvalidDataException(Lang.T("A photo in this backup is damaged."));
                 Picture(tmp,240);
                 string target=Photo(name);
-                if(!File.Exists(target) || Hash(target)!=digest) {
-                    if(pending==null) Replace(tmp,target);
+                bool exists=File.Exists(target);
+                if(!exists || Hash(target)!=digest) {
+                    if(pending==null) {
+                        Replace(tmp,target);
+                        if(!exists && created!=null) created.Add(name);
+                    }
                     else {
                         // Defer all replacements until the ZIP and the safety copy are complete.
                         pending.Add(name,tmp);
@@ -414,23 +486,27 @@ namespace Orchard
             var added=new HashSet<string>();
             var existing=new HashSet<string>(Names(Trees));
             try {
-                tree.Photos=new List<string>();
+                // The caller can be editing the same instance that is in Trees.
+                // Keep its references intact until the manifest is committed.
+                var selected=new List<string>();
                 foreach(string path in paths) {
                     string name=Path.GetFileName(path);
                     if(!existing.Contains(name) || !String.Equals(path,Photo(name),StringComparison.OrdinalIgnoreCase)) {
                         string ext=Path.GetExtension(path).ToLowerInvariant();
                         if(ext==".jpeg") ext=".jpg";
                         if(!new[]{".jpg",".png",".gif",".bmp"}.Contains(ext)) throw new InvalidDataException(Lang.T("Choose a JPG, PNG, GIF or BMP photo."));
-                        using(var f=File.OpenRead(path)) name=Import(f,ext,null);
-                        if(!existing.Contains(name)) added.Add(name);
+                        using(var f=File.OpenRead(path)) name=Import(f,ext,null,created:added);
                     }
-                    if(!tree.Photos.Contains(name)) tree.Photos.Add(name);
+                    if(!selected.Contains(name)) selected.Add(name);
                 }
-                if(i<0) next.Add(tree); else next[i]=tree;
+                var candidate=tree.WithPhotos(selected);
+                if(i>=0) candidate.PreserveLegacySpecies(Trees[i]);
+                if(i<0) next.Add(candidate); else next[i]=candidate;
                 var options=new List<UserOption>(UserOptions);
                 Catalog.Remember(options,tree,i<0?null:Trees[i]);
                 Save(next,options);
-            } catch { foreach(string name in added) Cleanup(Photo(name)); throw; }
+                tree.Photos=selected;
+            } catch { foreach(string name in added.Except(existing)) Cleanup(Photo(name)); throw; }
         }
         internal bool RemoveSuggestion(Suggestion choice)
         {
@@ -448,6 +524,8 @@ namespace Orchard
         void WriteBackup(string file,Func<bool> confirmRecovery)
         {
             if(!file.EndsWith(".zip",StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException(Lang.T("Use a .zip file name."));
+            if(String.Equals(Path.GetFileName(file),AssetResources.PackName,StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException(Lang.T("This file name is reserved for application images. Choose a different backup name."));
             string temp=file+"."+Guid.NewGuid().ToString("N")+".tmp";
             try {
                 using(var stream=File.Create(temp))
@@ -491,6 +569,14 @@ namespace Orchard
                 OrchardFile next;
                 using(var stream=File.OpenRead(file))
                 using(var zip=new ZipArchive(stream,ZipArchiveMode.Read)) {
+                    // GetEntry silently picks the first duplicate. Reject ambiguous
+                    // journals and photos before staging any replacements.
+                    var entries=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                    foreach(var entry in zip.Entries)
+                        if((entry.FullName.Equals("orchard.json",StringComparison.OrdinalIgnoreCase) ||
+                            entry.FullName.StartsWith("Photos/",StringComparison.OrdinalIgnoreCase)) &&
+                            !entries.Add(entry.FullName))
+                            throw new InvalidDataException(Lang.T("This is not a valid My Garden Planner backup."));
                     var item=zip.GetEntry("orchard.json");
                     if(item==null || item.Length>Limit) throw new InvalidDataException(Lang.T("This is not a valid My Garden Planner backup."));
                     using(var s=item.Open()) next=Read(s);

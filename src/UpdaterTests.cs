@@ -27,6 +27,7 @@ namespace Orchard
             release.Prerelease=true;Check(!OrchardUpdater.IsNewer(release,"0.8.1"),"ignore prerelease");
             release.Prerelease=false;release.Draft=true;Check(!OrchardUpdater.IsNewer(release,"0.8.1"),"ignore draft");
             Check(OrchardUpdater.VersionOf("v1.0.0")==new Version(1,0,0)&&OrchardUpdater.VersionOf("1.0.0-beta")==null,"reject malformed and prerelease version");
+            Check(OrchardUpdater.VersionOf("0.9.9\n")==null,"reject trailing newline in a release tag");
             Check(OrchardUpdater.Quote(@"C:\My Orchard\")=="\"C:\\My Orchard\\\\\"","quote Windows folder with trailing separator");
             string sha=new string('a',64);
             Check(OrchardUpdater.ParseChecksum(sha+"  "+release.ZipName+"\r\n",release.ZipName)==sha,"parse exact SHA-256");
@@ -187,6 +188,9 @@ namespace Orchard
                 app.updateRelease=new OrchardRelease{Tag="99.0.0"};app.updateAvailable=true;app.updateStatus="Update available";
                 foreach(var language in new[]{"en","sl","de"}){
                     Lang.Code=language;app.ShowLanguage();app.RefreshUpdateStatus();
+                    Check(DownloadSize(391500)==(language=="en"?"391.5 kB":"391,5 kB") &&
+                        DownloadSize(1020000)==(language=="en"?"1.02 MB":"1,02 MB") && DownloadSize(700)=="700 B",
+                        "localized download sizes including small patches "+language);
                     Check((string)app.Btn("CheckUpdate").ToolTip==Lang.T("Check for updates"),"localized refresh tooltip "+language);
                     Check(app.UI<FrameworkElement>("UpdateBadge").Visibility==Visibility.Visible&&app.Btn("InstallUpdate").Visibility==Visibility.Visible&&app.Text("UpdateStatus").Text==Lang.T("Update available")+" v99.0.0","localized update badge "+language);
                 }

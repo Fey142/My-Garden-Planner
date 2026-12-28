@@ -15,7 +15,59 @@ namespace Orchard
     sealed partial class App
     {
         PdfDocument pdf;
-        int pdfPage, pdfSession;
+        int pdfPage, pdfSession, pdfBook;
+        bool loadingCovers;
+        // The extra grape appendix travels in the asset pack to preserve the
+        // portable updater's file list. An existing reference file still wins.
+        static string PdfPath(int year)
+        {
+            string path=Library.Document(year,AppDomain.CurrentDomain.BaseDirectory);
+            return year==202202 && !File.Exists(path) ? null : path;
+        }
+        static async Task<PdfDocument> LoadPdfDocument(string path)
+        {
+            if(path!=null) {
+                var file=await ReadPdfAsync(StorageFile.GetFileFromPathAsync(path));
+                return await ReadPdfAsync(PdfDocument.LoadFromFileAsync(file));
+            }
+            using(var source=AssetResources.Open("book-202202.pdf"))
+            using(var stream=new InMemoryRandomAccessStream()) {
+                if(source==null) throw new FileNotFoundException();
+                using(var reader=new BinaryReader(source))
+                using(var writer=new DataWriter(stream)) {
+                    writer.WriteBytes(reader.ReadBytes(checked((int)source.Length)));
+                    await ReadPdfAsync(writer.StoreAsync());
+                    writer.DetachStream();
+                }
+                stream.Seek(0);
+                return await ReadPdfAsync(PdfDocument.LoadFromStreamAsync(stream));
+            }
+        }
+        async void LoadCovers()
+        {
+            if(loadingCovers) return;
+            loadingCovers=true;
+            try {
+                foreach(int id in new[]{2026,2022,2018,2014,2010,1928,202202,1923}) {
+                    if(!UI<Grid>("LibraryPanel").IsVisible) break;
+                    var cover=UI<Image>("Cover"+id);
+                    if(cover.Source!=null) continue;
+                    string path=PdfPath(id);
+                    if(path!=null && !File.Exists(path)) continue;
+                    try {
+                        cover.Source=await Task.Run(async ()=>{
+                            var doc=await LoadPdfDocument(path);
+                            return await ReadPageImage(doc,0,320);
+                        });
+                    } catch(Exception) { /* A missing preview must not block other books. */ }
+                }
+            } finally { loadingCovers=false; }
+        }
+
+        void RememberPage()
+        {
+            if(pdf!=null && pdfPage>0 && pdfPage<=pdf.PageCount) db.SavePage(pdfBook,pdfPage);
+        }
         bool pdfRendering;
         double pdfZoom;
         bool pdfFullScreen;
@@ -49,6 +101,7 @@ namespace Orchard
         void SetupPdf()
         {
             SetupPdfSearch();
+            win.Closed+=(s,e)=>RememberPage();
             Click("ClosePdf",ClosePdf);
             Click("PdfFullScreen",TogglePdfFullScreen);
             UI<Grid>("PdfSurface").PreviewMouseWheel+=(s,e)=>{
@@ -88,9 +141,12 @@ namespace Orchard
             e.Handled=true;
         }
 
-        async void OpenPDF(int year,int page=1)
+        async void OpenPDF(int year,int page=0)
         {
             if(UI<Grid>("PdfPanel").Visibility==Visibility.Visible) return;
+            pdfBook=year;
+            pdfPage=0;
+            if(page==0) page=db.LastPage(year);
             int session=++pdfSession;
             pdfReturn=Keyboard.FocusedElement as UIElement;
             CloseSuggestions();
@@ -105,14 +161,12 @@ namespace Orchard
             Show("PdfPanel",true);
             Btn("ClosePdf").Focus();
             try {
-                string path=Library.Document(year,AppDomain.CurrentDomain.BaseDirectory);
-                if(!File.Exists(path)) {
+                string path=PdfPath(year);
+                if(path!=null && !File.Exists(path)) {
                     Text("PdfMessage").Text=Lang.T("PDF unavailable. Restore ")+Path.GetFileName(path)+Lang.T(" in the references folder.");
                     return;
                 }
-                var file=await ReadPdfAsync(StorageFile.GetFileFromPathAsync(path));
-                if(session!=pdfSession) return;
-                var document=await ReadPdfAsync(PdfDocument.LoadFromFileAsync(file));
+                var document=await LoadPdfDocument(path);
                 if(session!=pdfSession) return;
                 if(document.PageCount==0) throw new InvalidDataException();
                 var ratios=await Task.Run(()=>PageSizes(document));
@@ -221,13 +275,13 @@ namespace Orchard
             }
         }
 
-        static async Task<BitmapSource> ReadPageImage(PdfDocument document,int index)
+        static async Task<BitmapSource> ReadPageImage(PdfDocument document,int index,uint pixels=2600)
         {
             using(var page=document.GetPage((uint)index))
             using(var stream=new InMemoryRandomAccessStream()) {
                 var options=new PdfPageRenderOptions();
-                if(page.Size.Width>page.Size.Height) options.DestinationWidth=2600;
-                else options.DestinationHeight=2600;
+                if(page.Size.Width>page.Size.Height) options.DestinationWidth=pixels;
+                else options.DestinationHeight=pixels;
                 await RenderPdfAsync(page.RenderToStreamAsync(stream,options));
                 using(var reader=new DataReader(stream.GetInputStreamAt(0))) {
                     var bytes=new byte[checked((int)stream.Size)];
@@ -356,6 +410,7 @@ namespace Orchard
 
         void ClosePdf()
         {
+            RememberPage();
             if(pdfFullScreen) TogglePdfFullScreen();
             ++pdfSession;
             pdf=null;

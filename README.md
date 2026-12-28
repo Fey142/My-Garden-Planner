@@ -4,23 +4,23 @@
 ![Desktop: WPF](https://img.shields.io/badge/Desktop-WPF-512BD4)
 ![Storage: local](https://img.shields.io/badge/Storage-Local-356B42)
 
-**My Garden Planner (formerly My Orchard) is a free Windows desktop application for home growers and fruit enthusiasts.** Plan plantings, keep a record of each plant, and explore traditional and regional fruit cultivars. The orchard journal works offline without an account. The map displays satellite and aerial imagery online without an API key.
+**My Garden Planner (formerly My Orchard) is a Windows desktop application free for personal, noncommercial use by home growers and fruit enthusiasts.** Plan plantings, keep a record of each plant, and explore traditional and regional fruit cultivars. The orchard journal works offline without an account. The map displays satellite and aerial imagery online without an API key.
 
 [Wiki](https://github.com/Fey142/My-Garden-Planner/wiki) · [Plant archive](#plant-archive) · [Calendar](#calendar) · [Screenshots](#screenshots) · [Installation](#installation) · [Getting started](#getting-started) · [User guide](Instructions.txt) · [Catalog guide](Catalog/Instructions.txt) · [Catalog](#supported-fruit-species-and-cultivar-database) · [Contributing](#contributing)
 
-> **Latest release: [My Garden Planner 0.9.5](https://github.com/Fey142/My-Garden-Planner/releases/tag/0.9.5)** · [Changelog](CHANGELOG.md) · [Build from source](#build-and-run-from-source)
+> **Latest release: [My Garden Planner 0.9.6](https://github.com/Fey142/My-Garden-Planner/releases/tag/0.9.6)** · [Changelog](CHANGELOG.md) · [Build from source](#build-and-run-from-source)
 >
-> [Download the Windows ZIP](https://github.com/Fey142/My-Garden-Planner/releases/download/0.9.5/My-Garden-Planner-0.9.5-Windows.zip) · [SHA-256 checksum](https://github.com/Fey142/My-Garden-Planner/releases/download/0.9.5/SHA256SUMS.txt) · [Upgrade instructions](#windows-11-portable-app)
+> [Download the Windows ZIP](https://github.com/Fey142/My-Garden-Planner/releases/download/0.9.6/My-Garden-Planner-0.9.6-Windows.zip) · [SHA-256 checksum](https://github.com/Fey142/My-Garden-Planner/releases/download/0.9.6/SHA256SUMS.txt) · [Upgrade instructions](#windows-11-portable-app)
 >
-> Extract the ZIP to a writable folder and open **My Garden Planner.exe**. Original project code is [MIT licensed](LICENSE). [Third-party material](THIRD_PARTY_NOTICES.md) has separate terms. The [reference books](#reference-books) are included in the repository as separate PDFs.
+> Extract the ZIP to a writable folder and open **My Garden Planner.exe**. See [License](#license) for the terms of 0.9.6 and the earlier MIT grant. [Third-party material](THIRD_PARTY_NOTICES.md) has separate terms. The [reference books](#reference-books) are included in the repository as separate PDFs.
 
 [![Gala apple in My Garden Planner 0.9.2 in Charcoal Grove with a species illustration in the header and a separate cultivar photo](docs/screenshots/tree-details.png?v=0.9.2-en)](docs/screenshots/tree-details.png)
 
 *The Gala card in My Garden Planner 0.9.2, using the Charcoal Grove theme and fictional plant records. The archive and delete controls stay at the bottom of the card as you scroll.*
 
-**New in 0.9.5** · Find species and cultivars by name or synonym across all three languages, even without accents. Exact matches come first. Choose Peach or Nectarine and filter varieties by shape. Tap Pill Glide highlights selections and follows your Windows animation settings.
+**New in 0.9.6** · Search within a selected species, see cultivar colors on plant cards and browse the 2022 Slovenian grapevine appendix offline. The window adjusts to each monitor when you move it between screens.
 
-**Updating from 0.9.4?** Open **Settings → Updates**. The app checks for a smaller update containing only changed files and falls back to the full ZIP when needed. For a fresh installation or manual upgrade, use the Windows ZIP above. The Update ZIP is for the in-app updater only.
+**Updating from 0.9.5?** Read the [new license](#license) before upgrading. Open **Settings → Updates**. The app checks for a smaller update containing only changed files and falls back to the full ZIP when needed. For a fresh installation or manual upgrade, use the Windows ZIP above. The Update ZIP is for the in-app updater only.
 
 ## About My Garden Planner
 
@@ -32,10 +32,11 @@ The project has a particular interest in Slovenian and Central European fruit gr
 
 - Switch between **English**, **Slovenščina** and **Deutsch** in **Settings → Language**. The interface, all 105 species names and 5,388 translated cultivar summaries are available offline.
 - Plan the harvest with a [ripening calendar](#calendar) for individual plants, each species or the whole orchard.
-- Search plants by text, status and species. **All fruit species** lists species from active records, or from the archive when **Archived** is selected. **Add plant** and **Edit plant** still offer the full catalog.
+- The 105 fruit choices use 132 header illustrations and matching icons. For 616 entries across 13 fruit choices, the [artwork register](src/CultivarArtwork.tsv) selects the color variant for the cultivar.
+- Choose a species, then click the magnifying glass or press **Ctrl+F**. Search by cultivar, name or notes within the selected species and status. Press **Esc** once to clear the text and again to return to the species list. **All fruit species** lists species from active records, or from the archive when **Archived** is selected. **Add plant** and **Edit plant** still offer the full catalog.
 - Sort by species and variety, planting year or ripening time. The app remembers the last sort order.
 - Choose **Daylight Blaze**, **Mossy Midnight** or **Charcoal Grove** under **Settings → Color Palette**. These names stay in English in all three languages.
-- Browse and search the seven local reference books in the built-in PDF viewer.
+- Browse and search the eight local PDFs in the built-in PDF viewer.
 - Find cultivars and rootstocks by fruit species, including names with or without diacritics.
 - Read source-linked cultivar descriptions and view identified fruit photographs where available.
 - Identify documented female, male and combined flower types, explicitly uncertain classifications, and independently documented parthenocarpy. Grapevine offers an All, Table, Wine or Both use filter; all 60 cultivars from the Slovenian appendix include regional notes.
@@ -63,7 +64,7 @@ The [species catalog](Catalog/species.tsv) offers **105 choices in ten groups**.
 
 In Add plant and Edit plant, open the species list to see the number of choices in each group. Names are sorted alphabetically in the selected language. Typing searches all groups at once. The species picker shows the local name and the botanical name in italics. When a synonym matches instead, it appears on a third line.
 
-Browse the [catalog entries](Catalog/entries.tsv) and [sources](Catalog/sources.tsv). Coverage varies by species. Image-backed suggestions cite their individual source records. The catalog is incomplete; the [Pomology overlay](Catalog/pomology.tsv) adds a separately attributed CC BY-SA 4.0 comparison of 2,670 public fruit profiles across existing and 30 newly added species (1,992 additional cultivar choices, including two individually documented avocado cultivars). Trifoliate orange adds seven independently sourced selections as a separate species. Strawberry guava includes red and yellow forms; Cas guava is a separately attributed species rather than a cultivar. Grapevine combines 87 existing table grape choices and 45 new wine grape cultivars under the unchanged stored species key, with table, wine and dual-purpose filters and usage on plant cards. The supplied [Slovenian vine selection, Appendix 2](https://pisrs.si/api/datoteke/integracije/358406863) adds 42 distinct cultivars and documents all 60 listed cultivars by recommended or permitted region, bringing the grapevine catalogue to 174 choices. A comparison with the Sadika na dom assortment adds 15 further cultivars (189 choices total), with attributed descriptions, without duplicating five existing varieties. Search for **Crimson Seedless** under **Grapevine** using its alias `C 102-26`. The grape catalogue has 92 table-only, 86 wine-only and 11 dual-use choices. The Pomology overlay and grape-use table are embedded in the executable in portable releases for compatibility with the 0.9.1 updater; their editable source tables remain available in the repository.
+Browse the [catalog entries](Catalog/entries.tsv) and [sources](Catalog/sources.tsv). Coverage varies by species. Image-backed suggestions cite their individual source records. The catalog is incomplete; the [Pomology overlay](Catalog/pomology.tsv) adds a separately attributed CC BY-SA 4.0 comparison of 2,670 public fruit profiles across existing and 30 newly added species (1,992 additional cultivar choices, including two individually documented avocado cultivars). Trifoliate orange adds seven independently sourced selections as a separate species. Strawberry guava includes red and yellow forms; Cas guava is a separately attributed species rather than a cultivar. Grapevine combines 87 existing table grape choices and 45 new wine grape cultivars under the unchanged stored species key, with table, wine and dual-purpose filters and usage on plant cards. The [2022 Appendix 2](https://pisrs.si/api/datoteke/integracije/351458733) adds the synonym Sauvignon vert for Zeleni sauvignon. The offline viewer offers the 2022 appendix between the Slovenian fruit selections and historical references. Regional notes for each of the 60 cultivars open the page where its row starts. The supplied [Slovenian vine selection, Appendix 2](https://pisrs.si/api/datoteke/integracije/351458733) adds 42 distinct cultivars and documents all 60 listed cultivars by recommended or permitted region, bringing the grapevine catalogue to 174 choices. A comparison with the Sadika na dom assortment adds 15 further cultivars (189 choices total), with attributed descriptions, without duplicating five existing varieties. Search for **Crimson Seedless** under **Grapevine** using its alias `C 102-26`. The grape catalogue has 92 table-only, 86 wine-only and 11 dual-use choices. The Pomology overlay and grape-use table are embedded in the executable in portable releases for compatibility with the 0.9.1 updater; their editable source tables remain available in the repository.
 
 ### Finding a cultivar
 
@@ -102,7 +103,7 @@ The latest catalog review added 165 combinations across 20 previously covered sp
 - Martin Humek’s *Praktični sadjar* (1923) is a separate [historical reference](Catalog/Humek1923.tsv). Historical descriptions reflect their period.
 - **Pawpaw (Asimina triloba)** includes 29 cultivars selected from Slovenian and Central European nurseries and university references. The list is unranked. Search for Prima 1216, Sunflower or NC-1 to get started.
 - [Additional sources](Catalog/sources.tsv) extend the catalog beyond the Slovenian selections. [Variety details](Catalog/descriptions.tsv) retain source references so readers can compare editions.
-- The [cultivar photo register](Catalog/variety-photos.tsv) records the identity, author, source, and license for each linked photograph. Each catalog species has its own [AI-generated header illustration](Catalog/species-photos.tsv) created with ChatGPT in December 2026. A verified cultivar photo appears separately below the variety details when available. Hover over either image to see its source. Personal photos stay in **Photos**.
+- The [cultivar photo register](Catalog/variety-photos.tsv) records the identity, author, source, and license for each linked photograph. Each catalog species has its own [AI-generated header illustration](Catalog/species-photos.tsv) created with ChatGPT in December 2026. Autumn olive uses red fruit by default. Choose Amber or Fortunella (Pointilla Fortunella) to switch both the header and icon to yellow fruit. Cornelian cherry shows yellow fruit for Alosza, Flava, Jantarnyj, Nieżnyj and [Pervenets](https://up.lublin.pl/wp-content/uploads/2024/06/Cornelian-cherry-Cornus-mas-L..pdf#page=42). Grapevines use white, pink or blue artwork for [186 cultivars](src/CultivarArtwork.tsv), based on berry skin color. For example, [Gewürztraminer](https://www.plantgrape.fr/en/varieties/fruit-varieties/112) shows pink berries. Plums use purple, green, golden or red artwork. Sweet cherries use red, yellow, yellow with a red blush, or dark red. Unknown varieties and regional entries covering several colors keep the original species image. A verified cultivar photo appears separately below the variety details when available. Hover over either image to see its source. Personal photos stay in **Photos**.
 
 ## Orchard planning and visualization
 
@@ -182,9 +183,9 @@ The [Gala tree record](docs/screenshots/tree-details.png) uses a catalog photogr
 2. In File Explorer, right-click the ZIP and choose **Extract All**. Use a folder where you can save files.
 3. Open the extracted **My Garden Planner** folder and double-click **My Garden Planner.exe**.
 
-The version number appears beside **My Garden Planner** in the top bar. The portable app uses .NET Framework 4.8 or 4.8.1 with WPF on x64 Windows 11. The executable is unsigned. The WebView2 bridge is stored under Data; the updater may initially stage both DLLs beside the executable and moves the verified copies after startup. New CLSS downloads require the Microsoft Edge WebView2 Runtime. Your trees and personal photos are stored in the **Data** folder beside the executable. Export a backup before replacing or moving an existing installation. Reference books open offline inside My Garden Planner using the built-in Windows PDF renderer. Press **Ctrl + F** to search the current book. The search indexes in `Catalog/pdf-search-*.gz` are derived from the text layers of the seven PDFs and follow the same terms as the source books. If a PDF changes, update `references/books.csv`, run `python src/prepare-pdf-search.py` with `pypdfium2` installed and rebuild. Normal builds use the prepared indexes.
+The version number appears beside **My Garden Planner** in the top bar. The portable app uses .NET Framework 4.8 or 4.8.1 with WPF on x64 Windows 11. The executable is unsigned. The WebView2 bridge is stored under Data; the updater may initially stage both DLLs beside the executable and moves the verified copies after startup. New CLSS downloads require the Microsoft Edge WebView2 Runtime. Your trees and personal photos are stored in the **Data** folder beside the executable. Export a backup before replacing or moving an existing installation. Reference books open offline inside My Garden Planner using the built-in Windows PDF renderer. Press **Ctrl + F** to search the current book. The search indexes in `Catalog/pdf-search-*.gz` are derived from the text layers of the eight PDFs and follow the same terms as the source books. If a PDF changes, update `references/books.csv`, run `python src/prepare-pdf-search.py` with `pypdfium2` installed and rebuild. Normal builds use the prepared indexes.
 
-**Upgrading from 0.9.0 or earlier** — Install 0.9.5 manually (or use 0.9.1 as an intermediate upgrade). Older installers check downloads against the previous GitHub repository address.
+**Upgrading from 0.9.0 or earlier** — Install 0.9.6 manually (or use 0.9.1 as an intermediate upgrade). Older installers check downloads against the previous GitHub repository address.
 
 1. Export a ZIP with **Backups → Export backup** and close the old app. Save any custom catalog files separately.
 2. Extract the new Windows ZIP into a separate writable folder and run **My Garden Planner.exe**.
@@ -194,7 +195,7 @@ The version number appears beside **My Garden Planner** in the top bar. The port
 
 ### Reference books
 
-The repository includes seven compressed PDFs in [references](references/). Keep this folder beside **My Garden Planner.exe** to open the books offline. If your portable ZIP lacks the books, copy the folder from the source checkout. See [books.csv](references/books.csv) for the compressed edition of each file. The manifest gives the exact filenames, byte sizes, and SHA-256 hashes. These files are optional. The program opens individual books from the references folder without rebuilding. Catalog suggestions, descriptions, photos and other features work without the books.
+The repository includes eight PDFs in [references](references/). The portable app keeps seven of them in the **references** folder beside **My Garden Planner.exe**. It reads *Trsni izbor 2022* from the asset pack when the separate PDF is absent. This preserves the package layout expected by the 0.9.5 updater. To restore missing books, copy the corresponding PDFs from the source checkout. [books.csv](references/books.csv) lists filenames, byte sizes and SHA-256 hashes. Catalog suggestions, descriptions and photos work without the separate books.
 
 Consult the [edition guide](Catalog/Sadni-izbor.md), [source register](Catalog/sources.tsv), and [Praktični sadjar at dLib](https://dlib.si/details/URN%3ANBN%3ASI%3ADOC-USN4KIMJ) for bibliographic information. A different scan of the same book may have a different hash or pagination.
 
@@ -329,14 +330,16 @@ The app stores images and offline search indexes in **Data/My Orchard.assets.zip
 
 ## Preparing update packages
 
+These steps are for the maintainer and private testing. Public distribution requires [written permission](LICENSE).
+
 Build the executable from a clean checkout without private location settings. The branded ZIP and the in-app updater use [one distribution file list](src/distribution-files.txt). From the repository root, provide an empty output folder.
 
 ```powershell
 git fetch --tags
-.\src\build-distribution.ps1 -Version 0.9.5 -OutputDirectory .\release
+.\src\build-distribution.ps1 -Version 0.9.6 -OutputDirectory .\release
 ```
 
-Use the target version in place of 0.9.5. The script selects the highest earlier stable version tag. Before building, check that it matches the last published release and put that release’s full Windows ZIP and SHA256SUMS.txt in `dist/<base>/`. For an offline checkout, specify `-BaseVersion` and optionally `-BaseZip` with the checksum file beside it. Packaging stops if the base cannot be verified or the update is not smaller.
+Use the target version in place of 0.9.6. The script selects the highest earlier stable version tag. Before building, check that it matches the last published release and put that release’s full Windows ZIP and SHA256SUMS.txt in `dist/<base>/`. For an offline checkout, specify `-BaseVersion` and optionally `-BaseZip` with the checksum file beside it. Packaging stops if the base cannot be verified or the update is not smaller.
 
 Attach all three files to the same draft GitHub release before publishing it.
 
@@ -365,10 +368,16 @@ The tests use temporary orchard records and separate processes to exercise persi
 
 ## License
 
-Original My Garden Planner code is licensed under the [MIT License](LICENSE), copyright 2026 Miha Katnik. The grant excludes datasets, photographs, icons, reference works, and third-party material. See [Third-party notices](THIRD_PARTY_NOTICES.md) before redistribution.
+Starting with **0.9.6**, the [My Garden Planner Personal Use License 1.0](LICENSE) covers the application, source code, documentation, Wiki and protected original catalog content. Copyright © 2026 Miha Katnik. The source is available for inspection and private modification.
 
-The [original 73 fruit icons and their preview sheet](references/fruit-icons/LICENSE.md) are offered under [CC0 1.0 Universal](CC0-1.0.txt) to the extent permitted by law.
+- **For your own garden**, you may install the app, build a private copy, make backups and restore your journal for free. Your own entries, photos and locations remain yours.
+- **To contribute**, you may fork the project on GitHub and submit improvements under the [contribution terms](CONTRIBUTING.md). Share the official release link with other growers.
+- **For commercial or organizational use, redistribution, rebranding or reuse of protected content in another product**, [request written permission](https://github.com/Fey142/My-Garden-Planner/issues/new) from Miha Katnik first. Keep copyright and attribution notices intact.
 
-Third-party material has separate terms. Consult the [photo register](Catalog/variety-photos.tsv) for attribution and license links, including [National Fruit Collection](https://nationalfruitcollection.org.uk/) material under the Open Government Licence and images under various Creative Commons licenses. Preserve required credits and comply with the applicable terms for adaptations.
+The [MIT grant in 0.9.5](https://github.com/Fey142/My-Garden-Planner/blob/0.9.5/LICENSE) continues to apply to code previously offered under it. Separate rights also apply to individual components.
+
+The [fruit icon register](references/fruit-icons/LICENSE.md) identifies 73 original project icons and their preview sheet under [CC0 1.0](CC0-1.0.txt). The 46 later icons, including the new fruit color variants, fall under the personal use license to the extent of the author's rights. The application name and logo have separate branding terms in section 4 of the license.
+
+The Pomology overlay, its translations and adaptations retain [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). See [third-party notices](THIRD_PARTY_NOTICES.md) for other materials. Consult the [photo register](Catalog/variety-photos.tsv) for attribution and license links, including [National Fruit Collection](https://nationalfruitcollection.org.uk/) material under the Open Government Licence and images under various Creative Commons licenses. Preserve required credits and comply with the applicable terms for adaptations.
 
 Redistribution rights for the reference books and compiled datasets still require review. Access to a source document does not establish permission to redistribute it.

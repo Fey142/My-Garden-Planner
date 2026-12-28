@@ -4,7 +4,7 @@ Home growers, pomologists, photographers and developers are welcome. A well-sour
 
 ## Start with a small, verifiable change
 
-Check existing issues and the [roadmap](ROADMAP.md). Use the bug form for incorrect behavior or catalog errors, and the feature form for proposals. Discuss large imports and changes to storage or backup formats before investing time in implementation. Follow [SECURITY.md](SECURITY.md) for private reports.
+Check existing issues and the [roadmap](ROADMAP.md). Use the [issue chooser](https://github.com/Fey142/My-Garden-Planner/issues/new/choose) for bugs, catalog corrections and feature requests. Discuss large imports and changes to storage or backup formats before investing time in implementation. [Report vulnerabilities privately](https://github.com/Fey142/My-Garden-Planner/security/advisories/new) and follow [SECURITY.md](SECURITY.md).
 
 ### Cultivars and rootstocks
 
@@ -14,13 +14,19 @@ Check existing issues and the [roadmap](ROADMAP.md). Use the bug form for incorr
 4. Summarize documented traits in your own words. Keep historical observations distinct from modern recommendations. Do not infer rootstock compatibility from a suggestion.
 5. Preserve UTF-8 TSV headers, delimiters and foreign keys. Check the resulting suggestion under the correct species, by alias and without diacritics.
 
+### Names, descriptions and translations
+
+Keep the stored species and cultivar identifiers stable across languages. Use documented local names in English, Slovenian and German. Retain the original name if a local form is unverified. Test accented and unaccented searches in all three languages and confirm that language changes preserve saved entries.
+
+For descriptions, cite the source for each proposed trait and identify the region where growing or ripening conditions were observed. Keep missing facts blank and flag disagreements. Check that translations preserve dates, units and uncertainty. For peach and nectarine shape corrections, cite evidence in the [shape register](Catalog/peach-shapes.tsv). Unresolved entries stay under **All**.
+
 ### Photographs and reference material
 
 Start with a source link. Include a confirmed cultivar identification, creator, stable source, license and version, evidence of reuse rights, and details of changes. Follow the [photo register](Catalog/variety-photos.tsv) and [third-party notices](THIRD_PARTY_NOTICES.md). Remove private location metadata before submission while preserving required credits. Avoid uploading entire books, private orchards, or unverified downloads.
 
 ## Code and documentation
 
-1. Create a topic branch from `main`. Follow the [build instructions](README.md#installation) in a writable, isolated checkout. PDFs are optional.
+1. Create a topic branch from `main`. Follow the [build instructions](README.md#build-and-run-from-source) in a writable, isolated checkout. PDFs are optional.
 2. Keep the desktop application usable offline. Follow existing C# and WPF conventions and the compiler used by [build.ps1](src/build.ps1). Avoid unrelated generated files.
 3. For code or data changes run the following from the project root.
 
@@ -30,9 +36,13 @@ git diff --check
 git status --short --untracked-files=all
 ```
 
-The test harness uses temporary records and can generate a synthetic map. For changes to persistence, verify save, restart and backup recovery with fictional data. For documentation changes, check links and examples. State what you tested and any checks you could not run.
+   The test harness uses temporary records and can generate a synthetic map. For changes to persistence, verify save, restart and backup recovery with fictional data. For updater changes, test both a compatible incremental upgrade and fallback to the full package. For interface changes, check all three languages, narrow windows and Windows with animations disabled. For documentation changes, check links and examples. State what you tested and any checks you could not run.
 
 4. Review the [path allow-list](.gitignore). Add only the paths needed for your change. Check the staged diff and commit email for sensitive information before sharing.
 5. Open a focused pull request describing the problem, solution, evidence, testing and any rights implications. Use synthetic examples in screenshots.
 
-By contributing original code you agree to offer it under the [project MIT license](LICENSE). Only submit work you have the right to share. Identify separate terms for data, imagery, text and dependencies. Keep secrets, location files, personal records, ZIPs, PDFs and executables out of contributions.
+## Contribution terms
+
+Under section 6 of the [My Garden Planner Personal Use License 1.0](LICENSE), you may use a GitHub fork to prepare and submit changes to this project. You keep ownership of your original contribution and allow the maintainer to adapt, distribute and sublicense it as part of the project under those terms. Describe separately licensed material and include its source and required notices. Submit only work you have the right to share.
+
+For a separate distribution, commercial use or another permission request, [contact Miha Katnik](https://github.com/Fey142/My-Garden-Planner/issues/new). Keep secrets, location files, personal records, ZIPs, PDFs and executables out of public submissions.

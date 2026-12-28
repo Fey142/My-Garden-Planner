@@ -5,8 +5,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        Check ROADMAP.md and existing issues first. Use fictional examples.
-        Keep personal data and private maps out of this form. Follow SECURITY.md for vulnerabilities.
+        Check the [roadmap](https://github.com/Fey142/My-Garden-Planner/blob/main/ROADMAP.md) and existing issues first.
+        Use fictional examples. Keep personal data and private maps out of this form.
+        [Report vulnerabilities privately](https://github.com/Fey142/My-Garden-Planner/security/advisories/new).
   - type: textarea
     id: problem
     attributes:
@@ -29,4 +30,4 @@ body:
     id: considerations
     attributes:
       label: Offline use, privacy and source material
-      description: Mention any effects on local data. Link public sources and reuse terms for proposed catalog additions.
+      description: Describe any effect on offline use, existing journals, backups or translations. For catalog corrections use the dedicated form.
