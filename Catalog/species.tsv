@@ -104,3 +104,5 @@ Trifoliate orange	Trilistni citronovec|Trolistna divja pomaranča|Trolistni citr
 Black raspberry	Črna malina|Black raspberry|Blackcap raspberry|Schwarze Himbeere|Rubus occidentalis	Berries	black-raspberry	Purple raspberry|Vijolična malina|Purpurhimbeere|Rubus × neglectus	black-raspberry	false	Rubus occidentalis|Rubus × neglectus
 Strawberry guava	Jagodna guava|Cattley guava|Cherry guava|Purple guava|Rdeča guava|Erdbeerguave|Psidium cattleyanum|Psidium cattleianum	Guavas and relatives	strawberry-guava	Lemon guava|Yellow strawberry guava|Rumena jagodna guava	strawberry-guava	true	Psidium cattleyanum|Psidium cattleianum
 Cas guava	Kostariška guava|Kostarika guava|Cas|Costa Rican guava|Costa Rica guava|Sour guava|Kisla guava|Costa-Rica-Guave|Psidium friedrichsthalianum	Guavas and relatives	cas-guava		cas-guava	true	Psidium friedrichsthalianum
+Kousa dogwood	Japonski dren|Japanischer Blumenhartriegel|Japanese dogwood|Cornus kousa	Stone fruit	kousa-dogwood		kousa-dogwood	false	Cornus kousa
+Arctic kiwi	Sibirski kivi|Buntblättriger Strahlengriffel|Arctic beauty kiwi|Actinidia kolomikta	Fruit vines	arctic-kiwi		arctic-kiwi	false	Actinidia kolomikta

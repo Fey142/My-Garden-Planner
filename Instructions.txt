@@ -1,4 +1,4 @@
-My Garden Planner 0.9.6 for Windows 11
+My Garden Planner 0.9.7 for Windows 11
 
 Personal use from version 0.9.6
 Read LICENSE before installing or upgrading. You may use My Garden Planner
@@ -14,8 +14,13 @@ without installing it, connecting to the internet, or signing in. Keep it
 in a folder where you have permission to save files. Keep
 Catalog and references beside the executable. WebView2 bridge DLLs are stored in Data after first start; incoming releases can stage them beside the EXE. The app stores My Orchard.assets.zip under Data after first start; it contains offline images and search indexes and is excluded from journal backups. A new release may initially place it beside the EXE for compatibility.
 
+Replacing the original 0.9.7 if already installed
+Download and extract the corrected full 0.9.7 ZIP manually: the unchanged
+version number means the updater will not offer it as a new release. Follow
+the backup and restore steps below to preserve your personal records.
+
 Upgrading from 0.9.0 or earlier
-Install 0.9.6 manually (or 0.9.1 as an intermediate step). Older versions check downloads against the
+Install 0.9.7 manually (or 0.9.1 as an intermediate step). Older versions check downloads against the
 previous GitHub repository address. Use Backups > Export backup in
 the old app, then close it. Save any custom catalog files separately.
 Extract the new ZIP to a separate writable folder. Open My Garden
@@ -74,7 +79,7 @@ Adding and editing plants
   press Shift+Delete. Confirm to remove only the suggestion. Existing
   plant records and built-in choices are unchanged.
 • Variety and Rootstock suggestions depend on the selected fruit species.
-  For documented kiwi, kiwiberry, sea buckthorn, pistachio, carob, persimmon
+  For documented kiwi, kiwiberry, Arctic kiwi, sea buckthorn, pistachio, carob, persimmon
   and grapevine cultivars, a small blue ♂, rose ♀ or two-color ⚥ appears beside the
   name. A question mark indicates uncertain or unknown sex; P marks
   documented parthenocarpy, independently of sex. Hover for localization.
@@ -82,6 +87,10 @@ Adding and editing plants
   do not indicate graft compatibility. Rootstock is hidden for some species,
   including currants and cranberries. Hidden rootstocks are not saved.
 • Choose Own roots (ungrafted) for a plant growing on its own roots.
+• Use × to clear the species, variety or rootstock. Reopening a dropdown
+  keeps the current search text and shows matching choices.
+• Select the book beside Variety details to view sources. Catalog photos
+  appear as soon as you select a variety. Only personal photos can be removed.
 • Click the pencil beside Variety details to edit a personal description
   for this plant. The editor starts with the reference text when available.
   Close it with the pencil to preview your changes. Clear your text to
@@ -90,8 +99,8 @@ Adding and editing plants
   This fills in Rootstock when visible. Choosing another variety clears
   only the automatic value. A manually selected rootstock is kept.
 • Open Planting Date and choose a year. Optionally add a month and day.
-  Select Confirm at any stage or leave the date blank. Use Clear to remove
-  a date.
+  Select Confirm at any stage or leave the date blank. Use × beside the
+  date field to clear the date without opening the picker.
 • Type part of a name or synonym. For example, choose Apple and type
   cigancica to find Rdeči jesenski kalvil. Click the arrow in the field
   or press Alt+Down to see the full list. Use Up and Down to move through
@@ -123,7 +132,7 @@ Ripening period
   The saved period is visible on the plant card.
 • Select Start to change the first day or End to adjust the last day.
   Choose Confirm to keep the range in the form. Cancel or Esc discards
-  changes in the picker. Clear removes the range from the form.
+  changes in the picker. Use × beside the ripening period to clear it.
   Save the plant to apply your changes.
 
 Calendar
@@ -181,7 +190,7 @@ Finding plants and varieties
   you save the plant or cancel the new entry.
 
 Plant card images
-There are 132 AI-generated headers for 105 fruit choices (ChatGPT, December 2026).
+There are 134 AI-generated headers for 107 fruit choices (ChatGPT, December 2026).
 Flat peaches have a separate illustration. Autumn olive shows red fruit
 by default. Amber and Fortunella (Pointilla Fortunella) use a yellow
 header and icon. Cornelian cherry shows yellow fruit for Alosza, Flava,

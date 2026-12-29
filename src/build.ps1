@@ -51,6 +51,7 @@ try {
         if (!(Test-Path $dest) -or (Get-FileHash $dest).Hash -ne (Get-FileHash $dll).Hash) { Copy-Item -LiteralPath $dll -Destination $dest }
     }
     $flags += "/r:$core",'/r:System.Drawing.dll','/win32manifest:app.manifest'
+    $sources += "/resource:$core,Pinned.WebView2.Core.dll"
     $sources += 'Pof.cs','ClssViewer.cs','PofMap.cs','SelectionGlide.cs','SortMenuMotion.cs','PlantToolbar.cs'
     $sources += '/resource:..\Catalog\selection.tsv,selection.tsv'
     $sources += 'Map.cs','MapProjection.cs','OnlineMap.cs','MapTiles.cs','MapLoading.cs','AutoMaps.cs','PlaceSearch.cs','MapNavigation.cs','Updater.cs','UpdaterPatch.cs','/resource:MapRegions.tsv,MapRegions.tsv'
@@ -72,6 +73,8 @@ try {
         Add-OrchardAsset "pdf-search-$year.gz" "..\Catalog\pdf-search-$year.gz"
     }
     $sources += 'VarietyDetails.cs','/resource:..\Catalog\descriptions.tsv,descriptions.tsv','/resource:..\Catalog\variety-details.tsv,variety-details.tsv'
+    $sources += 'ResearchDescriptions.cs','ResearchTraitView.cs','CatalogTraits.cs','/resource:ResearchSources.tsv,ResearchSources.tsv',
+        '/resource:ResearchDescriptions.tsv,ResearchDescriptions.tsv','/resource:ResearchTraits.tsv,ResearchTraits.tsv'
     $sources += 'VarietyPhoto.cs','/resource:..\Catalog\variety-photos.tsv,variety-photos.tsv'
     $sources += '/resource:CultivarOrigins.tsv,CultivarOrigins.tsv'
     $sources += '/resource:..\Catalog\species-photos.tsv,species-photos.tsv','/resource:CultivarArtwork.tsv,CultivarArtwork.tsv'
@@ -88,6 +91,10 @@ try {
     }
     $species += $variantImages
     $species += [PSCustomObject]@{Name='Flat peach'; SpeciesId='flat-peach'}
+    # Male flowers follow the catalog's pollinator flag independently of fruit colors.
+    $species += [PSCustomObject]@{Name='Kiwi'; SpeciesId='kiwi-male'}
+    $species += [PSCustomObject]@{Name='Kiwiberry'; SpeciesId='kiwiberry-male'}
+    $species += [PSCustomObject]@{Name='Arctic kiwi'; SpeciesId='arctic-kiwi-male'}
     if ($images.Count -ne $species.Count -or ($species.SpeciesId | Sort-Object -Unique).Count -ne $species.Count) {
         throw 'Expected one image per unique catalog species ID.'
     }
@@ -155,6 +162,32 @@ try {
         if($WebViewSmoke){
             & .\Test.exe --webview-bridge-smoke $testdir
             if($LASTEXITCODE){throw 'WebView2 smoke test failed.'}
+            # Reproduce Explorer extraction of an internet ZIP in an isolated fixture.
+            # Packaged DLLs initially sit beside the EXE, before first-run relocation.
+            $fixture=Join-Path $env:TEMP ('MyOrchard-MOTW-'+[guid]::NewGuid().ToString('N'))
+            [IO.Directory]::CreateDirectory($fixture)|Out-Null
+            try {
+                Copy-Item -LiteralPath 'Test.exe' -Destination $fixture
+                foreach($name in 'Microsoft.Web.WebView2.Core.dll','WebView2Loader.dll') {
+                    $dest=Join-Path $fixture $name
+                    Copy-Item -LiteralPath (Join-Path $bridgeDir $name) -Destination $dest
+                    Set-Content -LiteralPath $dest -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3"
+                }
+                if(!$LegacyEmbedded){Copy-Item -LiteralPath $assetPack -Destination $fixture}
+                & (Join-Path $fixture 'Test.exe') --webview-marked-bridge-smoke (Join-Path $fixture 'webview')
+                if($LASTEXITCODE){throw 'Download-marked WebView2 smoke test failed.'}
+            } finally {
+                $actual=(Resolve-Path -LiteralPath $fixture).Path
+                $temp=(Resolve-Path -LiteralPath $env:TEMP).Path.TrimEnd('\')+'\'
+                if($actual.StartsWith($temp,[StringComparison]::OrdinalIgnoreCase) -and (Split-Path $actual -Leaf) -match '^MyOrchard-MOTW-[0-9a-f]{32}$') {
+                    # WebView child processes can hold the disposable profile briefly after exit.
+                    for($i=0;$i -lt 12 -and (Test-Path -LiteralPath $actual);$i++) {
+                        Remove-Item -LiteralPath $actual -Recurse -Force -ErrorAction SilentlyContinue
+                        if(Test-Path -LiteralPath $actual){Start-Sleep -Milliseconds 500}
+                    }
+                    if(Test-Path -LiteralPath $actual){Write-Warning 'Temporary WebView fixture is still closing.'}
+                }
+            }
         }else{
         & .\Test.exe create $testdir
         if ($LASTEXITCODE) { throw 'Create failed.' }

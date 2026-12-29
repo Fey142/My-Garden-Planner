@@ -90,6 +90,9 @@ UiRipeningTime	Ripening time	Čas zorenja
 UiAllFruitSpecies	All fruit species	Vse sadne vrste
 UiFilterByFruitSpecies	Filter by fruit species	Filtriraj po sadni vrsti
 UiClearSpeciesFilter	Clear species filter	Počisti filter sadnih vrst
+-	Clear fruit species	Počisti sadno vrsto
+-	Clear variety	Počisti sorto
+-	Clear rootstock	Počisti podlago
 UiAll	All	Vse
 UiPlanted	Planted	Posajene
 UiPlanned	Planned	Načrtovane
@@ -319,6 +322,9 @@ UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	Odpri PDF Praktični
 UiVarietyDetails	Variety details	Podatki o sorti
 -	No description available in the references	V virih ni opisa sorte
 -	Open source	Odpri vir
+-	Research summary	Raziskovalni povzetek
+-	Extended research summary	Razširjeni raziskovalni povzetek
+-	Catalog references	Kataloški viri
 -	Could not open this source in your browser.	Vira ni bilo mogoče odpreti v brskalniku.
 -	Earlier references	Starejši viri
 UiCultivarPhoto	Cultivar photo	Fotografija sorte
@@ -524,3 +530,28 @@ UiClassic	Classic	Klasične
 UiFlat	Flat	Ploščate
 -	Flat nectarine	Ploščata nektarina
 -	Flat peach	Ploščata breskev
+fruit.kousa-dogwood	Kousa dogwood	Japonski dren
+fruit.arctic-kiwi	Arctic kiwi	Sibirski kivi
+-	Earlier descriptions	Starejši opisi
+-	Origin and growth	Poreklo in rast
+-	Fruit characteristics	Značilnosti ploda
+-	Ripening, resistance and uses	Zorenje, odpornost in uporaba
+-	Origin	Izvor
+-	Pedigree	Rodovnik
+-	Growth / vigour	Rast / bujnost
+-	Pollination	Opraševanje
+-	Fruit size	Velikost ploda
+-	Fruit shape	Oblika ploda
+-	Fruit colour	Barva plodov
+-	Flesh	Meso
+-	Taste / aroma	Okus / aroma
+-	Flowering	Cvetenje
+-	Picking time	Čas obiranja
+-	Disease resistance	Odpornost proti boleznim
+-	Cold hardiness	Odpornost proti mrazu
+-	Storage	Skladiščenje
+-	Uses	Uporaba
+-	No verified data	Ni potrjenega podatka
+-	UK collection	britanska zbirka
+UiClearPlantingDate	Clear planting date	Počisti datum sajenja
+UiClearRipeningPeriod	Clear ripening period	Počisti obdobje zorenja

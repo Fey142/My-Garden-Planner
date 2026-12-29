@@ -8,19 +8,19 @@
 
 [Wiki](https://github.com/Fey142/My-Garden-Planner/wiki) · [Plant archive](#plant-archive) · [Calendar](#calendar) · [Screenshots](#screenshots) · [Installation](#installation) · [Getting started](#getting-started) · [User guide](Instructions.txt) · [Catalog guide](Catalog/Instructions.txt) · [Catalog](#supported-fruit-species-and-cultivar-database) · [Contributing](#contributing)
 
-> **Latest release: [My Garden Planner 0.9.6](https://github.com/Fey142/My-Garden-Planner/releases/tag/0.9.6)** · [Changelog](CHANGELOG.md) · [Build from source](#build-and-run-from-source)
+> **Latest release: [My Garden Planner 0.9.7](https://github.com/Fey142/My-Garden-Planner/releases/tag/0.9.7)** · [Changelog](CHANGELOG.md) · [Build from source](#build-and-run-from-source)
 >
-> [Download the Windows ZIP](https://github.com/Fey142/My-Garden-Planner/releases/download/0.9.6/My-Garden-Planner-0.9.6-Windows.zip) · [SHA-256 checksum](https://github.com/Fey142/My-Garden-Planner/releases/download/0.9.6/SHA256SUMS.txt) · [Upgrade instructions](#windows-11-portable-app)
+> [Download the Windows ZIP](https://github.com/Fey142/My-Garden-Planner/releases/download/0.9.7/My-Garden-Planner-0.9.7-Windows.zip) · [SHA-256 checksum](https://github.com/Fey142/My-Garden-Planner/releases/download/0.9.7/SHA256SUMS.txt) · [Upgrade instructions](#windows-11-portable-app)
 >
-> Extract the ZIP to a writable folder and open **My Garden Planner.exe**. See [License](#license) for the terms of 0.9.6 and the earlier MIT grant. [Third-party material](THIRD_PARTY_NOTICES.md) has separate terms. The [reference books](#reference-books) are included in the repository as separate PDFs.
+> Extract the ZIP to a writable folder and open **My Garden Planner.exe**. See [License](#license) for the terms of 0.9.6 onward and the earlier MIT grant. [Third-party material](THIRD_PARTY_NOTICES.md) has separate terms. The [reference books](#reference-books) are included in the repository as separate PDFs.
 
 [![Gala apple in My Garden Planner 0.9.2 in Charcoal Grove with a species illustration in the header and a separate cultivar photo](docs/screenshots/tree-details.png?v=0.9.2-en)](docs/screenshots/tree-details.png)
 
 *The Gala card in My Garden Planner 0.9.2, using the Charcoal Grove theme and fictional plant records. The archive and delete controls stay at the bottom of the card as you scroll.*
 
-**New in 0.9.6** · Search within a selected species, see cultivar colors on plant cards and browse the 2022 Slovenian grapevine appendix offline. The window adjusts to each monitor when you move it between screens.
+**New in 0.9.7** · Explore 155 Kousa dogwood and 43 Arctic kiwi cultivars. Compare 15 cultivar traits, read 1995 source-linked summaries offline and preview catalog photos before saving a plant.
 
-**Updating from 0.9.5?** Read the [new license](#license) before upgrading. Open **Settings → Updates**. The app checks for a smaller update containing only changed files and falls back to the full ZIP when needed. For a fresh installation or manual upgrade, use the Windows ZIP above. The Update ZIP is for the in-app updater only.
+**Updating from 0.9.6?** Back up your journal first. Open **Settings → Updates**. The app checks for a smaller update containing only changed files and falls back to the full ZIP when needed. For a fresh installation or manual upgrade, use the Windows ZIP above. The Update ZIP is for the in-app updater only.
 
 ## About My Garden Planner
 
@@ -30,9 +30,9 @@ The project has a particular interest in Slovenian and Central European fruit gr
 
 ## Key features
 
-- Switch between **English**, **Slovenščina** and **Deutsch** in **Settings → Language**. The interface, all 105 species names and 5,388 translated cultivar summaries are available offline.
+- Switch between **English**, **Slovenščina** and **Deutsch** in **Settings → Language**. The interface, all 107 species names and 5,419 translated cultivar summaries are available offline.
 - Plan the harvest with a [ripening calendar](#calendar) for individual plants, each species or the whole orchard.
-- The 105 fruit choices use 132 header illustrations and matching icons. For 616 entries across 13 fruit choices, the [artwork register](src/CultivarArtwork.tsv) selects the color variant for the cultivar.
+- The 107 fruit choices use 137 header illustrations and matching icons. Male kiwi, kiwiberry and Arctic kiwi pollinizers show flowers. For 617 entries across 13 fruit choices, the [artwork register](src/CultivarArtwork.tsv) selects the color variant for the cultivar.
 - Choose a species, then click the magnifying glass or press **Ctrl+F**. Search by cultivar, name or notes within the selected species and status. Press **Esc** once to clear the text and again to return to the species list. **All fruit species** lists species from active records, or from the archive when **Archived** is selected. **Add plant** and **Edit plant** still offer the full catalog.
 - Sort by species and variety, planting year or ripening time. The app remembers the last sort order.
 - Choose **Daylight Blaze**, **Mossy Midnight** or **Charcoal Grove** under **Settings → Color Palette**. These names stay in English in all three languages.
@@ -47,15 +47,15 @@ The project has a particular interest in Slovenian and Central European fruit gr
 
 ## Supported fruit species and cultivar database
 
-The [species catalog](Catalog/species.tsv) offers **105 choices in ten groups**. These are practical categories for growers. Peach and Nectarine have separate cultivar lists. Each includes both classic and flat fruit.
+The [species catalog](Catalog/species.tsv) offers **107 choices in ten groups**. These are practical categories for growers. Peach and Nectarine have separate cultivar lists. Each includes both classic and flat fruit.
 
 | Group | Choices | Fruit species in the picker |
 | --- | ---: | --- |
 | Pome fruit | 11 | Apple, European crabapple, Japanese quince, Loquat, Medlar, Nashi, Pear, Quince, Rowan, Saskatoon, Service tree |
-| Stone fruit | 10 | Apricot, Cherry, Cherry plum, Cornelian cherry, Nanking cherry, Nectarine, Peach, Plum, Sloe, Sour cherry |
+| Stone fruit | 11 | Apricot, Cherry, Cherry plum, Cornelian cherry, Kousa dogwood, Nanking cherry, Nectarine, Peach, Plum, Sloe, Sour cherry |
 | Berries | 27 | Aronia, Autumn olive, Bilberry, Black currant, Black raspberry, Blackberry, Blueberry, Boysenberry, Cloudberry, Cranberry, Elderberry, Goji, Gooseberry, Haskap, Japanese rose hip, Japanese wineberry, Jostaberry, Lingonberry, Loganberry, Mulberry, Raspberry, Red currant, Rose hip, Sea buckthorn, Strawberry, Tayberry, White currant |
 | Nuts | 6 | Almond, Chestnut, Hazelnut, Pecan, Pistachio, Walnut |
-| Fruit vines | 6 | Akebia, Grapevine, Kiwi, Kiwiberry, Passionfruit, Schisandra |
+| Fruit vines | 7 | Akebia, Arctic kiwi, Grapevine, Kiwi, Kiwiberry, Passionfruit, Schisandra |
 | Citrus | 12 | Bergamot, Bitter orange, Calamondin, Citron, Grapefruit, Kumquat, Lemon, Lime, Mandarin, Orange, Pomelo, Trifoliate orange |
 | Mediterranean fruit | 9 | Argan, Caper, Carob, Date, Fig, Olive, Pomegranate, Prickly pear, Strawberry tree |
 | Uncommon temperate fruit | 3 | Jujube, Pawpaw, Persimmon |
@@ -89,7 +89,7 @@ The [shape register](Catalog/peach-shapes.tsv) records the evidence for each cho
 
 ### Rootstock catalog
 
-The **Rootstock** field appears for **70 of the 105** catalog choices. The catalog contains **384 documented species and rootstock combinations**, including propagation options. A rootstock used for two species counts once for each. Multiple sources for the same combination count only once.
+The **Rootstock** field appears for **70 of the 107** catalog choices. The catalog contains **384 documented species and rootstock combinations**, including propagation options. A rootstock used for two species counts once for each. Multiple sources for the same combination count only once.
 
 - Search in English, Slovenian or German. For example, **Pear seedling**, **Sejanec hruške** and **Birnensämling** find the same pear rootstock. Switching languages keeps the stored value and any notes you entered.
 - Select **Own roots** for an ungrafted plant. **(ungrafted)** appears below the name in smaller text. The field starts blank and **Unknown** is available when you do not know the rootstock.
@@ -135,7 +135,15 @@ Green bands show planted plants and amber bands show planned plants. In grouped 
 
 Turn off **Show planned plants** to see only planted plants in all three views, counts and lists, including **No ripening date**. Calendar remembers your choice, view, expanded groups and pinned date.
 
-Cultivar sex is shown by a small blue ♂, rose ♀ or two-color ⚥ in the plant list, card and editing suggestions for kiwi, kiwiberry, sea buckthorn, pistachio, carob and persimmon. Question marks distinguish explicitly uncertain or unknown sex. P marks independently documented parthenocarpy (fruit development without fertilization); this does not establish bisexuality. Symbols are display-only and not part of saved variety names. Documented non-fruiting male cultivars show **Pollinator** instead of a ripening period; the date picker is disabled and they do not appear in the calendar or its counts. **No ripening date** keeps other active plants without a period visible, including those from earlier versions. Choose **Edit** to add a period. Saving immediately updates the overview. The app remembers your last view, expanded species and pinned day.
+Cultivar sex is shown by a small blue ♂, rose ♀ or two-color ⚥ in the plant list, card and editing suggestions for kiwi, kiwiberry, Arctic kiwi, sea buckthorn, pistachio, carob and persimmon. Question marks distinguish explicitly uncertain or unknown sex. P marks independently documented parthenocarpy (fruit development without fertilization); this does not establish bisexuality. Symbols are display-only and not part of saved variety names. Documented non-fruiting male cultivars show **Pollinator** instead of a ripening period; the date picker is disabled and they do not appear in the calendar or its counts. **No ripening date** keeps other active plants without a period visible, including those from earlier versions. Choose **Edit** to add a period. Saving immediately updates the overview. The app remembers your last view, expanded species and pinned day.
+
+## Variety details and photos
+
+Select **Kousa dogwood** under **Stone fruit** or **Arctic kiwi** under **Fruit vines**. Male kiwi, kiwiberry and Arctic kiwi cultivars show flowers in the list and header. Try **Adam** and **Vitakola** to see how the Arctic kiwi artwork changes.
+
+In **Add plant** and **Edit plant**, the fields at the top adapt to the window width. Reopening the species, variety or rootstock list keeps the current search. Click **×** in that field to clear it. The planting date and ripening period also have independent × buttons when a value is present; click the field itself to open its picker. A credited catalog photo appears under **Photos** as soon as you select a variety that has one. Removing a personal photo leaves the catalog photo intact.
+
+**Variety details** groups 15 traits by origin and growth, fruit characteristics, and ripening, resistance and use. Unknown values stay marked. The 1995 research summaries include 11944 observations and 1405 references in total; additional research is still being reviewed. Open the book beside **Variety details** to inspect citations. The summaries work offline in English, Slovenian and German. External websites require a connection.
 
 ## Plant archive
 
@@ -185,11 +193,13 @@ The [Gala tree record](docs/screenshots/tree-details.png) uses a catalog photogr
 
 The version number appears beside **My Garden Planner** in the top bar. The portable app uses .NET Framework 4.8 or 4.8.1 with WPF on x64 Windows 11. The executable is unsigned. The WebView2 bridge is stored under Data; the updater may initially stage both DLLs beside the executable and moves the verified copies after startup. New CLSS downloads require the Microsoft Edge WebView2 Runtime. Your trees and personal photos are stored in the **Data** folder beside the executable. Export a backup before replacing or moving an existing installation. Reference books open offline inside My Garden Planner using the built-in Windows PDF renderer. Press **Ctrl + F** to search the current book. The search indexes in `Catalog/pdf-search-*.gz` are derived from the text layers of the eight PDFs and follow the same terms as the source books. If a PDF changes, update `references/books.csv`, run `python src/prepare-pdf-search.py` with `pypdfium2` installed and rebuild. Normal builds use the prepared indexes.
 
-**Upgrading from 0.9.0 or earlier** — Install 0.9.6 manually (or use 0.9.1 as an intermediate upgrade). Older installers check downloads against the previous GitHub repository address.
+**Upgrading from 0.9.0 or earlier** — Install 0.9.7 manually (or use 0.9.1 as an intermediate upgrade). Older installers check downloads against the previous GitHub repository address.
 
 1. Export a ZIP with **Backups → Export backup** and close the old app. Save any custom catalog files separately.
 2. Extract the new Windows ZIP into a separate writable folder and run **My Garden Planner.exe**.
 3. Choose **Backups → Restore backup**. Check your plants, photos and map bookmarks before moving the old folder. Reselect preferences in the new installation.
+
+**If you installed the initial 0.9.7 release:** the corrected 0.9.7 ZIP replaces the original package. Because its version number is unchanged, download the new full ZIP manually, export your backup first and follow the steps above. It fixes a Windows startup failure affecting downloaded WebView2 bridge assemblies.
 
 **From 0.9.1 onward** — In a portable installation, open **Settings → Updates** to check for future releases. The app verifies the download and saves a backup before replacing distribution files. After a successful restart it removes temporary update files. Failed installations keep recovery files. Source checkouts do not install updates.
 
@@ -336,10 +346,10 @@ Build the executable from a clean checkout without private location settings. Th
 
 ```powershell
 git fetch --tags
-.\src\build-distribution.ps1 -Version 0.9.6 -OutputDirectory .\release
+.\src\build-distribution.ps1 -Version 0.9.7 -OutputDirectory .\release
 ```
 
-Use the target version in place of 0.9.6. The script selects the highest earlier stable version tag. Before building, check that it matches the last published release and put that release’s full Windows ZIP and SHA256SUMS.txt in `dist/<base>/`. For an offline checkout, specify `-BaseVersion` and optionally `-BaseZip` with the checksum file beside it. Packaging stops if the base cannot be verified or the update is not smaller.
+Use the target version in place of 0.9.7. The script selects the highest earlier stable version tag. Before building, check that it matches the last published release and put that release’s full Windows ZIP and SHA256SUMS.txt in `dist/<base>/`. For an offline checkout, specify `-BaseVersion` and optionally `-BaseZip` with the checksum file beside it. Packaging stops if the base cannot be verified or the update is not smaller.
 
 Attach all three files to the same draft GitHub release before publishing it.
 

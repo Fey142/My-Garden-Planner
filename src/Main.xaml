@@ -268,6 +268,17 @@
     </Setter.Value>
    </Setter>
   </Style>
+  <Style x:Key="ClearFieldButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="HorizontalAlignment" Value="Right"/>
+   <Setter Property="Padding" Value="4,2"/>
+   <Setter Property="Width" Value="26"/>
+   <Setter Property="MinHeight" Value="26"/>
+   <Setter Property="Margin" Value="0,4,34,4"/>
+   <Setter Property="Background" Value="Transparent"/>
+   <Setter Property="BorderBrush" Value="Transparent"/>
+   <Setter Property="Content" Value="×"/>
+   <Setter Property="FontSize" Value="17"/>
+  </Style>
   <Style TargetType="Button" x:Key="HarvestSummaryLink">
    <Setter Property="Cursor" Value="Hand"/>
    <Setter Property="Padding" Value="4,2"/>
@@ -481,7 +492,7 @@
    <Setter Property="Template">
     <Setter.Value>
      <ControlTemplate TargetType="Button">
-      <Border x:Name="DateBox" CornerRadius="8" Padding="11,0" BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}" Background="{TemplateBinding Background}">
+      <Border x:Name="DateBox" SnapsToDevicePixels="True" CornerRadius="8" Padding="11,0" BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}" Background="{TemplateBinding Background}">
        <DockPanel>
         <TextBlock x:Name="CalendarGlyph" DockPanel.Dock="Right" Style="{StaticResource Glyph}" Margin="5,0,0,0" Text="&#xE787;"/>
         <ContentPresenter VerticalAlignment="Center" TextElement.FontWeight="Normal" TextElement.Foreground="{DynamicResource FieldText}"/>
@@ -490,6 +501,7 @@
       <ControlTemplate.Triggers>
        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="DateBox" Property="BorderBrush" Value="{DynamicResource HoverEdge}"/></Trigger>
        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="DateBox" Property="BorderBrush" Value="{DynamicResource FocusEdge}"/></Trigger>
+       <Trigger Property="Tag" Value="has-value"><Setter TargetName="CalendarGlyph" Property="Opacity" Value="0"/></Trigger>
        <Trigger Property="IsEnabled" Value="False"><Setter TargetName="CalendarGlyph" Property="Visibility" Value="Collapsed"/></Trigger>
       </ControlTemplate.Triggers>
      </ControlTemplate>
@@ -864,7 +876,7 @@
         <Grid x:Name="SearchTrack" Height="40">
          <Grid x:Name="SpeciesFilterRow" Margin="0,0,48,0">
           <TextBox x:Name="SpeciesFilter" Tag="{DynamicResource UiAllFruitSpecies}" MaxLength="100" AutomationProperties.Name="{DynamicResource UiFilterByFruitSpecies}"/>
-          <Button x:Name="ClearSpecies" HorizontalAlignment="Right" Padding="4,2" Width="26" MinHeight="26" Margin="0,4,34,4" Visibility="Collapsed" Background="Transparent" BorderBrush="Transparent" ToolTip="{DynamicResource UiClearSpeciesFilter}" Content="×" FontSize="17"/>
+          <Button x:Name="ClearSpecies" Style="{StaticResource ClearFieldButton}" Visibility="Collapsed" ToolTip="{DynamicResource UiClearSpeciesFilter}" AutomationProperties.Name="{DynamicResource UiClearSpeciesFilter}"/>
          </Grid>
          <Border x:Name="SearchShell" HorizontalAlignment="Right" Width="40" CornerRadius="20" Background="{DynamicResource Green}" ClipToBounds="True">
           <Grid>
@@ -1136,6 +1148,16 @@
           </StackPanel>
          </Border>
          <TextBlock x:Name="SavedGrapeUse" Visibility="Collapsed" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,0,0,10"/>
+         <StackPanel x:Name="SavedVarietyHeader" Orientation="Horizontal" Visibility="Collapsed" Margin="0,0,0,5">
+          <TextBlock Text="{DynamicResource UiVarietyDetails}" Style="{StaticResource Label}" VerticalAlignment="Center" Margin="0"/>
+          <Button x:Name="SavedVarietySources" Width="32" MinHeight="32" Height="32" Padding="0" Margin="8,2,3,2" Visibility="Collapsed"
+                  ToolTip="{DynamicResource UiReferences}" AutomationProperties.Name="{DynamicResource UiReferences}">
+           <Path Width="20" Height="20" Stretch="Uniform" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                 StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                 Data="M12,6 Q7,3 2,4.5 V19 Q7,17.5 12,20 Q17,17.5 22,19 V4.5 Q17,3 12,6 V20"/>
+          </Button>
+         </StackPanel>
+         <StackPanel x:Name="SavedVarietySourcePanel" Visibility="Collapsed" Margin="0,0,0,12"/>
          <StackPanel x:Name="SavedVariety" Margin="0,0,0,18"/>
          <StackPanel x:Name="CultivarPanel" Visibility="Collapsed" Margin="0,0,0,18">
           <TextBlock Style="{StaticResource Heading}" Text="{DynamicResource UiCultivarPhoto}" Margin="0,0,0,9"/>
@@ -1195,6 +1217,7 @@
       <DockPanel x:Name="Editor" Visibility="Collapsed" Margin="24,18,24,18">
        <Grid x:Name="EditorHeading" DockPanel.Dock="Top" Margin="0,0,0,14">
         <Grid.ColumnDefinitions><ColumnDefinition Width="53*"/><ColumnDefinition Width="47*"/></Grid.ColumnDefinitions>
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
         <Border x:Name="DraftBackdrop" Grid.ColumnSpan="2" HorizontalAlignment="Right" Visibility="Collapsed" CornerRadius="0,13,0,0" IsHitTestVisible="False">
          <Border x:Name="DraftFade" CornerRadius="0,13,0,0">
           <Border HorizontalAlignment="Left" Width="6" Margin="-3,0,0,0" Background="{DynamicResource Paper}"/>
@@ -1212,36 +1235,32 @@
          <TextBlock x:Name="EditTitle" FontFamily="Georgia" FontSize="26" TextTrimming="CharacterEllipsis"/>
          <TextBlock x:Name="DraftCaption" Visibility="Collapsed" Margin="0,6,0,0" FontSize="15"
                     Foreground="{DynamicResource AccentText}" TextTrimming="CharacterEllipsis"/>
+         <StackPanel x:Name="DraftStatusSection" Margin="0,6,0,0" Width="204" HorizontalAlignment="Left" AutomationProperties.Name="{DynamicResource UiStatus}">
+
+           <Border Background="{DynamicResource Segments}" CornerRadius="10" Height="40" Padding="2"><Grid>
+            <Canvas IsHitTestVisible="False"><Border x:Name="StatusGlide" Style="{StaticResource GlidePill}"/></Canvas>
+            <UniformGrid Rows="1">
+            <Button x:Name="SetPlanned" Style="{StaticResource GlideChip}" Padding="4,4" Content="{DynamicResource UiPlannedStatus}"/>
+            <Button x:Name="SetPlanted" Style="{StaticResource GlideChip}" Padding="4,4" Content="{DynamicResource UiPlantedStatus}"/>
+            </UniformGrid></Grid></Border>
+          </StackPanel>
         </StackPanel>
-        <Border x:Name="DraftHeadingLine" Grid.ColumnSpan="2" VerticalAlignment="Bottom" Background="{DynamicResource ButtonEdge}" Height="1" Visibility="Collapsed"/>
-       </Grid>
-       <Grid DockPanel.Dock="Bottom" Margin="0,14,0,0">
-        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-        <Button x:Name="Delete" Style="{StaticResource InlineDelete}" HorizontalAlignment="Left" Height="Auto" Margin="0,0,8,0">
-         <DockPanel Margin="10,3">
-          <Path Style="{StaticResource DeleteIcon}"/>
-          <TextBlock x:Name="ConfirmEditorDelete" Text="{DynamicResource UiConfirmDelete}" Visibility="Collapsed"
-                     TextWrapping="Wrap" FontSize="13" VerticalAlignment="Center" Margin="7,0,0,0"/>
-         </DockPanel>
-        </Button>
-        <Button x:Name="Save" Grid.Column="2" Content="{DynamicResource UiSavePlant}" Style="{StaticResource Primary}" MinWidth="106" Margin="10,0,0,0" VerticalAlignment="Center"/>
-        <Button x:Name="Cancel" Grid.Column="1" Content="{DynamicResource UiCancel}" VerticalAlignment="Center"/>
-       </Grid>
-       <ScrollViewer x:Name="EditScroll" VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="1,1,9,2">
-         <Grid>
-          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="17"/><ColumnDefinition/></Grid.ColumnDefinitions>
-          <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
-          <StackPanel>
-           <DockPanel Height="24" Margin="0,0,0,6">
+        <Grid x:Name="DraftForm" Grid.ColumnSpan="2" HorizontalAlignment="Left" VerticalAlignment="Bottom">
+         <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition Width="434"/></Grid.ColumnDefinitions>
+         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+         <Grid x:Name="DraftIdentity" VerticalAlignment="Bottom">
+          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="0"/><ColumnDefinition Width="0"/></Grid.ColumnDefinitions>
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <StackPanel x:Name="DraftSpeciesSection">
+           <DockPanel x:Name="SpeciesHeader" Height="18" Margin="0,0,0,6">
             <TextBlock Style="{StaticResource Label}" Text="{DynamicResource UiFruitSpecies}" Margin="0" VerticalAlignment="Center"/>
            </DockPanel>
-           <TextBox x:Name="SpeciesInput" MaxLength="100" Tag="{DynamicResource UiChooseOrTypeYourOwn}" AutomationProperties.Name="{DynamicResource UiFruitSpeciesAlt}"/>
+           <TextBox x:Name="SpeciesInput" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" MaxLength="100" Tag="{DynamicResource UiChooseOrTypeYourOwn}" AutomationProperties.Name="{DynamicResource UiFruitSpeciesAlt}"/>
           </StackPanel>
-          <StackPanel Grid.Column="2">
-           <DockPanel x:Name="VarietyHeader" Height="24" Margin="0,0,0,6">
+          <StackPanel x:Name="DraftCultivarSection" Grid.Row="1" Margin="0,5,0,0">
+           <DockPanel x:Name="VarietyHeader" Height="24" Margin="0,0,0,2">
             <StackPanel x:Name="GrapeUsageSection" Orientation="Horizontal" Visibility="Collapsed" DockPanel.Dock="Right" VerticalAlignment="Center">
-             <TextBlock Style="{StaticResource Label}" FontWeight="Normal" Foreground="{DynamicResource Muted}" Text="{DynamicResource UiGrapeUse}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+             <TextBlock x:Name="GrapeUsageLabel" Style="{StaticResource Label}" FontWeight="Normal" Foreground="{DynamicResource Muted}" Text="{DynamicResource UiGrapeUse}" Margin="0,0,8,0" VerticalAlignment="Center"/>
              <ComboBox x:Name="GrapeUsageFilter" Style="{StaticResource VarietyFilter}" SelectedValuePath="Tag" SelectedIndex="0" Height="24" MinWidth="72" FontSize="12"
                        Foreground="{DynamicResource AccentText}" VerticalAlignment="Center" AutomationProperties.Name="{DynamicResource UiGrapeUse}" ToolTip="{DynamicResource UiGrapeUse}">
               <ComboBoxItem Content="{DynamicResource UiAll}" Tag="A"/>
@@ -1261,30 +1280,26 @@
             </StackPanel>
             <TextBlock Style="{StaticResource Label}" Text="{DynamicResource UiVariety}" Margin="0" VerticalAlignment="Center"/>
            </DockPanel>
-           <TextBox x:Name="VarietyInput" MaxLength="150" Tag="{DynamicResource UieGGala}" AutomationProperties.Name="{DynamicResource UiVariety}"/>
+           <TextBox x:Name="VarietyInput" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" MaxLength="150" Tag="{DynamicResource UieGGala}" AutomationProperties.Name="{DynamicResource UiVariety}"/>
           </StackPanel>
-          <StackPanel Grid.Row="1" Grid.ColumnSpan="3">
-           <StackPanel Orientation="Horizontal" Margin="0,9,0,3" UseLayoutRounding="True">
-            <TextBlock Style="{StaticResource Label}" VerticalAlignment="Center" Margin="0" Text="{DynamicResource UiVarietyDetails}"/>
-            <Button x:Name="ToggleDescription" Width="32" MinHeight="32" Height="32" Padding="0" Margin="8,2,3,2" SnapsToDevicePixels="True"
-                    ToolTip="{DynamicResource UiVarietyDescription}" AutomationProperties.Name="{DynamicResource UiVarietyDescription}">
-             <TextBlock Style="{StaticResource Glyph}" Text="&#xE70F;" FontSize="16" Margin="0"/>
-            </Button>
-           </StackPanel>
-           <StackPanel x:Name="DescriptionEditor" Visibility="Collapsed">
-            <TextBlock Style="{StaticResource Label}" Text="{DynamicResource UiVarietyDescription}"/>
-            <TextBox x:Name="DescriptionInput" TextWrapping="Wrap" AcceptsReturn="True" VerticalContentAlignment="Top"
-                    MaxLength="100000" Height="87" VerticalScrollBarVisibility="Auto"
-                    AutomationProperties.Name="{DynamicResource UiVarietyDescription}"/>
-           </StackPanel>
-           <StackPanel x:Name="DraftVariety" Visibility="Collapsed"/>
-          </StackPanel>
-          <StackPanel x:Name="RootstockSection" Grid.Row="2" Margin="0,13,0,0"><TextBlock Style="{StaticResource Label}" Text="{DynamicResource UiRootstock}"/><TextBox x:Name="RootInput" MaxLength="150" Tag="{DynamicResource UieGM9}" AutomationProperties.Name="{DynamicResource UiRootstock}"/></StackPanel>
-          <StackPanel x:Name="YearSection" Grid.Row="2" Grid.Column="2" Margin="0,13,0,0">
+         </Grid>
+         <StackPanel x:Name="DraftEntryHeaderHost" Grid.Column="2" VerticalAlignment="Bottom">
+          <StackPanel x:Name="DraftEntryFields">
+           <Grid x:Name="DraftEntryUpper">
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <StackPanel x:Name="RootstockSection" Margin="0,0,0,0"><TextBlock Style="{StaticResource Label}" Text="{DynamicResource UiRootstock}"/><TextBox x:Name="RootInput" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" MaxLength="150" Tag="{DynamicResource UieGM9}" AutomationProperties.Name="{DynamicResource UiRootstock}"/></StackPanel>
+            <StackPanel x:Name="YearSection" Grid.Column="2" Margin="0,0,0,0">
            <TextBlock Style="{StaticResource Label}" Text="{DynamicResource UiPlantingDate}"/>
-           <Button x:Name="PickDate" Style="{StaticResource CalendarField}" AutomationProperties.Name="{DynamicResource UiPlantingDate}" ToolTip="{DynamicResource UiChooseAYearMonthOrExactDate}"/>
+           <Grid>
+            <Button x:Name="PickDate" Style="{StaticResource CalendarField}" AutomationProperties.Name="{DynamicResource UiPlantingDate}" ToolTip="{DynamicResource UiChooseAYearMonthOrExactDate}"/>
+            <Button x:Name="ClearPlantingDate" Style="{StaticResource ClearFieldButton}" Margin="0,4,5,4" Visibility="Collapsed" ToolTip="{DynamicResource UiClearPlantingDate}" AutomationProperties.Name="{DynamicResource UiClearPlantingDate}"/>
+           </Grid>
           </StackPanel>
-          <StackPanel Grid.Row="3" Margin="0,13,0,0">
+           </Grid>
+           <Grid x:Name="DraftEntryLower">
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+
+            <StackPanel x:Name="DraftLocationSection" Margin="0,7,0,0">
            <TextBlock Style="{StaticResource Label}" Text="{DynamicResource UiLocation}"/>
            <Grid>
             <TextBox x:Name="PlaceInput" Padding="11,8,39,8" MaxLength="300" Tag="{DynamicResource UieGRow1NearTheGate}" AutomationProperties.Name="{DynamicResource UiLocation}"/>
@@ -1293,18 +1308,55 @@
             </Button>
            </Grid>
           </StackPanel>
-          <StackPanel Grid.Row="3" Grid.Column="2" Margin="0,13,0,0">
-           <TextBlock Style="{StaticResource Label}" Text="{DynamicResource UiStatus}"/>
-           <Border Background="{DynamicResource Segments}" CornerRadius="10" Height="40" Padding="2"><Grid>
-            <Canvas IsHitTestVisible="False"><Border x:Name="StatusGlide" Style="{StaticResource GlidePill}"/></Canvas>
-            <UniformGrid Rows="1">
-            <Button x:Name="SetPlanned" Style="{StaticResource GlideChip}" Content="{DynamicResource UiPlannedStatus}"/>
-            <Button x:Name="SetPlanted" Style="{StaticResource GlideChip}" Content="{DynamicResource UiPlantedStatus}"/>
-            </UniformGrid></Grid></Border>
+
+            <StackPanel x:Name="DraftRipeningSection" Grid.Column="2" Margin="0,7,0,0">
+             <TextBlock Style="{StaticResource Label}" Text="{DynamicResource UiRipeningPeriod}"/>
+             <Grid>
+              <Button x:Name="PickRipening" Style="{StaticResource CalendarField}" AutomationProperties.Name="{DynamicResource UiRipeningPeriod}" ToolTip="{DynamicResource UiChooseAStartDayAndAnOptionalLaterEndDay}"/>
+              <Button x:Name="ClearRipeningPeriod" Style="{StaticResource ClearFieldButton}" Margin="0,4,5,4" Visibility="Collapsed" ToolTip="{DynamicResource UiClearRipeningPeriod}" AutomationProperties.Name="{DynamicResource UiClearRipeningPeriod}"/>
+             </Grid>
+            </StackPanel>
+           </Grid>
           </StackPanel>
-         </Grid>
-         <TextBlock Style="{StaticResource Label}" Text="{DynamicResource UiRipeningPeriod}" Margin="0,13,0,6"/>
-         <Button x:Name="PickRipening" Style="{StaticResource CalendarField}" AutomationProperties.Name="{DynamicResource UiRipeningPeriod}" ToolTip="{DynamicResource UiChooseAStartDayAndAnOptionalLaterEndDay}"/>
+         </StackPanel>
+        </Grid>
+        <Border x:Name="DraftHeadingLine" Grid.ColumnSpan="2" Grid.RowSpan="2" VerticalAlignment="Bottom" Background="{DynamicResource ButtonEdge}" Height="1" Visibility="Collapsed"/>
+       </Grid>
+       <Grid DockPanel.Dock="Bottom" Margin="0,14,0,0">
+        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <Button x:Name="Delete" Style="{StaticResource InlineDelete}" HorizontalAlignment="Left" Height="Auto" Margin="0,0,8,0">
+         <DockPanel Margin="10,3">
+          <Path Style="{StaticResource DeleteIcon}"/>
+          <TextBlock x:Name="ConfirmEditorDelete" Text="{DynamicResource UiConfirmDelete}" Visibility="Collapsed"
+                     TextWrapping="Wrap" FontSize="13" VerticalAlignment="Center" Margin="7,0,0,0"/>
+         </DockPanel>
+        </Button>
+        <Button x:Name="Save" Grid.Column="2" Content="{DynamicResource UiSavePlant}" Style="{StaticResource Primary}" MinWidth="106" Margin="10,0,0,0" VerticalAlignment="Center"/>
+        <Button x:Name="Cancel" Grid.Column="1" Content="{DynamicResource UiCancel}" VerticalAlignment="Center"/>
+       </Grid>
+       <ScrollViewer x:Name="EditScroll" VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="1,1,9,2">
+         <StackPanel Orientation="Horizontal" Margin="0,0,0,3" UseLayoutRounding="True">
+          <TextBlock Style="{StaticResource Label}" VerticalAlignment="Center" Margin="0" Text="{DynamicResource UiVarietyDetails}"/>
+          <Button x:Name="ToggleDescription" Width="32" MinHeight="32" Height="32" Padding="0" Margin="8,2,3,2" SnapsToDevicePixels="True"
+                  ToolTip="{DynamicResource UiVarietyDescription}" AutomationProperties.Name="{DynamicResource UiVarietyDescription}">
+           <TextBlock Style="{StaticResource Glyph}" Text="&#xE70F;" FontSize="16" Margin="0"/>
+          </Button>
+          <Button x:Name="DraftVarietySources" Width="32" MinHeight="32" Height="32" Padding="0" Margin="3,2,3,2" Visibility="Collapsed"
+                  ToolTip="{DynamicResource UiReferences}" AutomationProperties.Name="{DynamicResource UiReferences}">
+           <Path Width="20" Height="20" Stretch="Uniform" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                 StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                 Data="M12,6 Q7,3 2,4.5 V19 Q7,17.5 12,20 Q17,17.5 22,19 V4.5 Q17,3 12,6 V20"/>
+          </Button>
+         </StackPanel>
+         <StackPanel x:Name="DraftVarietySourcePanel" Visibility="Collapsed" Margin="0,0,0,7"/>
+         <StackPanel x:Name="DescriptionEditor" Visibility="Collapsed">
+          <TextBlock Style="{StaticResource Label}" Text="{DynamicResource UiVarietyDescription}"/>
+          <TextBox x:Name="DescriptionInput" TextWrapping="Wrap" AcceptsReturn="True" VerticalContentAlignment="Top"
+                  MaxLength="100000" Height="87" VerticalScrollBarVisibility="Auto"
+                  AutomationProperties.Name="{DynamicResource UiVarietyDescription}"/>
+         </StackPanel>
+         <StackPanel x:Name="DraftVariety" Visibility="Collapsed"/>
          <TextBlock Style="{StaticResource Label}" Text="{DynamicResource UiNotes}" Margin="0,13,0,6"/>
          <TextBox x:Name="NotesInput" TextWrapping="Wrap" AcceptsReturn="True" VerticalContentAlignment="Top" MaxLength="100000" Height="87" VerticalScrollBarVisibility="Auto" Tag="{DynamicResource UiAddObservationsCareNotesOrReminders}" AutomationProperties.Name="{DynamicResource UiNotes}"/>
          <TextBlock Style="{StaticResource Label}" Text="{DynamicResource UiPhotos}" Margin="0,13,0,6"/>
@@ -1553,7 +1605,6 @@
      </Grid>
      <Border Style="{StaticResource Rule}" Margin="0,13,0,12"/>
      <DockPanel LastChildFill="False">
-      <Button x:Name="RipenClear" Content="{DynamicResource UiClear}" BorderBrush="Transparent" Padding="8,4"/>
       <Button x:Name="RipenConfirm" Content="{DynamicResource UiConfirm}" DockPanel.Dock="Right" Style="{StaticResource Primary}" Margin="9,0,0,0"/>
       <Button x:Name="RipenCancel" Content="{DynamicResource UiCancel}" DockPanel.Dock="Right"/>
      </DockPanel>
@@ -1634,7 +1685,7 @@
      </Grid>
      <Border Style="{StaticResource Rule}" Margin="0,12,0,12"/>
      <DockPanel LastChildFill="False">
-      <Button x:Name="DateClear" Content="{DynamicResource UiClear}" BorderBrush="Transparent" Padding="8,4"/>
+
       <Button x:Name="DateConfirm" Content="{DynamicResource UiConfirm}" DockPanel.Dock="Right" Style="{StaticResource Primary}" Margin="9,0,0,0"/>
       <Button x:Name="DateCancel" Content="{DynamicResource UiCancel}" DockPanel.Dock="Right"/>
      </DockPanel>

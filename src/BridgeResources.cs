@@ -46,6 +46,31 @@ namespace Orchard
             throw new FileNotFoundException("Missing or damaged WebView2 bridge: "+name);
         }
         internal static string LoaderFolder { get {return Path.GetDirectoryName(ResolvePath(Native));} }
+        internal static bool LoadedFromEmbedded { get; private set; }
+        static Assembly LoadManaged()
+        {
+            string path=ResolvePath(Managed);
+            try{return Assembly.LoadFrom(path);}
+            catch(FileLoadException e){
+                // A downloaded portable ZIP can propagate Mark of the Web to its DLLs.
+                // For this exact SDK dependency only, fall back to the build-time embedded copy.
+                // Never relax CLR trust settings, modify zone metadata, or load a remote assembly.
+                if(e.HResult!=unchecked((int)0x80131515))throw;
+                var drive=new DriveInfo(Path.GetPathRoot(path));
+                if(drive.DriveType!=DriveType.Fixed&&drive.DriveType!=DriveType.Removable)throw;
+                byte[] bytes;
+                using(var resource=typeof(BridgeResources).Assembly.GetManifestResourceStream("Pinned.WebView2.Core.dll")){
+                    if(resource==null)throw;
+                    using(var buffer=new MemoryStream()){resource.CopyTo(buffer);bytes=buffer.ToArray();}
+                }
+                using(var sha=SHA256.Create())
+                    if(BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-","")!=CoreHash)
+                        throw new InvalidDataException("Unexpected embedded WebView2 bridge.");
+                var result=Assembly.Load(bytes);
+                LoadedFromEmbedded=true;
+                return result;
+            }
+        }
         internal static void Initialize(string install,bool prepareData)
         {
             if(initialized)return;
@@ -63,10 +88,10 @@ namespace Orchard
             }
             AppDomain.CurrentDomain.AssemblyResolve+=(s,e)=>{
                 if(new AssemblyName(e.Name).Name!="Microsoft.Web.WebView2.Core")return null;
-                return managed??(managed=Assembly.LoadFrom(ResolvePath(Managed)));
+                return managed??(managed=LoadManaged());
             };
             // Resolve the pinned managed assembly before any code references the SDK.
-            managed=Assembly.LoadFrom(ResolvePath(Managed));
+            managed=LoadManaged();
             initialized=true;
         }
         static void CopyVerified(string src,string dest)

@@ -1,4 +1,4 @@
-My Garden Planner 0.9.6 — Local catalog
+My Garden Planner 0.9.7 — Local catalog
 
 Editing the catalog
 Catalog tables are UTF-8 plain text files with tab-separated columns.
@@ -159,11 +159,12 @@ sorted alphabetically. Editing the tables does not require recompilation.
 
 Primerjava.tsv provides a static comparison of Slovenian editions.
 Source IDs beginning with IMG_ identify individual names from the photo
-register in variety-photos.tsv. The 132 AI-generated illustrations
+register in variety-photos.tsv. The 137 AI-generated illustrations
 (ChatGPT, December 2026) are listed in species-photos.tsv. Each image has a
-species-photos/<SpeciesId>.jpg file. The 105 species IDs in species.tsv
-are supplemented by flat peach and 26 colour variants. The embedded
-src/CultivarArtwork.tsv contains 616 entries across 13 fruit choices and
+species-photos/<SpeciesId>.jpg file. The 107 species IDs in species.tsv
+are supplemented by flat peach, 26 colour variants and male flowers
+for kiwi, kiwiberry and Arctic kiwi. The embedded
+src/CultivarArtwork.tsv contains 617 entries across 13 fruit choices and
 maps canonical cultivar names to artwork within each species. Exact
 synonyms select the same image. All variants keep the parent species ID.
 The grape illustrations group berry skins into white, pink and blue.

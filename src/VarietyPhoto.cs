@@ -59,7 +59,7 @@ namespace Orchard
         void UpdateDraftCaption()
         {
             var caption=Text("DraftCaption");
-            if(caption.Visibility!=Visibility.Visible)return;
+            if(UI<Border>("DraftImage").Visibility!=Visibility.Visible)return;
             string variety=Input("VarietyInput").Text.Trim();
             caption.Text=Input("SpeciesInput").Text.Trim()+(variety.Length==0?"":"  ·  "+variety);
             caption.ToolTip=caption.Text;
@@ -85,19 +85,88 @@ namespace Orchard
             var editor=UI<DockPanel>("Editor");
             var header=UI<Grid>("EditorHeading");
             var photo=UI<Border>("DraftImage");
+            var heading=UI<StackPanel>("DraftHeadingText");
+            var form=UI<Grid>("DraftForm");
+            var identity=UI<Grid>("DraftIdentity");
+            var cultivar=UI<StackPanel>("DraftCultivarSection");
+            var host=UI<StackPanel>("DraftEntryHeaderHost");
             bool active=photo.Visibility==Visibility.Visible;
-            header.Height=active?Math.Max(84,Math.Min(172,Math.Min(editor.ActualHeight*.22,editor.ActualWidth*.20))):double.NaN;
+
+            // Measure the entire card, even before a species is selected. Typing
+            // an exact match must not change the layout under the open picker.
+            const double controlsWidth=434, nameWidth=266, gap=16, statusWidth=204, left=248;
+            const double groupWidth=nameWidth+gap+controlsWidth;
+            double width=Math.Max(360,editor.ActualWidth+46);
+            bool wide=width>=left+groupWidth+18+170;
+            bool narrow=width<controlsWidth+gap+232+32;
+            bool shortWindow=narrow && editor.ActualHeight>0 && editor.ActualHeight<435;
+            double inset=narrow?Math.Min(24,Math.Max(8,(width-controlsWidth)/2)):
+                Math.Min(24,Math.Max(16,(width-groupWidth)/2));
+            double bannerHeight=wide?Math.Max(154,Math.Min(172,editor.ActualHeight*.22)):
+                shortWindow?54:active?116:88;
+            header.Margin=new Thickness(-23,-17,-23,shortWindow?5:14);
+            header.Height=wide && active?bannerHeight:double.NaN;
+            header.RowDefinitions[0].Height=new GridLength(bannerHeight);
+            header.RowDefinitions[1].Height=GridLength.Auto;
+            Grid.SetRow(form,wide?0:1);
+            form.Margin=wide?new Thickness(left,0,0,12):new Thickness(inset,shortWindow?0:4,0,shortWindow?5:10);
+            form.Width=Math.Min(narrow?560:groupWidth,width-2*inset);
+
+            // Move the existing fields between grid cells without recreating
+            // their suggestion popups, focus, selection or unsaved values.
+            form.ColumnDefinitions[1].Width=new GridLength(narrow?0:gap);
+            form.ColumnDefinitions[2].Width=new GridLength(narrow?0:controlsWidth);
+            Grid.SetRow(host,narrow?1:0);
+            Grid.SetColumn(host,narrow?0:2);
+            host.Margin=new Thickness(0,narrow?7:0,0,0);
+            identity.ColumnDefinitions[1].Width=new GridLength(narrow?12:0);
+            identity.ColumnDefinitions[2].Width=narrow?new GridLength(1,GridUnitType.Star):new GridLength(0);
+            Grid.SetRow(cultivar,narrow?0:1);
+            Grid.SetColumn(cultivar,narrow?2:0);
+            cultivar.Margin=new Thickness(0,narrow?0:4,0,0);
+            UI<DockPanel>("SpeciesHeader").Margin=narrow?new Thickness(0,3,0,5):new Thickness(0,0,0,6);
+            Show("GrapeUsageLabel",!narrow || form.Width>=490);
+
+            // At minimum height use a single title/status row so the journal
+            // and cultivar details still have a usable scrolling area.
+            heading.Orientation=shortWindow?Orientation.Horizontal:Orientation.Vertical;
+            heading.VerticalAlignment=wide?VerticalAlignment.Bottom:VerticalAlignment.Center;
+            heading.Margin=new Thickness(inset,0,0,wide?12:0);
+            heading.Width=shortWindow?double.NaN:statusWidth;
+            heading.HorizontalAlignment=HorizontalAlignment.Left;
+            UI<StackPanel>("DraftStatusSection").Margin=shortWindow?new Thickness(12,0,0,0):new Thickness(0,6,0,0);
+            var title=Text("EditTitle");
+            title.VerticalAlignment=VerticalAlignment.Center;
+            bool longTitle=title.Text.Length>17;
+            title.FontSize=shortWindow?(longTitle?15:18):(longTitle?22:26);
+            title.MaxWidth=shortWindow?Math.Max(96,width-inset-statusWidth-104):statusWidth;
+            Show("DraftCaption",active && !shortWindow);
             if(active) {
-                // Cap the crop as on the plant card. Only the soft background grows on wide screens.
-                double width=editor.ActualWidth+46;
-                photo.Width=Math.Min(width*.47,header.Height*(photo.Tag as string=="japanese-rosehip"?1.8:2.15));
+                double photoRoom=wide?width-left-form.Width-18:width-inset-statusWidth-(shortWindow?title.MaxWidth+20:10);
+                photo.Width=Math.Max(0,Math.Min(Math.Min(width*.47,bannerHeight*(photo.Tag as string=="japanese-rosehip"?1.8:2.15)),photoRoom));
                 UI<Border>("DraftBackdrop").Width=Math.Max(photo.Width,Math.Min(width*.73,width-300));
             }
-            Text("EditTitle").FontSize=active && editor.ActualWidth<500?21:26;
+
+            // Align narrow columns unless a long rootstock label needs more
+            // room. Keep two pixels for fractional-DPI border rounding.
+            double fieldWidth=narrow?form.Width:controlsWidth;
+            double dateWidth=Math.Max(154,Math.Min((fieldWidth-12)/2-2,fieldWidth-280));
+            foreach(string name in new[]{"DraftEntryUpper","DraftEntryLower"}) {
+                var grid=UI<Grid>(name);
+                grid.Margin=new Thickness(0,0,2,0);
+                grid.ColumnDefinitions[2].Width=new GridLength(dateWidth);
+            }
+            var year=UI<StackPanel>("YearSection");
+            year.MaxWidth=dateWidth;
+            year.HorizontalAlignment=Grid.GetColumnSpan(year)==3?HorizontalAlignment.Right:HorizontalAlignment.Stretch;
+            Input("RootInput").FontSize=fieldWidth-14-dateWidth<244?13:14;
         }
 
         static Rect BackdropSample(string artwork)
         {
+            // The default crop crosses a sharply lit leaf on each panoramic image.
+            if(artwork=="kousa-dogwood") return new Rect(.08,.89,.07,.06);
+            if(artwork=="arctic-kiwi") return new Rect(.12,.12,.10,.08);
             // Both olive branches cross the left edge. Sample the soft foliage below them.
             if(artwork=="autumn-olive" || artwork=="autumn-olive-yellow")
                 return new Rect(.065,.82,.09,.11);
@@ -131,15 +200,62 @@ namespace Orchard
             Show("DraftBackdrop",active);
             photo.ToolTip=active?(species[3]=="flat-peach"?Catalog.FlatLabel("Peach"):Lang.Fruit(species[0]))+" · "+species[1]+"\n"+Lang.T("AI-generated illustration · ChatGPT · December 2026"):null;
             Show("DraftImage",active);
-            Show("DraftCaption",active);
             Show("DraftHeadingLine",active);
-            var text=UI<StackPanel>("DraftHeadingText");
-            Grid.SetColumnSpan(text,active?1:2);
-            text.Margin=active?new Thickness(24,0,0,0):new Thickness(0);
-            UI<Grid>("EditorHeading").Margin=active?new Thickness(-23,-17,-23,14):new Thickness(0,0,0,14);
             if(!active)Text("DraftCaption").Text="";
             UpdateDraftCaption();
             SizeDraftHeader();
+        }
+
+        string[] draftCatalogPhoto;
+
+        string[] ResolveDraftCatalogPhoto()
+        {
+            string fruit=Input("SpeciesInput").Text.Trim();
+            string variety=Input("VarietyInput").Text.Trim();
+            if(original!=null && Catalog.FlatTerm(original.Species) &&
+                fruit==catalog.FruitLabel(original.Species) && variety==catalog.VarietyLabel(original.Species,original.Variety))
+                fruit=original.Species;
+            return catalog.PhotoFor(new Tree{Species=fruit,Variety=catalog.StoredVariety(fruit,variety)});
+        }
+
+        void RefreshDraftCatalogPhoto()
+        {
+            // Do not reload personal thumbnails for every typed character.
+            if(paths!=null && !Object.ReferenceEquals(draftCatalogPhoto,ResolveDraftCatalogPhoto())) Gallery(true);
+        }
+
+        Grid DraftCatalogPhotoTile(string[] row)
+        {
+            var photo=row==null?null:CatalogImage("Variety."+row[2]);
+            if(photo==null)return null;
+            string label=Lang.T("Cultivar photo");
+            string credit=catalog.VarietyLabel(row[0],row[1])+" \u2022 "+row[3]+"\n"+row[4]+
+                (row[7].Contains("commons.wikimedia.org")?" \u2022 Wikimedia Commons":"")+"\n"+
+                (row[5].StartsWith("Open Government")?Lang.T("Contains public sector information licensed under the "):"")+
+                row[5]+"\n"+row[6]+"\n"+row[7];
+            var content=new StackPanel();
+            content.Children.Add(new Image{Source=photo,Stretch=Stretch.Uniform,Height=51});
+            content.Children.Add(new TextBlock{Text=label,FontSize=11,HorizontalAlignment=HorizontalAlignment.Center,
+                TextTrimming=TextTrimming.CharacterEllipsis,Margin=new Thickness(1,2,1,0)});
+            var tile=new Button{Content=content,Padding=new Thickness(2),ToolTip=credit,Background=theme["Tile"]};
+            System.Windows.Automation.AutomationProperties.SetName(tile,label);
+            tile.Click+=(s,e)=>ViewCatalogPhoto(photo,label,credit);
+            var cell=new Grid{Width=102,Height=78,Margin=new Thickness(0,3,10,4),Tag="catalog-photo"};
+            cell.Children.Add(tile);
+            return cell;
+        }
+
+        void ViewCatalogPhoto(ImageSource photo,string label,string credit)
+        {
+            var layout=new DockPanel();
+            var caption=new TextBlock{Text=credit,TextWrapping=TextWrapping.Wrap,Margin=new Thickness(8,8,8,0)};
+            var creditScroll=new ScrollViewer{Content=caption,MaxHeight=100,VerticalScrollBarVisibility=ScrollBarVisibility.Auto};
+            DockPanel.SetDock(creditScroll,Dock.Bottom);
+            layout.Children.Add(creditScroll);
+            layout.Children.Add(new Border{Background=theme["PhotoViewer"],CornerRadius=new CornerRadius(8),
+                Child=new Image{Source=photo,Stretch=Stretch.Uniform,Margin=new Thickness(6)}});
+            var viewer=Dialogs.PhotoFrame(win,label,layout,win.Resources);
+            viewer.ShowDialog();
         }
 
         void SelectHeader(Tree tree)

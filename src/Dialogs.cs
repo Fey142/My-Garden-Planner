@@ -37,6 +37,41 @@ namespace Orchard
                             (info.WorkBottom-info.WorkTop)/dpi.DpiScaleY);
         }
 
+        [StructLayout(LayoutKind.Sequential)]
+        struct NativeRect { public int Left,Top,Right,Bottom; }
+        [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr window,out NativeRect rect);
+        [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr window,IntPtr after,int x,int y,int width,int height,uint flags);
+
+        internal static Window PhotoFrame(Window owner,string title,FrameworkElement body,ResourceDictionary resources)
+        {
+            var area=AvailableSize(owner);
+            // Bound the preview to the actual monitor work area, not to the
+            // owner's potentially maximized size or the image's natural size.
+            var dialog=Frame(owner,title,body,Math.Min(1200,area.Width*.82),resources);
+            dialog.SizeToContent=SizeToContent.Manual;
+            dialog.MaxWidth=Math.Max(1,area.Width-32);
+            dialog.MaxHeight=Math.Max(1,area.Height-32);
+            dialog.Height=Math.Min(900,area.Height*.78);
+            dialog.PreviewKeyDown+=(s,e)=>{if(e.Key==Key.Escape){e.Handled=true;dialog.Close();}};
+            dialog.Loaded+=(s,e)=>{
+                var hwnd=new WindowInteropHelper(dialog).Handle;
+                var parent=owner==null?hwnd:new WindowInteropHelper(owner).Handle;
+                if(parent==IntPtr.Zero)parent=hwnd;
+                var info=new MonitorInfo{Size=Marshal.SizeOf(typeof(MonitorInfo))};
+                NativeRect rect;
+                if(!GetMonitorInfo(MonitorFromWindow(parent,2),ref info) || !GetWindowRect(hwnd,out rect))return;
+                // WPF's CenterOwner can position a dialog outside the working
+                // area, particularly across monitors with different DPI.
+                // Center in native monitor coordinates and keep a safe margin.
+                int w=Math.Min(rect.Right-rect.Left,Math.Max(1,info.WorkRight-info.WorkLeft-32));
+                int h=Math.Min(rect.Bottom-rect.Top,Math.Max(1,info.WorkBottom-info.WorkTop-32));
+                int x=info.WorkLeft+(info.WorkRight-info.WorkLeft-w)/2;
+                int y=info.WorkTop+(info.WorkBottom-info.WorkTop-h)/2;
+                SetWindowPos(hwnd,IntPtr.Zero,x,y,w,h,0x0004|0x0010);
+            };
+            return dialog;
+        }
+
         internal static ResourceDictionary StartupResources(ColorPalette choice)
         {
             var palette=new Palette();
@@ -109,7 +144,8 @@ namespace Orchard
             var dialog=Create(owner,border,title,width,resources);
             if(owner!=null)dialog.Owner=owner;
             var header=new DockPanel{Margin=new Thickness(0,0,0,14)};
-            var close=new Button{Style=(Style)resources["ClosePanel"],IsCancel=true};
+            var close=new Button{Style=(Style)resources["ClosePanel"]};
+            close.Click+=(s,e)=>dialog.Close();
             System.Windows.Automation.AutomationProperties.SetName(close,Lang.T("Close"));
             DockPanel.SetDock(close,Dock.Right);
             header.Children.Add(close);

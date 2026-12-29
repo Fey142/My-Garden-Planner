@@ -63,7 +63,7 @@ namespace Orchard
             AppContext.SetSwitch("Switch.System.Net.DontEnableSchUseStrongCrypto",false);
         }
 
-        internal const string ReleaseVersion="0.9.6";
+        internal const string ReleaseVersion="0.9.7";
         readonly Window win;
         readonly Store db;
         readonly ListBox list;
@@ -113,12 +113,16 @@ namespace Orchard
             UI<Grid>("EditorHeading").SizeChanged+=(s,e)=>{
                 if(e.HeightChanged) foreach(var box in boxes) box.Reposition();
             };
-            Input("SpeciesInput").TextChanged+=(s,e)=>{ if(editing && !loadingPlant) UpdateDraftHeader(); };
+            Input("SpeciesInput").TextChanged+=(s,e)=>{ if(editing && !loadingPlant) { UpdateDraftHeader(); RefreshDraftCatalogPhoto(); } };
             Input("VarietyInput").TextChanged+=(s,e)=>{ if(editing && !loadingPlant) {
                 if(catalog.HasVarietyArtwork(Input("SpeciesInput").Text)) UpdateDraftHeader();
                 else UpdateDraftCaption();
+                RefreshDraftCatalogPhoto();
             } };
             Input("RootInput").TextChanged+=(s,e)=>automaticSeedlingRootstock=false;
+            Input("RootInput").LostKeyboardFocus+=(s,e)=>Input("RootInput").ScrollToHorizontalOffset(0);
+            Click("DraftVarietySources",()=>ToggleVarietySources("DraftVariety"));
+            Click("SavedVarietySources",()=>ToggleVarietySources("SavedVariety"));
             Click("ToggleDescription",()=>{
                 bool open=UI<StackPanel>("DescriptionEditor").Visibility!=Visibility.Visible;
                 if(open) {
@@ -428,9 +432,9 @@ namespace Orchard
             kind.ToolTip=varietyLabel;
             if(sex!="") {
                 var sexRun=new System.Windows.Documents.Run(CultivarSex.Glyph(sex)) {
-                    FontFamily=new FontFamily("Segoe UI Symbol"),FontSize=20,FontWeight=FontWeights.SemiBold,
-                    Foreground=theme.SexBrush(sex)
+                    FontFamily=new FontFamily("Segoe UI Symbol"),FontSize=20,FontWeight=FontWeights.SemiBold
                 };
+                sexRun.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty,CultivarSex.Resource(sex));
                 ToolTipService.SetToolTip(sexRun,CultivarSex.Label(sex));
                 kind.Inlines.Add(sexRun);
             }
@@ -616,6 +620,11 @@ namespace Orchard
             string plantId=draft?original.Id:current.Id;
             foreach(var item in removedPhotos.Where(p=>p.PlantId==plantId && p.Draft==draft).OrderBy(p=>p.Slot))
                 panel.Children.Insert(item.Slot,PhotoNotice(item));
+            if(draft) {
+                draftCatalogPhoto=ResolveDraftCatalogPhoto();
+                var catalogTile=DraftCatalogPhotoTile(draftCatalogPhoto);
+                if(catalogTile!=null) panel.Children.Add(catalogTile);
+            }
             bool empty=panel.Children.Count==0;
             if(!draft) {
                 panel.Margin=new Thickness(0,0,0,empty?0:14);
@@ -635,9 +644,7 @@ namespace Orchard
         void ViewPhoto(List<string> photos,int index)
         {
             var layout=new DockPanel();
-            var viewer=Dialogs.Frame(win,Lang.T("Photos"),layout,win.ActualWidth*.90,win.Resources);
-            viewer.SizeToContent=SizeToContent.Manual;
-            viewer.Height=win.ActualHeight*.90;
+            var viewer=Dialogs.PhotoFrame(win,Lang.T("Photos"),layout,win.Resources);
             var tools=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Center,Margin=new Thickness(10)};
             DockPanel.SetDock(tools,Dock.Bottom); layout.Children.Add(tools);
             var pic=new Image{Stretch=Stretch.Uniform,Margin=new Thickness(6)};
@@ -655,7 +662,7 @@ namespace Orchard
                 tools.Children.Add(b);
             }
             viewer.PreviewKeyDown+=(s,e)=>{
-                if(e.Key==Key.Escape) viewer.Close();
+                if(e.Handled) return;
                 if(e.Key==Key.Left || e.Key==Key.Right) { move(e.Key==Key.Left?-1:1); e.Handled=true; }
             };
             move(0); viewer.ShowDialog();
@@ -761,6 +768,7 @@ namespace Orchard
             var year=UI<StackPanel>("YearSection");
             Grid.SetColumn(year,show?2:0);
             Grid.SetColumnSpan(year,show?1:3);
+            year.HorizontalAlignment=show?HorizontalAlignment.Stretch:HorizontalAlignment.Right;
         }
         void Edit(Tree source,string initialStatus="Planted")
         {

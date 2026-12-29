@@ -287,7 +287,7 @@ namespace Orchard
             Click("PickRipening",OpenRipening);
             Click("RipenCancel",()=>CloseRipening(false));
             Click("RipenConfirm",()=>CloseRipening(true));
-            Click("RipenClear",()=>{ pendingRipening=null; CloseRipening(true); });
+            Click("ClearRipeningPeriod",()=>{ if(!DraftIsMalePollinator()) SetRipening(null); });
             Click("RipenStart",()=>{ choosingEnd=false; RenderRipening(pendingRipening.HasValue?pendingRipening.Value.StartMonth:calendarMonth); });
             Click("RipenEnd",()=>{ choosingEnd=true; RenderRipening(pendingRipening.Value.EndMonth); });
             Click("RipenPrev",()=>RenderRipening(calendarMonth==1?12:calendarMonth-1));
@@ -311,6 +311,10 @@ namespace Orchard
             var field=Btn("PickRipening");
             field.Content=male?Lang.T("Pollinator"):draftRipening.ToString();
             field.IsEnabled=!male;
+            bool selected=!male && draftRipening.HasValue;
+            field.Tag=selected?"has-value":null;
+            Show("ClearRipeningPeriod",selected);
+            Btn("ClearRipeningPeriod").IsEnabled=!male;
             field.ToolTip=male?Lang.T("Male pollinators do not produce fruit."):
                 Lang.T("Choose a start day and an optional later end day");
         }
@@ -376,7 +380,7 @@ namespace Orchard
             Btn("RipenEnd").Content=Lang.T("End    ")+(selected?range.Last:"—");
             Btn("RipenStart").Tag=choosingEnd?null:"active";
             Btn("RipenEnd").Tag=choosingEnd?"active":null;
-            Btn("RipenEnd").IsEnabled=Btn("RipenClear").IsEnabled=selected;
+            Btn("RipenEnd").IsEnabled=selected;
             Btn("RipenConfirm").IsEnabled=selected && !RipeningTooLong;
             Text("RipenLength").Text=selected?Lang.Days(range.Length)+(range.End<range.Start?Lang.T("  ·  Next year"):""):"";
             var hint=Text("RipenHint");

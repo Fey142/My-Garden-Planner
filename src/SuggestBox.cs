@@ -18,33 +18,44 @@ namespace Orchard
         static readonly Suggestion seedling=new Suggestion(ChanceSeedling){Category="No named variety"};
         static readonly Suggestion allSpecies=new Suggestion("All fruit species"){Category="All plants"};
         readonly TextBox field,species;
-        readonly Button arrow;
-        readonly Palette palette;
+        readonly Button arrow,clear;
         readonly TextBlock sexBadge,parthenoBadge;
         internal TextBlock SexBadge {get{return sexBadge;}}
         internal TextBlock ParthenoBadge {get{return parthenoBadge;}}
-        void UpdateSexBadge()
+        void UpdateFieldControls()
         {
-            if(sexBadge==null) return;
+            if(clear==null) return;
+            bool filled=field.Text.Length>0;
+            clear.Visibility=filled?Visibility.Visible:Visibility.Collapsed;
+            double right=filled?62:35;
+            if(sexBadge==null) {
+                field.Padding=new Thickness(11,8,right,8);
+                return;
+            }
             string sex=catalog.SexFor(species.Text,field.Text);
             bool parthenocarpic=catalog.ParthenocarpyFor(species.Text,field.Text);
             sexBadge.Text=CultivarSex.Glyph(sex,false);
             sexBadge.Visibility=sex==""?Visibility.Collapsed:Visibility.Visible;
             sexBadge.Width=sex.EndsWith("?")?29:20;
-            sexBadge.Foreground=palette.SexBrush(sex);
+            sexBadge.SetResourceReference(TextBlock.ForegroundProperty,CultivarSex.Resource(sex));
             sexBadge.ToolTip=sex==""?null:CultivarSex.Label(sex);
             parthenoBadge.Visibility=parthenocarpic?Visibility.Visible:Visibility.Collapsed;
             parthenoBadge.ToolTip=parthenocarpic?CultivarSex.ParthenocarpyLabel(true):null;
             System.Windows.Automation.AutomationProperties.SetName(sexBadge,CultivarSex.Label(sex));
             System.Windows.Automation.AutomationProperties.SetName(parthenoBadge,CultivarSex.ParthenocarpyLabel(parthenocarpic));
             System.Windows.Automation.AutomationProperties.SetHelpText(field,CultivarSex.ReproductiveLabel(sex,parthenocarpic));
-            field.Padding=new Thickness(11,8,35+(sex==""?0:sexBadge.Width+4)+(parthenocarpic?19:0),8);
+            field.Padding=new Thickness(11,8,right+(sex==""?0:sexBadge.Width+4)+(parthenocarpic?19:0),8);
         }
         internal void Translate()
         {
             arrow.ToolTip=Lang.T("Browse suggestions (Alt+Down)");
             System.Windows.Automation.AutomationProperties.SetName(arrow,Lang.T(kind=="S"?"Browse species":kind=="V"?"Browse varieties":"Browse rootstocks"));
-            UpdateSexBadge();
+            if(clear!=null) {
+                string label=Lang.T(kind=="S"?"Clear fruit species":kind=="V"?"Clear variety":"Clear rootstock");
+                clear.ToolTip=label;
+                System.Windows.Automation.AutomationProperties.SetName(clear,label);
+            }
+            UpdateFieldControls();
         }
         readonly string kind;
         readonly Catalog catalog;
@@ -55,7 +66,7 @@ namespace Orchard
         readonly ListBox menu=new ListBox{MaxHeight=237,BorderThickness=new Thickness(0),Focusable=false,HorizontalContentAlignment=HorizontalAlignment.Stretch};
         readonly TextBlock hint=new TextBlock{FontSize=12,Margin=new Thickness(9,7,9,7),TextWrapping=TextWrapping.Wrap};
         bool ignore;
-        string query, committedText;
+        string query;
         readonly Func<string,bool> confirm;
         internal Func<string> GrapeFilter, ShapeFilter;
         internal Action<bool> ShapeSelected;
@@ -71,7 +82,7 @@ namespace Orchard
         public void Close() {motion.Close();}
         public SuggestBox(Palette theme,Window win,TextBox input,TextBox fruit,string type,Store data,Func<string,bool> ask)
         {
-            field=input; species=fruit; kind=type; store=data; catalog=data.Catalog; confirm=ask; palette=theme;
+            field=input; species=fruit; kind=type; store=data; catalog=data.Catalog; confirm=ask;
             var parent=(Panel)input.Parent;
             int index=parent.Children.IndexOf(input);
             parent.Children.RemoveAt(index);
@@ -83,6 +94,12 @@ namespace Orchard
                 Margin=new Thickness(0,4,4,4),BorderThickness=new Thickness(0),Padding=new Thickness(0),Background=Brushes.Transparent,
                 Content=new TextBlock{FontFamily=new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"),Text="\uE70D",FontSize=13},
                 ToolTip="Browse suggestions (Alt+Down)"};
+            if(input.Name!="SpeciesFilter") {
+                clear=new Button{Style=(Style)win.Resources["ClearFieldButton"],Focusable=false};
+                clear.Click+=(s,e)=>{ field.Focus(); field.Clear(); };
+                container.Children.Add(clear);
+                input.TextChanged+=(s,e)=>UpdateFieldControls();
+            }
             if(kind=="V") {
                 sexBadge=new TextBlock{FontFamily=new FontFamily("Segoe UI Symbol"),
                     FontSize=17,FontWeight=FontWeights.SemiBold,HorizontalAlignment=HorizontalAlignment.Right,
@@ -92,11 +109,10 @@ namespace Orchard
                     FontWeight=FontWeights.SemiBold,Foreground=theme["Muted"],VerticalAlignment=VerticalAlignment.Center,
                     TextAlignment=TextAlignment.Center,Width=15,Margin=new Thickness(4,0,0,0),Visibility=Visibility.Collapsed};
                 var badges=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right,
-                    VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,0,36,0)};
+                    VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,0,63,0)};
                 badges.Children.Add(sexBadge); badges.Children.Add(parthenoBadge);
                 container.Children.Add(badges);
-                input.TextChanged+=(s,e)=>UpdateSexBadge();
-                species.TextChanged+=(s,e)=>UpdateSexBadge();
+                species.TextChanged+=(s,e)=>UpdateFieldControls();
             }
             Translate();
             container.Children.Add(arrow);
@@ -140,8 +156,7 @@ namespace Orchard
             arrow.Click+=(s,e)=>ToggleBrowse();
             input.TextChanged+=(s,e)=>{
                 if(ignore) return;
-                committedText=input.IsKeyboardFocusWithin?null:input.Text;
-                if(input.IsKeyboardFocusWithin && input.IsVisible && input.IsEnabled) Open(input.Text,true);
+                if(input.IsKeyboardFocusWithin && input.IsVisible && input.IsEnabled) Open(true);
             };
             input.IsKeyboardFocusWithinChanged+=(s,e)=>{ if(!input.IsKeyboardFocusWithin) Close(); };
             input.IsVisibleChanged+=(s,e)=>{ if(!input.IsVisible) motion.Close(true); };
@@ -152,7 +167,7 @@ namespace Orchard
                     Remove(menu.SelectedItem as Suggestion);
                 } else if(key==Key.Down || key==Key.Up) {
                     e.Handled=true;
-                    if(!Visible || Keyboard.Modifiers==ModifierKeys.Alt) Open(Keyboard.Modifiers==ModifierKeys.Alt?BrowseText():input.Text);
+                    if(!Visible || Keyboard.Modifiers==ModifierKeys.Alt) Open();
                     if(menu.Items.Count==0) return;
                     int i=menu.SelectedIndex;
                     menu.SelectedIndex=key==Key.Down?Math.Min(i+1,menu.Items.Count-1):(i<=0?menu.Items.Count-1:i-1);
@@ -173,7 +188,6 @@ namespace Orchard
         void Remove(Suggestion choice)
         {
             if(choice==null || !choice.CanRemove || field.Name=="SpeciesFilter") return;
-            string search=query;
             Close();
             if(confirm(String.Format(Lang.T("Remove “{0}” from suggestions? Saved plants will not change."),choice.Name))) {
                 try { store.RemoveSuggestion(choice); }
@@ -183,7 +197,7 @@ namespace Orchard
             }
             if(field.IsVisible && field.IsEnabled) {
                 field.Focus();
-                Open(search);
+                Open();
             }
         }
         internal void Accept(Suggestion choice)
@@ -195,36 +209,22 @@ namespace Orchard
                 field.Text=choice==allSpecies?"":flat && field.Name=="SpeciesFilter"?
                     Catalog.FlatLabel(choice.Name):choice.DisplayName;
                 if(ShapeSelected!=null)ShapeSelected(flat);
-                committedText=field.Text;
                 field.Focus();
                 field.CaretIndex=field.Text.Length;
             }
             finally { ignore=false; }
         }
-        // Browsing an accepted value may show the whole list; reopening an
-        // unfinished search must never silently discard the query.
-        internal string BrowseText()
-        {
-            string text=field.Text;
-            if(String.IsNullOrWhiteSpace(text)) return "";
-            if(field.Name=="SpeciesFilter" && text==committedText && Catalog.FlatTerm(text))return "";
-            if(text==committedText && Suggestions(text).Exists(o=>
-                String.Equals(o.DisplayName,text,StringComparison.OrdinalIgnoreCase) ||
-                String.Equals(o.Name,text,StringComparison.OrdinalIgnoreCase))) return "";
-            return text;
-        }
 #if TEST
         internal ListBox TestMenu { get {return menu;} }
+        internal Button TestClear { get {return clear;} }
 #endif
         internal int VisibleResultCount { get { return menu.Items.Count; } }
         internal string ActiveQuery { get { return query; } }
         internal void ToggleBrowse()
         {
             if(Visible) { Close(); return; }
-            string text=BrowseText();
             field.Focus();
-            if(text=="") field.SelectAll();
-            Open(text);
+            Open();
         }
         internal List<Suggestion> Suggestions(string text)
         {
@@ -327,16 +327,16 @@ namespace Orchard
             menu.Resources["SpeciesCheck"]=style;
         }
 
-        void Open(string text,bool typing=false)
+        void Open(bool typing=false)
         {
+            // Typed, selected and previously saved values are the same visible filter.
+            string text=String.IsNullOrWhiteSpace(field.Text)?"":field.Text;
             query=text;
             var results=Suggestions(text);
             if(field.Name=="SpeciesFilter") {
-                Suggestion current=null;
-                if(String.IsNullOrWhiteSpace(text)) {
-                    current=String.IsNullOrWhiteSpace(field.Text)?allSpecies:
-                        results.FirstOrDefault(row=>row!=allSpecies && catalog.Filter(row.Name,field.Text));
-                }
+                var current=text==""?allSpecies:catalog.Known(text)?
+                    results.FirstOrDefault(row=>catalog.Filter(row.Name,text)):
+                    results.FirstOrDefault(row=>Catalog.Fold(row.Name)==Catalog.Fold(text));
                 MarkSpecies(current);
             }
             if(kind=="S" && field.Name!="SpeciesFilter" && String.IsNullOrWhiteSpace(text)) {

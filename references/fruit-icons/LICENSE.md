@@ -10,10 +10,12 @@ Miha Katnik dedicated his rights in the following PNG files and the [preview she
 
 The two replaced icons are the [original plum PNG](https://github.com/Fey142/My-Garden-Planner/blob/0.6.0/references/fruit-icons/plum.png) and the [original autumn olive PNG from 0.6.0](https://github.com/Fey142/My-Garden-Planner/blob/0.6.0/references/fruit-icons/autumn-olive.png). Both originals retain CC0. Version 0.9.6 replaces them under the same filenames.
 
-## Later 61 icons — My Garden Planner Personal Use License 1.0
+## Later 66 icons — My Garden Planner Personal Use License 1.0
 
 Starting with 0.9.6, the [project license](../../LICENSE) covers the author's rights in the following additional icons. This group includes Japanese rose hip, the 32 icons added in 0.9.2 and 28 icons introduced in 0.9.6 (red and yellow autumn olive, yellow Cornelian cherry, white, pink and blue grapes, four plum colors, three additional sweet cherry colors, pink blueberry, golden raspberry, white Nanking cherry, two additional colors each for gooseberries, kiwiberries and kiwis and three additional colors each for cherry plums and figs). The original Cornelian cherry and grape icons retain their CC0 dedication.
 
 `amla.png`, `argan.png`, `autumn-olive.png`, `autumn-olive-yellow.png`, `avocado.png`, `banana.png`, `bergamot.png`, `bitter-orange.png`, `black-raspberry.png`, `blueberry-pink.png`, `calamondin.png`, `caper.png`, `cas-guava.png`, `cherimoya.png`, `cherry-plum-gold.png`, `cherry-plum-purple.png`, `cherry-plum-red.png`, `citron.png`, `cloudberry.png`, `cornelian-cherry-yellow.png`, `date.png`, `dragonfruit.png`, `fig-brown.png`, `fig-gold.png`, `fig-green.png`, `flat-peach.png`, `gooseberry-gold.png`, `gooseberry-red.png`, `grape-blue.png`, `grape-pink.png`, `grape-white.png`, `jaboticaba.png`, `jambolan.png`, `japanese-rosehip.png`, `kiwi-gold.png`, `kiwi-red.png`, `kiwiberry-blush.png`, `kiwiberry-red.png`, `longan.png`, `lucuma.png`, `lychee.png`, `mango.png`, `nanking-cherry-white.png`, `papaya.png`, `pineapple.png`, `pitanga.png`, `plum.png`, `plum-green.png`, `plum-red.png`, `plum-yellow.png`, `pomelo.png`, `pricklypear.png`, `raspberry-gold.png`, `sapodilla.png`, `strawberry-guava.png`, `sweet-cherry-bicolor.png`, `sweet-cherry-dark.png`, `sweet-cherry-yellow.png`, `tamarillo.png`, `trifoliate-orange.png`, `whitesapote.png`
+
+The five additional icons for 0.9.7 are `arctic-kiwi.png`, `arctic-kiwi-male.png`, `kiwi-male.png`, `kiwiberry-male.png` and `kousa-dogwood.png`.
 
 Third-party rights remain unaffected. Use of these works does not imply endorsement.

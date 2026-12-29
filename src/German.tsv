@@ -90,6 +90,9 @@ UiRipeningTime	Ripening time	Reifezeit
 UiAllFruitSpecies	All fruit species	Alle Obstarten
 UiFilterByFruitSpecies	Filter by fruit species	Nach Obstart filtern
 UiClearSpeciesFilter	Clear species filter	Artfilter zurücksetzen
+-	Clear fruit species	Obstart löschen
+-	Clear variety	Sorte löschen
+-	Clear rootstock	Unterlage löschen
 UiAll	All	Alle
 UiPlanted	Planted	Gepflanzt
 UiPlanned	Planned	Geplant
@@ -520,3 +523,31 @@ UiClassic	Classic	Klassisch
 UiFlat	Flat	Flach
 -	Flat nectarine	Plattnektarine
 -	Flat peach	Plattpfirsich
+fruit.kousa-dogwood	Kousa dogwood	Japanischer Blumenhartriegel
+fruit.arctic-kiwi	Arctic kiwi	Buntblättriger Strahlengriffel
+-	Research summary	Forschungsübersicht
+-	Extended research summary	Ausführliche Forschungsübersicht
+-	Catalog references	Katalogquellen
+-	Earlier descriptions	Frühere Beschreibungen
+-	Origin and growth	Herkunft und Wuchs
+-	Fruit characteristics	Fruchteigenschaften
+-	Ripening, resistance and uses	Reife, Widerstandsfähigkeit und Verwendung
+-	Origin	Herkunft
+-	Pedigree	Abstammung
+-	Growth / vigour	Wuchs / Wuchsstärke
+-	Pollination	Bestäubung
+-	Fruit size	Fruchtgröße
+-	Fruit shape	Fruchtform
+-	Fruit colour	Fruchtfarbe
+-	Flesh	Fruchtfleisch
+-	Taste / aroma	Geschmack / Aroma
+-	Flowering	Blütezeit
+-	Picking time	Pflückzeit
+-	Disease resistance	Krankheitsresistenz
+-	Cold hardiness	Frosthärte
+-	Storage	Lagerung
+-	Uses	Verwendung
+-	No verified data	Keine bestätigten Angaben
+-	UK collection	britische Sammlung
+UiClearPlantingDate	Clear planting date	Pflanzdatum löschen
+UiClearRipeningPeriod	Clear ripening period	Reifezeitraum löschen

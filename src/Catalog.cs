@@ -356,6 +356,7 @@ namespace Orchard
                 artworkSpecies.Add(SpeciesKey(r[0]));
             }
             LoadDescriptions(folder);
+            LoadPublishedResearch();
             // Include aliases and translated labels, even if an older backup predates an entry.
             foreach(var group in groups) {
                 int split=group.Key.LastIndexOf('/');
@@ -445,7 +446,12 @@ namespace Orchard
             return FlatTerm(fruit)?"F":"";
         }
         readonly HashSet<string> artworkSpecies=new HashSet<string>{"peach"};
-        internal bool HasVarietyArtwork(string fruit) { return artworkSpecies.Contains(SpeciesKey(fruit)); }
+        static bool HasMaleFlowers(string id) { return id=="kiwi" || id=="kiwiberry" || id=="arctic-kiwi"; }
+        internal bool HasVarietyArtwork(string fruit)
+        {
+            string id=SpeciesKey(fruit);
+            return HasMaleFlowers(id) || artworkSpecies.Contains(id);
+        }
         Suggestion ArtworkCultivar(string fruit,string variety)
         {
             var item=ExactVariety(fruit,variety);
@@ -460,6 +466,8 @@ namespace Orchard
         {
             string id=SpeciesKey(fruit);
             if(id=="peach")return FruitShape(fruit,variety)=="F"?"flat-peach":null;
+            // Use the same exact pollinator identity as the ripening calendar.
+            if(HasMaleFlowers(id) && IsMalePollinator(fruit,variety))return id+"-male";
             if(!artworkSpecies.Contains(id))return null;
             var cultivar=ArtworkCultivar(fruit,variety);
             return cultivar==null?null:cultivar.Artwork;

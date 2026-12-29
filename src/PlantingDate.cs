@@ -37,7 +37,7 @@ namespace Orchard
 
     sealed partial class App
     {
-        // Only Confirm or Clear transfers the temporary selection to the open form.
+        // Only Confirm transfers the temporary picker selection to the open form.
         PlantingDate draftDate, pendingDate;
 
         void SetupPlantingDate()
@@ -64,7 +64,7 @@ namespace Orchard
             Click("PickDate",OpenDate);
             Click("DateYearOnly",()=>{ pendingDate.Month=null; pendingDate.Day=null; RenderDate(); });
             Click("DateMonthOnly",()=>{ pendingDate.Day=null; RenderDate(); });
-            Click("DateClear",()=>{ pendingDate=new PlantingDate{Year=""}; CloseDate(true); });
+            Click("ClearPlantingDate",()=>SetDraftDate(new PlantingDate{Year=""}));
             Click("DateConfirm",()=>CloseDate(true));
             Click("DateCancel",()=>CloseDate(false));
         }
@@ -102,7 +102,11 @@ namespace Orchard
         void SetDraftDate(PlantingDate date)
         {
             draftDate=date;
-            Btn("PickDate").Content=date.ToString();
+            var field=Btn("PickDate");
+            field.Content=date.ToString();
+            bool selected=!String.IsNullOrEmpty(date.Year);
+            field.Tag=selected?"has-value":null;
+            Show("ClearPlantingDate",selected);
         }
 
         void RenderDate()

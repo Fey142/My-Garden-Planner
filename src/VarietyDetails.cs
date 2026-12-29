@@ -180,15 +180,93 @@ namespace Orchard
             string description=Input("DescriptionInput").Text;
             if(UI<StackPanel>("DescriptionEditor").Visibility==Visibility.Visible && !String.IsNullOrWhiteSpace(description)) {
                 Show("DraftVariety",false);
+                var species=Input("SpeciesInput").Text;
+                var variety=Input("VarietyInput").Text;
+                var notes=catalog.Describe(species,variety).ToList();
+                SetVarietySources("DraftVariety",catalog.ResearchFor(species,variety),notes,catalog.ExistingTraitsFor(species,variety,notes));
                 return;
             }
             ShowDetails("DraftVariety",Input("SpeciesInput").Text,Input("VarietyInput").Text,description);
+        }
+
+        DockPanel CitationRow(string label,string url,int year=0,int page=0)
+        {
+            var source=new DockPanel{Margin=new Thickness(0,4,0,6)};
+            bool pdf=year!=0;
+            if(pdf || !String.IsNullOrEmpty(url)) {
+                var open=new Button{Content=Lang.T(pdf?"Open PDF":"Open source"),ToolTip=pdf?label:url,FontSize=12,
+                    Padding=new Thickness(9,3,9,3),MinHeight=27,Margin=new Thickness(8,0,0,0)};
+                if(pdf) open.Click+=(s,e)=>OpenPDF(year,page);
+                else open.Click+=(s,e)=>{
+                    try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url){UseShellExecute=true}); }
+                    catch(System.ComponentModel.Win32Exception) { Message(Lang.T("Could not open this source in your browser."),true); }
+                };
+                DockPanel.SetDock(open,Dock.Right);
+                source.Children.Add(open);
+            }
+            source.Children.Add(new TextBlock{Text=label,FontSize=12,Foreground=theme["Source"],
+                TextWrapping=TextWrapping.Wrap,VerticalAlignment=VerticalAlignment.Center});
+            return source;
+        }
+
+        StackPanel ResearchSection(ResearchText text)
+        {
+            var section=new StackPanel();
+            section.Children.Add(new TextBlock{Text=text.DisplayText,TextWrapping=TextWrapping.Wrap,
+                LineHeight=20,Foreground=theme["Description"]});
+            return section;
+        }
+
+        void ToggleVarietySources(string target)
+        {
+            var citations=UI<StackPanel>(target+"SourcePanel");
+            if(citations.Children.Count==0)return;
+            Show(target+"SourcePanel",citations.Visibility!=Visibility.Visible);
+        }
+
+        void SetVarietySources(string target,ResearchProfile profile,List<VarietyNote> notes,List<CatalogTrait> existing=null)
+        {
+            var citations=UI<StackPanel>(target+"SourcePanel");
+            citations.Children.Clear();
+            citations.Visibility=Visibility.Collapsed;
+            if(profile!=null) {
+                var references=profile.Summary.Sources.AsEnumerable();
+                if(profile.Extended!=null)references=references.Concat(profile.Extended.Sources);
+                references=references.Concat(profile.Traits.SelectMany(t=>t.Value.Sources)).Distinct();
+                citations.Children.Add(new TextBlock{Text=Lang.T("Research summary"),Style=(Style)win.Resources["Label"]});
+                foreach(var item in references)
+                    citations.Children.Add(CitationRow(item.Citation+(item.Locator==""?"":" \u00b7 "+item.Locator),item.Url));
+            }
+            var catalogReferences=notes.ToList();
+            if(existing!=null)
+                foreach(var trait in existing.Where(t=>t.Source!=null && (profile==null || !profile.Traits.Any(p=>p.Field==t.Field)))) {
+                    var n=trait.Source;
+                    if(!catalogReferences.Any(r=>ReferenceEquals(r,n) || (n.SourceUrl!=null && r.SourceUrl==n.SourceUrl) ||
+                        (n.SourceUrl==null && r.Citation==n.Citation && r.Edition==n.Edition && r.PdfPage==n.PdfPage)))
+                        catalogReferences.Add(n);
+                }
+            if(catalogReferences.Count>0) {
+                citations.Children.Add(new TextBlock{Text=Lang.T("Catalog references"),Style=(Style)win.Resources["Label"]});
+                foreach(var note in catalogReferences) {
+                    int year=note.AppendixYear!=0?note.AppendixYear:note.Edition;
+                    string appendix=note.AppendixYear==0?null:PdfPath(year);
+                    bool local=note.SourceUrl==null || (note.AppendixYear!=0 && (appendix==null || File.Exists(appendix)));
+                    citations.Children.Add(CitationRow(Lang.Citation(note.Citation),note.SourceUrl,local?year:0,note.PdfPage));
+                }
+            }
+            Show(target+"Sources",citations.Children.Count!=0);
         }
 
         void ShowDetails(string target,string species,string variety,string description=null)
         {
             var panel=UI<StackPanel>(target);
             panel.Children.Clear();
+            var notes=catalog.Describe(species,variety).ToList();
+            var profile=catalog.ResearchFor(species,variety);
+            var existing=catalog.ExistingTraitsFor(species,variety,notes);
+            SetVarietySources(target,profile,notes,existing);
+            if(target=="SavedVariety")Show("SavedVarietyHeader",!String.IsNullOrWhiteSpace(variety) || !String.IsNullOrWhiteSpace(description));
+            if(!String.IsNullOrWhiteSpace(variety))panel.Children.Add(ResearchTraitsTable(profile,existing));
             if(!String.IsNullOrWhiteSpace(description)) {
                 Show(target,true);
                 panel.Children.Add(new TextBlock{Text=Lang.T("Variety description")+" · "+Lang.T("Added by user"),
@@ -199,38 +277,32 @@ namespace Orchard
             }
             Show(target,!String.IsNullOrWhiteSpace(variety));
             if(String.IsNullOrWhiteSpace(variety)) return;
-            if(target!="DraftVariety") panel.Children.Add(new TextBlock{Text=Lang.T("Variety details"),Style=(Style)win.Resources["Label"]});
-            var notes=catalog.Describe(species,variety).ToList();
+            if(profile!=null) {
+                panel.Children.Add(new Expander{Tag="ResearchSummaryDetails",Header=Lang.T("Variety description"),
+                    Content=ResearchSection(profile.Summary),Foreground=theme["Green"],Padding=new Thickness(0,7,0,0)});
+                if(profile.Extended!=null) panel.Children.Add(new Expander{Header=Lang.T("Extended research summary"),
+                    Content=ResearchSection(profile.Extended),Foreground=theme["Green"],Padding=new Thickness(0,7,0,0)});
+                if(notes.Count==0) return;
+            }
+            if(profile!=null)
+                panel.Children.Add(new TextBlock{Text=Lang.T("Variety description"),
+                    Style=(Style)win.Resources["Label"]});
             if(notes.Count==0) {
                 panel.Children.Add(new TextBlock{Text=Lang.T("No description available in the references"),
                     TextWrapping=TextWrapping.Wrap,Foreground=theme["Muted"]});
                 return;
             }
+            var catalogProse=profile==null?new StackPanel():panel;
             var older=new StackPanel();
             foreach(var summary in notes.GroupBy(n=>n.Summary)) {
-                var section=summary.First().Edition==notes[0].Edition?panel:older;
+                var section=summary.First().Edition==notes[0].Edition?catalogProse:older;
                 section.Children.Add(new TextBlock{Text=summary.First().DisplaySummary,TextWrapping=TextWrapping.Wrap,
                     LineHeight=20,Foreground=theme["Description"]});
-                foreach(var note in summary) {
-                    var source=new DockPanel{Margin=new Thickness(0,4,0,6)};
-                    int year=note.AppendixYear!=0?note.AppendixYear:note.Edition;
-                    string appendix=note.AppendixYear==0?null:PdfPath(year);
-                    bool local=note.SourceUrl==null || (note.AppendixYear!=0 && (appendix==null || File.Exists(appendix)));
-                    var open=new Button{Content=local?Lang.T("Open PDF"):Lang.T("Open source"),ToolTip=local?Lang.Citation(note.Citation):note.SourceUrl,FontSize=12,
-                        Padding=new Thickness(9,3,9,3),MinHeight=27,Margin=new Thickness(8,0,0,0)};
-                    if(local) open.Click+=(s,e)=>OpenPDF(year,note.PdfPage);
-                    else open.Click+=(s,e)=>{
-                        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(note.SourceUrl){UseShellExecute=true}); }
-                        catch(System.ComponentModel.Win32Exception) { Message(Lang.T("Could not open this source in your browser."),true); }
-                    };
-                    DockPanel.SetDock(open,Dock.Right);
-                    source.Children.Add(open);
-                    source.Children.Add(new TextBlock{Text=Lang.Citation(note.Citation),FontSize=12,
-                        Foreground=theme["Source"],TextWrapping=TextWrapping.Wrap,VerticalAlignment=VerticalAlignment.Center});
-                    section.Children.Add(source);
-                }
+
             }
-            if(older.Children.Count>0) panel.Children.Add(new Expander{Header=Lang.T("Earlier references"),
+            if(profile==null && catalogProse.Children.Count>0) panel.Children.Add(new Expander{Tag="CatalogSummaryDetails",Header=Lang.T("Variety description"),
+                Content=catalogProse,Foreground=theme["Green"],Padding=new Thickness(0,7,0,0)});
+            if(older.Children.Count>0) panel.Children.Add(new Expander{Tag="EarlierDescriptions",Header=Lang.T("Earlier descriptions"),
                 Content=older,Foreground=theme["Green"],Padding=new Thickness(0,7,0,0)});
         }
     }

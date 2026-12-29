@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.9.7
+
+### Catalog and artwork
+
+- Choose Kousa dogwood (*Cornus kousa*) under Stone fruit or Arctic kiwi (*Actinidia kolomikta*) under Fruit vines. The catalog now offers 107 choices, including 155 new Kousa dogwood cultivars and 43 Arctic kiwi cultivars. Search in English, Slovenian or German, by botanical name or by documented aliases, including Cyrillic names and spellings without accents.
+- See documented sex for 11 Arctic kiwi cultivars. Adam, Komandir and Teterev show white flowers and variegated foliage. Male kiwi and kiwiberry cultivars also show their own flowers in the list, plant card and live editor preview, including when selected by alias.
+- Recognize Rock Heart by its yellow and red cherry illustration and icon. Its catalog photograph and research references are unchanged.
+- Improve the background crop for Kousa dogwood and Arctic kiwi. Include all 137 matching illustration and icon pairs in the app and public build, with updated artwork credits.
+
+### Cultivar information
+
+- Compare 15 traits in three groups for any named variety. Icons follow the palette. Regional qualifiers stay visible and missing information is marked as unknown.
+- Read 1995 verified research summaries offline in English, Slovenian and German, including the original 61 pilot profiles, 803 new descriptions and 1131 enriched existing descriptions. The current research catalog includes 11944 sourced observations and 1405 references. The ongoing review keeps ambiguous identities, unresolved conflicts and sources without adequate reuse evidence outside the publication tables. Keep historical descriptions, PDF links, personal notes, photos and saved ripening dates separate and unchanged.
+- Open the book beside Variety details for citations and source links. External sites require an internet connection.
+- Add 31 translated catalog summaries in Slovenian and German. Update the species tables, user guides, Wiki and catalog notices.
+
+### Plant editor and fixes
+
+- Keep six planting fields in a responsive header with three layouts. The planted/planned switch sits below the title, leaving more space for variety details.
+- Keep the current search when reopening a dropdown by mouse or keyboard. Clear species, variety or rootstock with the × button to see all choices again.
+- Preview a credited catalog photo in Photos before saving a plant. It updates with the variety and stays separate from editable personal photos.
+- Keep the enlarged photo viewer and its close button within the current monitor. Press Escape to close it.
+- Fix a crash when changing palettes with a two-color flower symbol (⚥) visible. Refresh its colors in the list, plant card and editor.
+- Fix the download-marked WebView2 bridge startup failure on Windows without disabling system security checks. Validate the pinned bridge and use the verified embedded copy only on the documented local assembly-load failure.
+- Clear the planting date or ripening period with the × button in each header field. Remove the redundant Clear buttons inside both calendars; changing one date leaves the other unchanged.
+- Improve the fruit-colour palette and brush icon so both elements are visible consistently.
+- Extend regression tests for multilingual search, all published research records, catalog identities, offline sources, cultivar artwork, editor layouts, date clearing, download-marked startup and palette changes.
+
 ## 0.9.6
 
 - Review the new [My Garden Planner Personal Use License 1.0](LICENSE) before upgrading. Personal, noncommercial use remains free. Commercial use and redistribution require prior written permission. Earlier MIT grants, CC0 icons and separately licensed content retain their terms.

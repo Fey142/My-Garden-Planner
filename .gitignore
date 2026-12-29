@@ -30,6 +30,13 @@
 !/docs/screenshots/harvest-overview.png
 !/src/
 /src/*
+!/src/ResearchDescriptions.cs
+!/src/ResearchTraitView.cs
+!/src/CatalogTraits.cs
+!/src/ResearchDescriptions.md
+!/src/ResearchSources.tsv
+!/src/ResearchDescriptions.tsv
+!/src/ResearchTraits.tsv
 !/src/App.cs
 !/src/app.manifest
 !/src/Dialogs.cs
@@ -167,9 +174,11 @@
 !/Catalog/species-photos/kiwi.jpg
 !/Catalog/species-photos/kiwi-gold.jpg
 !/Catalog/species-photos/kiwi-red.jpg
+!/Catalog/species-photos/kiwi-male.jpg
 !/Catalog/species-photos/kiwiberry.jpg
 !/Catalog/species-photos/kiwiberry-blush.jpg
 !/Catalog/species-photos/kiwiberry-red.jpg
+!/Catalog/species-photos/kiwiberry-male.jpg
 !/Catalog/species-photos/kumquat.jpg
 !/Catalog/species-photos/lemon.jpg
 !/Catalog/species-photos/lime.jpg
@@ -281,9 +290,11 @@
 !/references/fruit-icons/kiwi.png
 !/references/fruit-icons/kiwi-gold.png
 !/references/fruit-icons/kiwi-red.png
+!/references/fruit-icons/kiwi-male.png
 !/references/fruit-icons/kiwiberry.png
 !/references/fruit-icons/kiwiberry-blush.png
 !/references/fruit-icons/kiwiberry-red.png
+!/references/fruit-icons/kiwiberry-male.png
 !/references/fruit-icons/kumquat.png
 !/references/fruit-icons/lemon.png
 !/references/fruit-icons/lime.png
@@ -1427,3 +1438,9 @@ Backups/
 /InternalReviews/
 /Catalog/cultivar-review.tsv
 /Catalog/cultivar-duplicates.tsv
+!/Catalog/species-photos/kousa-dogwood.jpg
+!/Catalog/species-photos/arctic-kiwi.jpg
+!/Catalog/species-photos/arctic-kiwi-male.jpg
+!/references/fruit-icons/kousa-dogwood.png
+!/references/fruit-icons/arctic-kiwi.png
+!/references/fruit-icons/arctic-kiwi-male.png

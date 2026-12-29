@@ -17,8 +17,6 @@ namespace Orchard
         readonly Dictionary<string,Color[]> colors=new Dictionary<string,Color[]>();
         readonly Dictionary<string,SolidColorBrush> live=new Dictionary<string,SolidColorBrush>();
         public readonly ResourceDictionary Resources=new ResourceDictionary();
-        readonly LinearGradientBrush bothSex=new LinearGradientBrush {StartPoint=new Point(.2,1),EndPoint=new Point(.8,0)};
-        internal Brush SexBrush(string sex) { return CultivarSex.Resource(sex)=="BothSex"?(Brush)bothSex:this[CultivarSex.Resource(sex)]; }
 
         public Palette()
         {
@@ -159,13 +157,15 @@ namespace Orchard
                 SolidColorBrush current;
                 if(live.TryGetValue(pair.Key,out current)) current.Color=color;
             }
-            // One circle shared by a pink cross and blue arrow, using live theme colors.
+            // WPF can freeze the brush when a list template resolves it.
+            // Replace the whole resource so existing dynamic references update too.
             Color female=colors["FemaleSex"][(int)choice], male=colors["MaleSex"][(int)choice];
-            bothSex.GradientStops.Clear();
+            var bothSex=new LinearGradientBrush {StartPoint=new Point(.2,1),EndPoint=new Point(.8,0)};
             bothSex.GradientStops.Add(new GradientStop(female,0));
             bothSex.GradientStops.Add(new GradientStop(female,.43));
             bothSex.GradientStops.Add(new GradientStop(male,.57));
             bothSex.GradientStops.Add(new GradientStop(male,1));
+            bothSex.Freeze();
             Resources["BothSex"]=bothSex;
         }
     }
