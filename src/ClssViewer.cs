@@ -23,6 +23,7 @@ namespace Orchard
         }
         public static async Task<Uri> Find(Window owner,string id,string folder,CancellationToken cancel)
         {
+            cancel.ThrowIfCancellationRequested();
             var env=await CreateEnvironment(folder);
             cancel.ThrowIfCancellationRequested();
             // The page lays out its map only in an active controller. Keep that
@@ -33,6 +34,7 @@ namespace Orchard
             CoreWebView2Controller control=null;
             try {
                 control=await env.CreateCoreWebView2ControllerAsync(new WindowInteropHelper(host).Handle);
+                cancel.ThrowIfCancellationRequested();
                 control.IsVisible=true;
                 control.ShouldDetectMonitorScaleChanges=false;
                 control.RasterizationScale=1;
@@ -52,7 +54,16 @@ namespace Orchard
                 CoreWebView2Frame map=null;
                 web.FrameCreated+=(s,e)=>{
                     var frame=e.Frame;
-                    frame.NavigationCompleted+=(sender,args)=>{if(args.IsSuccess) map=frame;};
+                    // The host can load additional frames after the map.
+                    // Never let an unrelated frame replace the CLSS viewer.
+                    frame.NavigationCompleted+=async (sender,args)=>{
+                        if(!args.IsSuccess || cancel.IsCancellationRequested) return;
+                        try {
+                            string trusted=await frame.ExecuteScriptAsync("location.origin === 'https://lift.clss.si'");
+                            if(trusted=="true" && !cancel.IsCancellationRequested) map=frame;
+                        } catch(InvalidOperationException) {}
+                        catch(System.Runtime.InteropServices.COMException) {}
+                    };
                 };
                 web.Navigate(Pof.ViewerUrl(id));
                 for(int i=0;i<60;i++) {
@@ -68,12 +79,17 @@ namespace Orchard
                     })()");
                     if(point=="null") continue;
                     if(i%6==0) {
-                        string pos=await web.ExecuteScriptAsync(@"(()=>{const r=document.querySelector('iframe').getBoundingClientRect();const p="+point+
+                        string pos=await web.ExecuteScriptAsync(@"(()=>{const f=Array.from(document.querySelectorAll('iframe'))
+                            .find(el=>el.src.startsWith('https://lift.clss.si/') && el.clientWidth>100 && el.clientHeight>100);
+                            if(!f)return null;const r=f.getBoundingClientRect();const p="+point+
                             ";return {x:r.left+p.x,y:r.top+p.y}})()");
                         if(pos=="null") continue;
                         foreach(var action in new[]{"mousePressed","mouseReleased"})
+                        {
+                            cancel.ThrowIfCancellationRequested();
                             await web.CallDevToolsProtocolMethodAsync("Input.dispatchMouseEvent",pos.TrimEnd('}')+
                                 ",\"button\":\"left\",\"type\":\""+action+"\",\"clickCount\":1}");
+                        }
                     }
                     string link=await map.ExecuteScriptAsync(@"(()=>{if(location.origin!=='https://lift.clss.si')return null;
                         const a=Array.from(document.links).find(a=>a.pathname.endsWith('/POF_"+id+@".tif'));

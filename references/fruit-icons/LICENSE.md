@@ -10,7 +10,7 @@ Miha Katnik dedicated his rights in the following PNG files and the [preview she
 
 The two replaced icons are the [original plum PNG](https://github.com/Fey142/My-Garden-Planner/blob/0.6.0/references/fruit-icons/plum.png) and the [original autumn olive PNG from 0.6.0](https://github.com/Fey142/My-Garden-Planner/blob/0.6.0/references/fruit-icons/autumn-olive.png). Both originals retain CC0. Version 0.9.6 replaces them under the same filenames.
 
-## Later 66 icons — My Garden Planner Personal Use License 1.0
+## Later 70 icons — My Garden Planner Personal Use License 1.0
 
 Starting with 0.9.6, the [project license](../../LICENSE) covers the author's rights in the following additional icons. This group includes Japanese rose hip, the 32 icons added in 0.9.2 and 28 icons introduced in 0.9.6 (red and yellow autumn olive, yellow Cornelian cherry, white, pink and blue grapes, four plum colors, three additional sweet cherry colors, pink blueberry, golden raspberry, white Nanking cherry, two additional colors each for gooseberries, kiwiberries and kiwis and three additional colors each for cherry plums and figs). The original Cornelian cherry and grape icons retain their CC0 dedication.
 
@@ -19,3 +19,5 @@ Starting with 0.9.6, the [project license](../../LICENSE) covers the author's ri
 The five additional icons for 0.9.7 are `arctic-kiwi.png`, `arctic-kiwi-male.png`, `kiwi-male.png`, `kiwiberry-male.png` and `kousa-dogwood.png`.
 
 Third-party rights remain unaffected. Use of these works does not imply endorsement.
+
+The four additional icons for 0.9.8 are `apple-bicolor.png`, `apple-dark.png`, `apple-green.png`, `apple-yellow.png`.

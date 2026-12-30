@@ -21,9 +21,26 @@ namespace Orchard
             }
             Uri uri;
             if(!Uri.TryCreate(Url,UriKind.Absolute,out uri) || uri.Scheme!=Uri.UriSchemeHttps ||
-               uri.IsUnc || uri.UserInfo!="" || !uri.IsWellFormedOriginalString())
+               uri.IsUnc || uri.UserInfo!="" || !ValidOriginal(uri,Url))
                 throw new InvalidDataException("Invalid research URL: "+Id);
             Url=uri.AbsoluteUri;
+        }
+        static bool ValidOriginal(Uri uri,string original)
+        {
+            if(uri.IsWellFormedOriginalString())return true;
+            // Framework 4.8 can reject a UTF-8 path containing escaped punctuation
+            // even when it round-trips exactly. Check a path-only surrogate; never
+            // change the authority, query, fragment or the URL used for navigation.
+            if(uri.AbsoluteUri!=original)return false;
+            string authority=uri.GetLeftPart(UriPartial.Authority);
+            if(!original.StartsWith(authority+"/",StringComparison.Ordinal))return false;
+            int end=original.IndexOfAny(new[]{'?','#'},authority.Length);
+            if(end<0)end=original.Length;
+            string path=original.Substring(authority.Length,end-authority.Length);
+            string check=System.Text.RegularExpressions.Regex.Replace(path,"%2[3789BbCc]|%3[Aa]","X");
+            Uri probe;
+            return check!=path && Uri.TryCreate(authority+check+original.Substring(end),UriKind.Absolute,out probe)
+                && probe.IsWellFormedOriginalString();
         }
     }
 

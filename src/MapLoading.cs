@@ -15,6 +15,8 @@ namespace Orchard
         // Only the dispatcher mutates the view. A retained tile keeps its job.
         // A removed tile loses its identity even if the same key returns later.
         readonly HashSet<string> failedTiles=new HashSet<string>();
+        readonly HashSet<string> uncovered=new HashSet<string>();
+        bool fallbackDirty;
         readonly SemaphoreSlim mapWorkers=new SemaphoreSlim(4);
         readonly Dictionary<string,Task> tileJobs=new Dictionary<string,Task>();
         Point priorCenter,priorMid;
@@ -60,6 +62,7 @@ namespace Orchard
             // resize MapView and recursively schedule the same failed work.
             var bar=UI<ProgressBar>("MapProgress");
             Btn("RetryTiles").Visibility=retry?Visibility.Visible:Visibility.Hidden;
+            Btn("StopPof").Visibility=busy && wanted.Count>0?Visibility.Visible:Visibility.Hidden;
             bar.Visibility=busy?Visibility.Visible:Visibility.Hidden;
             bar.IsIndeterminate=busy && !(total>0);
             if(busy && total>0) {
@@ -71,7 +74,8 @@ namespace Orchard
         void ShowLoading() {
             if(wanted.Count>0) {
                 bool active=pofBusy && sheetRequest!=null && !sheetRequest.IsCancellationRequested;
-                string msg=Lang.T(active && sheetPreparing?"Preparing POF RGB…":"Loading CLSS POF RGB…");
+                string msg=Lang.T(!active?"Waiting for the map…":sheetPreparing?"Preparing POF RGB…":"Loading CLSS POF RGB…");
+                if(wanted.Count>1) msg+=" ("+wanted.Count+")";
                 if(active && !sheetPreparing && sheetTotal>0)
                     msg+=String.Format(Lang.Culture,"  {0:0.0} / {1:0.0} MB",sheetDone/1000000.0,sheetTotal/1000000.0);
                 MapStatus(msg,false,true,active?sheetDone:0,active?sheetTotal:null);
@@ -96,20 +100,22 @@ namespace Orchard
             }
             failedTiles.Clear();
             if(detail==Detail.Slovenia) {
-                unavailable.Clear();
-                resumePof=DateTime.MinValue;
+                // Retry the preview only. A high-resolution retry needs a
+                // fresh choice of area, and must respect the same limits.
+                UpdateImagery();
             }
             RenderTiles();
         }
         void RequestTiles() {
             if(!online || requests==null) return;
             settle.Stop();
-            RequestSheet();
+            if(clearingMapCache || holdMapDownloads) return;
             var token=requests.Token;
             var services=new MapTiles.Batch();
             var batch=visibleTiles.Where(p=>p.Value.Source==null && !loading.Contains(p.Value) && !failedTiles.Contains(p.Key))
-                .OrderBy(p=>Panel.GetZIndex(p.Value)==2?-1:Panel.GetZIndex(p.Value))
-                .ThenBy(p=>Math.Abs(Canvas.GetLeft(p.Value)+p.Value.Width/2-Mid.X)+Math.Abs(Canvas.GetTop(p.Value)+p.Value.Height/2-Mid.Y))
+                .OrderByDescending(p=>Panel.GetZIndex(p.Value))
+                .ThenBy(p=>(p.Value.RenderTransform.Transform(new Point(p.Value.Width/2,p.Value.Height/2))+
+                    new Vector(Canvas.GetLeft(p.Value),Canvas.GetTop(p.Value))-Mid).LengthSquared)
                 .ToArray();
             foreach(var pair in batch) {
                 Task previous;
@@ -131,20 +137,26 @@ namespace Orchard
         }
         void UpdateLoad() {
             if(!online || requests==null || settle.IsEnabled) return;
-            if(NeedsLoad()) ShowLoading();
+            if(NeedsLoad()) {
+                ShowLoading();
+                if(wanted.Count>0 && !visibleTiles.Any(p=>p.Value.Source==null && !failedTiles.Contains(p.Key))) {
+                    if(fallbackDirty) RenderTiles();
+                    else RequestSheet();
+                }
+            }
             else FinishTiles();
         }
         void FinishTiles() {
             bool failed=failedTiles.Count!=0;
-            bool sheetFailed=detail==Detail.Slovenia && !pofLimited && LocalView(level,viewCount)
-                && gaps.Count>0 && unavailable.Count>0;
-            if(adjustOverview && !failed && !sheetFailed && !pofLimited && !HasDetail()) {
+            bool sheetFailed=detail==Detail.Slovenia && sheetUnavailable && !LimitApplies;
+            if(adjustOverview && !failed && !sheetFailed && !LimitApplies && !HasDetail()) {
                 fitted=false;
                 level=14;
                 RenderTiles();
                 noDetailOverview=true;
                 return;
             }
+            if(fallbackDirty) { RenderTiles(); return; }
             if(!failed && visibleTiles.Count>0) RememberMap();
             string message=failed?Lang.T("Map incomplete. Check your connection."):
                 sheetFailed?Lang.T("POF unavailable. Showing fallback imagery."):
@@ -152,13 +164,13 @@ namespace Orchard
                 aerial && visibleTiles.Count==0?Lang.T("Outside coverage. Use Fit to view."):
                 satellite?Lang.T("2016–17 · 10 m/pixel · Use coordinates for plants"):
                 aerial?Lang.T("Source: 25 cm/pixel · aerial photo"):Lang.T("Scroll to zoom · Drag to pan");
-            if(!failed && !sheetFailed && !pofLimited && visibleTiles.Count>0)
+            if(!failed && !sheetFailed && !LimitApplies && visibleTiles.Count>0)
                 message=Lang.T("Map ready")+" · "+message;
-            MapStatus(message,failed || sheetFailed,false);
+            MapStatus(message,failed,false);
         }
         async Task FetchTile(string path,Image image,CancellationTokenSource target,Task previous,MapTiles.Batch services) {
             var token=target.Token;
-            bool stale=false;
+            bool stale=false,transparent=false;
             BitmapSource frame=null;
             bool local=path.StartsWith("POF/",StringComparison.Ordinal);
             // Give RequestTiles time to register the whole batch.
@@ -169,7 +181,9 @@ namespace Orchard
                 try {
                     frame=await Task.Run(async ()=>{
                         if(local) return pof.Load(path,token);
-                        return await MapTiles.Load(path,token,()=>stale=true,services).ConfigureAwait(false);
+                        var tile=await MapTiles.Load(path,token,()=>stale=true,services).ConfigureAwait(false);
+                        if(!path.StartsWith("EOX2016/")) transparent=MapTiles.HasGaps(tile);
+                        return tile;
                     },token);
                 } finally { mapWorkers.Release(); }
             } catch(OperationCanceledException) { /* Navigation or transport timeout. */ }
@@ -182,6 +196,10 @@ namespace Orchard
             Image current;
             if(!visibleTiles.TryGetValue(path,out current) || current!=image || token.IsCancellationRequested) return;
             image.Source=frame;
+            if(automatic && Panel.GetZIndex(image)==1) {
+                if(frame==null || transparent) fallbackDirty|=uncovered.Add(path);
+                else fallbackDirty|=uncovered.Remove(path);
+            }
             if(frame==null || stale) {
                 failedTiles.Add(path);
                 if(local) {

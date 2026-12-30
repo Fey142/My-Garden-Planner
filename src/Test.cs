@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -11,8 +12,130 @@ using System.Windows.Media.Imaging;
 
 namespace Orchard
 {
+    internal sealed partial class GardenWorkspace
+    {
+        internal void CheckEditor(Action<bool,string> check){
+            check(demo && palette.Children.Count==7,"seven garden drawing tools in temporary workspace");
+            for(int i=0;i<7;i++){
+                ((Button)palette.Children[i]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                check(add==(i==6?7:6) && (i==6||shape==i),"sidebar shape selection "+i);
+            }
+            add=-1;shape=0;
+            var cornerBed=bed.Copy();cornerBed.SetShape(4);cornerBed.X=200;cornerBed.Y=200;
+            check(SaveBed(cornerBed),"L shape from sidebar");
+            grip=8;
+            var turned=TransformBed(cornerBed.Centre+new Vector(0,-100),cornerBed.Centre+new Vector(100,0));
+            check(turned.Angle==90 && SaveBed(turned),"rotate handle and apply");
+            History(undo,redo);check(bed.Angle==0&&bed.Shape==4,"undo garden rotation");
+            History(redo,undo);check(bed.Angle==90,"redo garden rotation");
+            var locked=bed.Copy();locked.Locked=true;
+            check(SaveBed(locked)&&view.Grip(new Point())==-1&&TransformBed(new Point(),new Point(30,40)).Angle==90,
+                "locked bed ignores rotate gesture");
+            grip=-1;
+            Switch(null);
+            var original=plan;
+            var arranged=Arrange(original,6,2,30,60,35);
+            check(arranged!=null&&arranged.Beds.All(b=>b.Fits(arranged))&&
+                arranged.Beds.Where(b=>!Fixed(b)).All(b=>!arranged.Beds.Any(b.Overlaps)),
+                "sample layout fits around paths and greenhouse");
+            check(original.Beds[0].Width==300&&arranged.Beds.Select(b=>b.Id).SequenceEqual(original.Beds.Select(b=>b.Id))
+                &&arranged.Beds.Where(Fixed).Select(b=>b.Bounds).SequenceEqual(original.Beds.Where(Fixed).Select(b=>b.Bounds)),
+                "preview preserves all identities, paths and greenhouse");
+            check(Commit(arranged,bed.Id),"apply whole arrangement");
+            History(undo,redo);check(plan==original,"single undo restores previous garden layout");
+            int before=undo.Count;
+            view.Tape=true;view.Across(bed);
+            check(Math.Abs((view.B-view.A).Length-bed.Width)<.001,"A-B spans selected bed");
+            view.SetEnd(0,view.Screen(new Point(0,0)));
+            view.SetEnd(1,view.Screen(new Point(300,400)));
+            check(Math.Abs((view.B-view.A).Length-500)<.001&&undo.Count==before,"diagonal tape in garden cm leaves history unchanged");
+            view.Tape=false;
+            Nudge(1,0);check(bed.X==50,"nudge by one grid increment");
+            Switch(null);
+        }
+    }
+
     sealed partial class App
     {
+        static void CheckGardenPlans(string root)
+        {
+            var blank=new GardenPlan{Width=900,Height=540};
+            var grid=GardenWorkspace.Arrange(blank,6,3,30,60,60);
+            Check(grid!=null&&blank.Beds.Count==0&&grid.Beds.Count==6&&grid.Beds[5].Bounds==new Rect(630,300,240,210),
+                "preview dimensions match six beds, edge and aisle controls");
+            Check(GardenWorkspace.Arrange(grid,6,3,30,500,60)==null&&grid.Beds[0].Width==240,
+                "reject impossible layout without changing beds");
+            var firstBed=grid.Beds[0];firstBed.Locked=true;
+            grid.Beds[1].SetShape(5);grid.Beds[1].Angle=35;grid.Beds[2].SetShape(2);
+            var stable=GardenWorkspace.Arrange(grid,5,2,10,30,30);
+            Check(stable!=null&&stable.Beds[0].Bounds==firstBed.Bounds&&stable.Beds[0].Locked&&
+                stable.Beds[1].Angle==35&&stable.Beds[1].Shape==5&&stable.Beds[2].Width==stable.Beds[2].Height&&
+                stable.Beds.All(b=>!stable.Beds.Any(b.Overlaps)),"locked, polygon, rotated and circular beds in auto layout");
+            string path=Path.Combine(root,"garden-fixture");
+            string zip=Path.Combine(root,"garden-test.zip");
+            var sample=GardenPlan.Example();
+            sample.Name="Zelenjavni vrt";
+            sample.North=315;
+            var l=sample.Beds[1];
+            l.SetShape(4);l.Locked=true;
+            var testBed=new GardenBed{X=l.X+140,Y=l.Y+10,Width=20,Height=20,Kind="empty"};
+            Check(!l.Overlaps(testBed) && Math.Abs(l.Area-25125)<.01,"L cutout has no collision and correct area");
+            foreach(int shape in new[]{2,3,4,5}){
+                var test=l.Copy();test.SetShape(shape);
+                var slots=test.CropSlots(test.Bounds,18);
+                Check(slots.Count==18 && slots.All(slot=>test.Footprint().FillContains(new Point(slot.X+slot.Width/2,slot.Y+slot.Height/2))),
+                    "crop symbols inside shaped bed "+shape);
+            }
+            testBed.X=l.X+15;
+            Check(l.Overlaps(testBed),"L arm collision");
+            testBed.X=l.X-20;
+            Check(!l.Overlaps(testBed),"touching bed edges allowed");
+            var poly=sample.Beds[2];poly.SetShape(5);
+            var bad=poly.Copy();bad.Vertices[0]=1;bad.Vertices[1]=1;
+            Check(poly.Vertices[0]==0&&!bad.ValidShape(),"polygon edits isolated and crossing rejected");
+            var rot=sample.Beds[4];rot.Width=125;rot.Angle=35;
+            Check(rot.Fits(sample)&&rot.Footprint().FillContains(rot.Centre),"rotated bed geometry");
+            var outside=rot.Copy();outside.X=0;
+            Check(!outside.Fits(sample),"rotated corner outside garden");
+            outside.Clamp(sample);Check(outside.Fits(sample),"rotated bed clamped inside garden");
+            var circle=rot.Copy();circle.SetShape(2);
+            for(int i=0;i<8;i++){
+                var resized=circle.Copy();
+                GardenWorkspace.Resize(resized,i,GardenBed.Turn(GardenCanvas.Handles[i]*10,35),10);
+                Check(resized.Width==135&&resized.Height==135,"circle resize grip "+i);
+            }
+            var legacy=rot.Copy();legacy.Round=true;
+            Check(legacy.Oval&&legacy.ValidShape()&&Math.Abs(legacy.Area-125*125*Math.PI/4)<.01,"legacy round bed");
+            var near=new GardenBed{X=329,Y=60,Width=20,Height=20,Kind="empty"};
+            near.Align(new GardenPlan{Beds={sample.Beds[0]}},6);
+            Check(near.X==325,"snap adjacent edges");
+            var copy=sample.Copy();
+            copy.Beds[0].Width=150;
+            Check(sample.Beds[0].Width==300 && sample.Id==copy.Id && sample.Beds[0].Id==copy.Beds[0].Id,
+                "garden history is isolated and retains bed identity");
+            using(var journal=new Store(path)) {
+                journal.SaveGardens(new List<GardenPlan>{sample,new GardenPlan{Name="Vikend"}});
+                var invalid=sample.Copy();invalid.Beds[0].X=Int32.MaxValue;
+                bool blocked=false;
+                try {journal.SaveGardens(new List<GardenPlan>{invalid});}catch(InvalidDataException){blocked=true;}
+                Check(blocked && journal.Gardens[0]==sample,"invalid bed cannot overwrite a garden");
+                journal.Export(zip);
+                journal.SaveGardens(new List<GardenPlan>{copy});
+                string safety=journal.Restore(zip);
+                var saved=journal.Gardens[0];
+                Check(saved.North==315&&saved.Beds[1].Locked&&saved.Beds[1].Shape==4&&
+                    saved.Beds[2].Vertices.SequenceEqual(poly.Vertices)&&saved.Beds[4].Angle==35,"garden geometry restored from backup");
+                Check(File.Exists(safety) && journal.Gardens.Count==2 && journal.Gardens[0].Beds[0].Width==300,
+                    "garden-only backup, restore and recovery copy");
+                journal.Upsert(new Tree{Species="Apple",Variety="Gala"},new string[0]);
+                journal.SaveBookmarks(new List<MapBookmark>{new MapBookmark{Name="Test",Latitude=46,Longitude=15,Zoom=14}});
+            }
+            using(var journal=new Store(path)) {
+                Check(journal.Trees.Count==1 && journal.Bookmarks.Count==1 && journal.Gardens.Count==2 &&
+                    journal.Gardens[0].Beds[0].Id==sample.Beds[0].Id && journal.Gardens[0].Beds[0].HarvestFrom==7,
+                    "garden beds survive orchard and bookmark changes across sessions");
+            }
+        }
         // A blank, single-strip GeoTIFF for checkouts without a private map.
         static string TestMap(string root) {
             var path=Path.GetFullPath(@"..\references\orchard-orthophoto.tif");
@@ -1289,6 +1412,14 @@ namespace Orchard
                     CheckMonitorScaling(ui);
                     CheckMapDpiStability(ui);
                     check("Tab","TreesTab");
+                    click("GardenTab");
+                    check("Tab","GardenTab");
+                    Check(ui.OnGarden && ui.UI<Grid>("TreePage").Visibility==Visibility.Collapsed &&
+                        ui.db.Gardens.Count==0,"sample garden stays out of the journal");
+                    ui.garden.CheckEditor(Check);
+                    Check(ui.db.Gardens.Count==0,"garden editor gestures do not persist a sample");
+                    click("TreesTab");
+                    check("Tab","TreesTab");
                     check("Filter","All");
                     click("Archived");
                     check("Filter","Archived");
@@ -1501,7 +1632,7 @@ namespace Orchard
                     click("CloseSettings");
                 }
                 Check(Lang.Code=="de" && store.LoadLanguage()=="de" && (string)ui.Btn("German").Tag=="active" &&
-                    ui.Text("Language").Text=="Sprache" && (string)ui.Btn("TreesTab").Content=="Pflanzen" &&
+                    ui.Text("Language").Text=="Sprache" && (string)ui.Btn("TreesTab").Content=="Obstgarten" &&
                     (string)ui.Btn("Settings").ToolTip=="Einstellungen",create?"German live":"German restart");
                 var fruits=ui.boxes[1].Suggestions("");
                 Check(fruits.Count==107 && fruits.Select(x=>x.DisplayName).Distinct().Count()==107 &&
@@ -1580,7 +1711,7 @@ namespace Orchard
                     ui.Input("SpeciesFilter").Text="Apple";
                     click("Settings"); click("Slovenian");
                 }
-                Check(Lang.Code=="sl" && store.LoadLanguage()=="sl" && (string)ui.Btn("TreesTab").Content=="Rastline" &&
+                Check(Lang.Code=="sl" && store.LoadLanguage()=="sl" && (string)ui.Btn("TreesTab").Content=="Sadovnjak" &&
                     ui.Text("Language").Text=="Jezik" && (string)ui.Btn("Settings").ToolTip=="Nastavitve" &&
                     (string)ui.Btn("SetPlanted").Content=="Posajena",create?"live Slovenian switch":"Slovenian after process restart");
                 if(create) {
@@ -1755,15 +1886,20 @@ namespace Orchard
                     search("46.057908, 14.503194");
                     ui.SetView(new Point(15,46),16);
                     click("OpenBookmarks");
+                    Check(ui.UI<TextBlock>("NoBookmarks").Visibility==Visibility.Visible,"bookmark list starts empty");
+                    click("NewBookmark");
                     ui.Input("BookmarkName").Text="  Grič  ";
                     click("SaveBookmark");
                     Check(store.Bookmarks.Single().Name=="Grič" && Math.Abs(store.Bookmarks[0].Longitude-15)<1e-8,
                         "bookmark saves center rather than selected point");
+                    Check(ui.Text("BookmarkLabel").Text=="Grič","current bookmark visible beside search");
+                    click("NewBookmark");
                     ui.Input("BookmarkName").Text="grič";
                     click("SaveBookmark");
                     Check(store.Bookmarks.Count==1 && ui.Text("BookmarkError").Visibility==Visibility.Visible,"reject duplicate bookmark");
                     click("CloseBookmarks");
                     ui.SetView(new Point(14,45.8),12);
+                    Check(ui.Text("BookmarkLabel").Text==Lang.T("Bookmarks"),"moving away clears the bookmark label");
                     click("OpenBookmarks");
                     ui.EditBookmark(store.Bookmarks.Single());
                     ui.Input("BookmarkName").Text="Hrib";
@@ -1780,6 +1916,7 @@ namespace Orchard
                     ((Button)row.Children[2]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                     Check(centered(45.8,14) && ui.level==12 && !ui.clickedPoint.HasValue && !ui.adjustOverview,
                         "bookmark click centers at updated zoom after restart without selecting a trunk");
+                    Check(ui.Text("BookmarkLabel").Text=="Hrib","saved bookmark visible after restart");
                     ui.DeleteBookmark(store.Bookmarks.Single());
                     Check(store.Bookmarks.Count==0,"bookmark deletion");
                     store.Restore(zip);
@@ -1794,7 +1931,32 @@ namespace Orchard
                     store.Restore(prior);
                 }
                 Check(store.Trees.Single().Latitude==46.03 && store.Trees.Single().Longitude==14.52,"navigation preserves plant coordinates");
-                ui.StopTiles();
+                ui.SelectMap(true);
+                if(create) {
+                    ui.SwitchLayer(Layer.Satellite);
+                    ui.SetView(new Point(-122.41,37.77),18,true);
+                    ui.SelectMap(false);
+                    ui.Edit(null);
+                    ui.BeginPick();
+                    ui.SwitchLayer(Layer.Auto);
+                    ui.SetView(new Point(14.51,46.05),19);
+                    ui.FinishPick(false);
+                    ui.Mode(false);
+                    ui.SelectMap(true);
+                    Check(ui.satellite && centered(37.77,-122.41) && ui.level==18 && !ui.fitted,
+                        "temporary picker does not overwrite the Location tab");
+                    ui.SetView(new Point(14.37,46.12),16,true);
+                    ui.RememberLocation();
+                } else {
+                    Check(ui.satellite && centered(46.12,14.37) && ui.level==16 && !ui.clickedPoint.HasValue,
+                        "center, zoom and layer survive restart and backup restore");
+                    click("FitMap");
+                    Check(ui.fitted && centered(46.03,14.52),"Fit overrides the restored view");
+                }
+                ui.SelectMap(false);
+                Check(new[]{"","1|Auto|NaN|46|19|0","1|Auto|15|90|19|0","1|Streets|0|0|23|0",
+                        "1|Unknown|15|46|12|0","1|Slovenia|15|46|0|0","1|Auto|15|46|19|Infinity"}
+                    .All(v=>SavedMap.Parse(v)==null),"invalid map preferences ignored");
             }
         }
 
@@ -2221,9 +2383,9 @@ namespace Orchard
                                 values("Origin").Single()==(language=="sl"?"Portugalska":language=="de"?"Portugal":"Portugal") &&
                                 values("FruitColour").Single()==(language=="sl"?"zelenkasto rumena":language=="de"?"grünlich-gelb":"greenish-yellow") &&
                                 values("Flesh").Single()==(language=="sl"?"rožnato":language=="de"?"rosafarben":"rose") &&
-                                values("Growth").Single()==Lang.T("No verified data") &&
-                                panel.Children.OfType<Expander>().Single(x=>Equals(x.Tag,"CatalogSummaryDetails")).IsExpanded==false,
-                                "legacy Pomology cultivar has sourced localized table and preserved description "+target+" "+language);
+                                values("Growth").Single()=="-" &&
+                                panel.Children.OfType<Expander>().Any(x=>Equals(x.Tag,"ResearchSummaryDetails") && !x.IsExpanded) && panel.Children.OfType<TextBlock>().Any(x=>!String.IsNullOrWhiteSpace(x.Text)),
+                                "legacy Pomology fields remain sourced alongside new research "+target+" "+language);
                             var refs=app.UI<StackPanel>(target+"SourcePanel");
                             Check(refs.Visibility==Visibility.Collapsed && refs.Children.OfType<DockPanel>().Any(x=>
                                 x.Children.OfType<Button>().Any(b=>b.ToolTip.ToString().Contains("pomology.eu/varieties/3-n-prato"))),
@@ -2231,11 +2393,25 @@ namespace Orchard
                             app.ShowDetails(target,"Nashi","Kosui");
                             var kosui=cat.ResearchFor("Nashi","Kosui");
                             Check(kosui!=null && kosui.Traits.Count>=10 && app.UI<StackPanel>(target+"SourcePanel").Children.OfType<DockPanel>().Any(), "Kosui has verified NARO traits and sources "+target+" "+language);
-                            app.ShowDetails(target,"Nashi","Pung");
+                            app.ShowDetails(target,"Nashi","Unlisted test cultivar");
                             var missing=panel.Children.OfType<StackPanel>().Single(x=>Equals(x.Tag,"ResearchTraitsTable"));
                             Check(missing.Children.OfType<Border>().Count(x=>x.Tag is string)==15 &&
                                 panel.Children.OfType<TextBlock>().Last().Text==Lang.T("No description available in the references"),
                                 "unresearched cultivar uses same empty table without fabricated facts "+target+" "+language);
+                            Check(missing.Children.OfType<Border>().Where(b=>b.Tag is string).All(b=>
+                                ((StackPanel)((Grid)b.Child).Children[2]).Children.OfType<TextBlock>().Single().Text=="-"),
+                                "unverified cells display a single dash "+target+" "+language);
+                            app.ShowDetails(target,"Kiwi","Tomuri");
+                            var tomuri=panel.Children.OfType<StackPanel>().Single(x=>Equals(x.Tag,"ResearchTraitsTable"));
+                            var pollination=((StackPanel)((Grid)tomuri.Children.OfType<Border>()
+                                .Single(x=>Equals(x.Tag,"Pollination")).Child).Children[2]).Children.OfType<TextBlock>().Single().Text;
+                            string concise=language=="sl"?"Moški opraševalec, brez užitnih plodov.":
+                                language=="de"?"Männlicher Pollenspender, keine essbaren Früchte.":"Male pollinizer, no edible fruit.";
+                            Check(pollination==concise && !pollination.Contains("USDA"),"concise Tomuri pollination "+target+" "+language);
+                            var contextPanel=app.UI<StackPanel>(target+"SourcePanel");
+                            var details=contextPanel.Children.OfType<Expander>().Single(x=>Equals(x.Tag,"ResearchObservationDetails"));
+                            Check(contextPanel.Visibility==Visibility.Collapsed && ((StackPanel)details.Content).Children.OfType<TextBlock>()
+                                .Any(x=>x.Text.Contains("USDA Davis collection")),"research context retained behind source icon "+target+" "+language);
                         }
                     }
                 }
@@ -2330,6 +2506,24 @@ namespace Orchard
                     Check(catalog.ResearchError==null && catalog.ResearchCount==allTexts.Count(r=>r[1]=="short") &&
                         catalog.UnmatchedResearchCount==0,"pilot exact keys in active catalog");
                     CheckAllPublishedResearch(catalog,app,allTexts,allSources,allTraits);
+                    // The abbreviated cultivar name in older saved plants must retain its profile.
+                    var schoenbrunner=catalog.ResearchFor("Cornelian cherry","Schönbrunner Gourmet Dirndl");
+                    Check(schoenbrunner!=null && catalog.ResearchFor("Cornelian cherry","Schönbrunner")==schoenbrunner &&
+                        schoenbrunner.Traits.Select(t=>t.Field).Distinct().Count()==15 &&
+                        schoenbrunner.Traits.Count(t=>t.Field=="Parentage")==1,"Schönbrunner exact old name resolves 15 properties including selection with unknown pedigree");
+                    foreach(var lang in new[]{"en","sl","de"}) {
+                        Lang.Code=lang;
+                        foreach(var target in new[]{"SavedVariety","DraftVariety"}) {
+                            app.ShowDetails(target,Lang.Fruit("Cornelian cherry"),"Schönbrunner");
+                            var panel=app.UI<StackPanel>(target);
+                            var table=panel.Children.OfType<StackPanel>().Single(x=>Equals(x.Tag,"ResearchTraitsTable"));
+                            var fields=table.Children.OfType<Border>().Where(x=>x.Tag is string).ToArray();
+                            Check(fields.Length==15 && fields.All(row=>{
+                                var values=((StackPanel)((Grid)row.Child).Children[2]).Children.OfType<TextBlock>().Select(v=>v.Text).ToArray();
+                                return values.Length>0 && !values.Contains("-") && (!Equals(row.Tag,"Parentage") || values.SequenceEqual(new[]{ConciseTraitText(schoenbrunner.Traits.Single(t=>t.Field=="Parentage"))}));
+                            }),"Schönbrunner saved short spelling displays 15 fields with qualified pedigree "+lang+" "+target);
+                        }
+                    }
                     foreach(var name in new[]{"Rdeči štetinec","Zeleni štetinec","Beličnik"})
                         Check(!texts.Any(r=>r[0]=="apple/"+name),"no pilot text for "+name);
                     foreach(var row in texts) {
@@ -2338,10 +2532,10 @@ namespace Orchard
                         var profile=catalog.ResearchFor(species,name);
                         var ids=row[5].Split('|');
                         bool structured=true;
-                        Check(profile!=null && profile.CatalogKey==row[0] && profile.Traits.Count==pilotTraits.Count(r=>r[0]==row[0]) && profile.Traits.Count>0 &&
+                        Check(profile!=null && profile.CatalogKey==row[0] && profile.Traits.Count==allTraits.Count(r=>r[0]==row[0]) && pilotTraits.Where(r=>r[0]==row[0]).All(r=>profile.Traits.Any(t=>t.EvidenceId==r[1])) && profile.Traits.Count>0 &&
                             profile.Extended==null && row[1]=="short" && row[6]=="YES" &&
                             !catalog.Describe(species,name).Any() &&
-                            profile.Summary.Sources.Select(s=>s.Id).SequenceEqual(ids),"pilot addition only "+row[0]);
+                            profile.Summary.Sources.Select(s=>s.Id).SequenceEqual(ids), "pilot observations preserved and additions allowed "+row[0]);
                         foreach(var lang in new[]{"en","sl","de"}) {
                             Lang.Code=lang;
                             string expected=row[lang=="en"?2:lang=="sl"?3:4];
@@ -2363,11 +2557,13 @@ namespace Orchard
                                         var label=(TextBlock)grid.Children[1];
                                         var values=(StackPanel)grid.Children[2];
                                         string field=(string)property.Tag;
-                                        var observation=profile.Traits.SingleOrDefault(x=>x.Field==field);
-                                        string wanted=observation==null?Lang.T("No verified data"):
-                                            observation.Value.DisplayText+(observation.Region==""?"":" ("+Lang.T(observation.Region)+")");
+                                        var wanted=profile.Traits.Where(t=>t.Field==field)
+                                            .Select(ConciseTraitText).Distinct().ToArray();
+                                        if(wanted.Length==0)wanted=catalog.ExistingTraitsFor(species,name,catalog.Describe(species,name))
+                                            .Where(t=>t.Field==field).Select(t=>t.Text).Distinct().ToArray();
+                                        if(wanted.Length==0)wanted=new[]{"-"};
                                         Check(icon.Width==24 && icon.Height==24 && icon.Children.OfType<System.Windows.Shapes.Path>().First().StrokeThickness==1.5 &&
-                                            label.Text==Lang.T(traitLabels[field]) && values.Children.OfType<TextBlock>().Single().Text==wanted,
+                                            label.Text==Lang.T(traitLabels[field]) && values.Children.OfType<TextBlock>().Select(t=>t.Text).SequenceEqual(wanted),
                                             "localized trait, uniform icon and unknown handling "+field+" "+target+" "+lang);
                                     }
                                     foreach(double width in new[]{350.0,720.0}) {
@@ -2485,8 +2681,13 @@ namespace Orchard
                             var ripening=(Grid)traitTable.Children.OfType<Border>().Single(x=>Equals(x.Tag,"Ripening")).Child;
                             var regionalValues=((StackPanel)ripening.Children[2]).Children.OfType<TextBlock>().Select(b=>b.Text).ToArray();
                             Check(traitTable.Children.OfType<Border>().Count(x=>x.Tag is string)==15 &&
-                                regionalValues.SequenceEqual(profile.Traits.Select(t=>t.Value.DisplayText+" ("+t.Region+")")),
+                                regionalValues.SequenceEqual(profile.Traits.Select(ConciseTraitText).Distinct()),
                                 "multiple regional findings preserved separately "+target+" "+lang);
+                            var phaseDetails=app.UI<StackPanel>(target+"SourcePanel").Children.OfType<Expander>()
+                                .Single(x=>Equals(x.Tag,"ResearchObservationDetails"));
+                            Check(profile.Traits.All(t=>((StackPanel)phaseDetails.Content).Children.OfType<TextBlock>()
+                                .Any(b=>b.Text.Contains(t.Value.DisplayText) && b.Text.Contains(t.Region))),
+                                "full regional findings available behind source icon "+target+" "+lang);
                             var refs=app.UI<StackPanel>(target+"SourcePanel");
                             var citations=refs.Children.OfType<DockPanel>().Take(3).ToArray();
                             bool initiallyHidden=refs.Visibility==Visibility.Collapsed;
@@ -2526,6 +2727,15 @@ namespace Orchard
                     Check(rejected && catalog.ResearchFor("Apple","Beličnik")==profile,"reject batch atomically: "+label);
                 };
                 reject(sources.Concat(new[]{sources[1]}).ToArray(),texts,traits,"duplicate source");
+                string encoded="https://example.invalid/l%27%C3%A9t%C3%A9%2C_%28a%29.pdf#page=12";
+                Check(new ResearchSource(new[]{"proof","Test","p.12",encoded}).Url==encoded,"encoded punctuation in UTF-8 research PDF URL");
+                foreach(string escapedPath in new[]{
+                    "https://example.invalid/dam/jcr%3A03e811f5/Blaufr%C3%A4nkisch.pdf",
+                    "https://example.invalid/T%C3%89CNICAS%2B%2B%27Agr%C3%A0ria%2304%2C.pdf?t=1725966846118#page=5"})
+                    Check(new ResearchSource(new[]{"proof","Test","p.5",escapedPath}).Url==escapedPath,
+                        "escaped colon, plus and hash remain unchanged within HTTPS PDF path");
+                foreach(string invalid in new[]{encoded+" bad",encoded.Replace("https://","https://user@"),encoded.Replace("https://","http://"),encoded.Replace("%27","%27%ZZ")})
+                    reject(sources.Select(s=>s.Replace("https://example.invalid/a",invalid)).ToArray(),texts,traits,"invalid escaped URL");
                 reject(sources.Select(s=>s.Replace("https://example.invalid/a","file:///private.txt")).ToArray(),texts,traits,"file URL");
                 reject(sources,texts.Concat(new[]{texts[1]}).ToArray(),traits,"repeated summary");
                 reject(sources,texts.Select(t=>t.Replace("Vzorec","")).ToArray(),traits,"missing language");
@@ -3588,11 +3798,13 @@ namespace Orchard
                     var ui=new App(data);
                     Check(ui.requests==null && !ui.online && !ui.settle.IsEnabled,"no map requests at application startup");
                     CheckPof(ui,root,args[0]=="create");
-                    if(args[0]=="create") CheckMapLoading(ui,root);
+                    if(args[0]=="create") {CheckGardenPlans(root);CheckMapLoading(ui,root);}
                     var reference=new Point(15,46);
                     Check((MapProjection.Ground(reference)-new Point(500000,95576.318)).Length<.002,"D96 central meridian");
                     foreach(var geo in new[]{new Point(13.6,45.55),new Point(16.5,46.8),reference})
                         Check((MapProjection.Geographic(MapProjection.Ground(geo))-geo).Length<1e-8,"map coordinate round trip");
+                    // This fixture tests first-use local map fitting in both processes.
+                    ui.lastMap=null;
                     ui.mapPath=TestMap(root);
                     ui.SelectMap(true);
                     Check(ui.mapImage.Source!=null,"local GeoTIFF loaded");
@@ -3623,6 +3835,11 @@ namespace Orchard
                     var drag=new Vector(71,-42);
                     ui.PanMap(drag);
                     Check((ui.mapImage.RenderTransform.Transform(anchor)-cursor-drag).Length<.001,"map drag");
+                    var localCenter=ui.ViewCenter();
+                    ui.SelectMap(false);
+                    ui.SelectMap(true);
+                    Check(!ui.online && !ui.fitted && (ui.ViewCenter()-localCenter).Length<1e-7 &&
+                        Math.Abs(ui.mapImage.RenderTransform.Value.M11-fit.M11)<.001,"local GeoTIFF view survives reopening");
                     ui.Btn("FitMap").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                     Check(ui.mapImage.RenderTransform.Value==fit,"Fit to view resets map");
                     ui.SelectMap(false);
@@ -3660,7 +3877,8 @@ namespace Orchard
                             "Distinct sourced cultivars for "+fruit.Key+" ("+options.Count+")");
                         foreach(var cultivar in options) {
                             var notes=catalog.Describe(fruit.Key,cultivar.Name).ToList();
-                            Check(!String.IsNullOrWhiteSpace(cultivar.Source) && notes.Count(n=>!n.IsParentage)==1 &&
+                            int expectedNotes=fruit.Key=="Cornelian cherry" && (cultivar.Name=="Schönbrunner" || cultivar.Name=="Schönbrunner Gourmet Dirndl")?2:1;
+                            Check(!String.IsNullOrWhiteSpace(cultivar.Source) && notes.Count(n=>!n.IsParentage)==expectedNotes &&
                                 notes.All(n=>!String.IsNullOrWhiteSpace(n.Summary) && n.SourceUrl.StartsWith("https://")),
                                 "Sourced cultivar description and link: "+fruit.Key+" / "+cultivar.Name);
                         }
@@ -3701,7 +3919,9 @@ namespace Orchard
                     Check(catalog.Icon("Apple","Amber")=="apple" && catalog.Icon("Japanese quince","Fortunella")=="japanese-quince",
                         "yellow artwork stays within autumn olive");
                     var artworkRows=File.ReadLines("CultivarArtwork.tsv").Skip(1).Select(line=>line.Split('\t')).ToArray();
-                    Check(artworkRows.Length==617 && artworkRows.Select(r=>r[0]+"/"+r[1]).Distinct().Count()==artworkRows.Length &&
+                    Check(artworkRows.Length==1338 && artworkRows.Select(r=>r[0]+"/"+r[1]).Distinct().Count()==artworkRows.Length &&
+                        artworkRows.Count(r=>r[0]=="Apple")==709 &&
+                        artworkRows.Count(r=>r[2]=="sweet-cherry-dark")==109 &&
                         artworkRows.Count(r=>r[2]=="sweet-cherry-bicolor")==24 &&
                         artworkRows.Count(r=>r[2]=="kiwi-gold")==6 && artworkRows.Count(r=>r[2]=="kiwi-red")==1 &&
                         artworkRows.Count(r=>r[2]=="kiwiberry-blush")==6 && artworkRows.Count(r=>r[2]=="kiwiberry-red")==3 &&
@@ -3710,7 +3930,7 @@ namespace Orchard
                         artworkRows.Count(r=>r[2]=="cherry-plum-red")==12 &&
                         artworkRows.Count(r=>r[2]=="fig-brown")==14 &&
                         artworkRows.Count(r=>r[2]=="fig-gold")==34 &&
-                        artworkRows.Count(r=>r[2]=="fig-green")==103 &&
+                        artworkRows.Count(r=>r[2]=="fig-green")==106 &&
                         artworkRows.Count(r=>r[2]=="gooseberry-gold")==2 &&
                         artworkRows.Count(r=>r[2]=="gooseberry-red")==5 &&
                         artworkRows.Count(r=>r[2]=="blueberry-pink")==1 && artworkRows.Count(r=>r[2]=="raspberry-gold")==2 &&
@@ -3718,6 +3938,15 @@ namespace Orchard
                         artworkRows.Count(r=>r[2]=="grape-white")==99 && artworkRows.Count(r=>r[2]=="grape-pink")==17 &&
                         artworkRows.Count(r=>r[2]=="grape-blue")==70 && artworkRows.Count(r=>r[2]=="cornelian-cherry-yellow")==5,
                         "one artwork per mapped cultivar");
+                    foreach(var alias in new[]{"Sumtare","PA1UNIBO","PA2UNIBO","PA7UNIBO"})
+                        Check(catalog.Icon("Cherry",alias)=="sweet-cherry-dark" &&
+                              catalog.SpeciesPhotoFor("Cherry",alias)[2]=="sweet-cherry-dark.jpg",
+                              "dark cherry artwork by synonym "+alias);
+                    foreach(var alias in new[]{"Bebera Branca","White Fiorone","Figo Lampo de Torres Novas"})
+                        Check(catalog.Icon("Fig",alias)=="fig-green" && catalog.SpeciesPhotoFor("Fig",alias)[2]=="fig-green.jpg",
+                              "green fig artwork by synonym "+alias);
+                    Check(catalog.Icon("Lychee","Sweetheart")=="lychee" && catalog.Icon("Cherry","Sweet")=="sweet-cherry",
+                          "artwork never crosses species or partial cultivar names");
                     Check(new[]{"Bornholm","Bornholms Diamant","Bornholm Diamond","Brown Turkey"}.All(name=>
                         catalog.Icon("Fig",name)=="fig-brown" && catalog.SpeciesPhotoFor("Fig",name)[2]=="fig-brown.jpg"),
                         "Bornholm and Bornholms Diamant use Brown Turkey artwork");
@@ -3727,6 +3956,7 @@ namespace Orchard
                         !catalog.Matches(bornholmPlant,"Brown Turkey") && !catalog.Matches(turkeyPlant,"Bornholm") &&
                         catalog.Matches(turkeyPlant,"Braune Türkische") && bornholmPlant.Variety=="Bornholm",
                         "saved Bornholm and Brown Turkey plants keep separate search terms");
+                    Check(catalog.ResearchError==null,"research tables loaded before cherry artwork checks "+catalog.ResearchError);
                     foreach(var name in new[]{"Alba Heart","Early Birchenhayes","Goodnestone Black","Ham Green Black",
                         "Moserkirsche","Mumford's","Thurn Taxis","Rock Heart"}) {
                         var plant=new Tree{Species="Cherry",Variety=name};
@@ -3764,6 +3994,21 @@ namespace Orchard
                             catalog.SpeciesPhotoFor("Arctic kiwi",n)[3]=="arctic-kiwi-male") &&
                         new[]{"Tomuri","Adam test","Vitakola",""}.All(n=>catalog.Icon("Arctic kiwi",n)=="arctic-kiwi"),
                         "male flower pairs respect cultivar and species identity");
+                    foreach(var pair in new[]{"Granny Smith|apple-green","White Transparent|apple-yellow","Klarapfel|apple-yellow",
+                        "Golden Delicious|apple-yellow","Royal Gala|apple-bicolor","Gala|apple-bicolor","Red Delicious|apple-dark",
+                        "Arkansas Black|apple-dark","Gala private seedling|apple","|apple",
+                        "Bright Future|apple-bicolor","Queen of the Realm|apple-dark","Raxao|apple-bicolor",
+                        "Verdialona|apple-yellow","štajerski mašancgar|apple-yellow","muškatna reneta|apple-bicolor"}) {
+                        var parts=pair.Split('|');
+                        foreach(var speciesName in new[]{"Apple","Jablana","Apfel"})
+                            Check(catalog.Icon(speciesName,parts[0])==parts[1] && catalog.SpeciesPhotoFor(speciesName,parts[0])[3]==parts[1],
+                                "apple artwork by exact cultivar or synonym "+speciesName+" / "+parts[0]);
+                    }
+                    foreach(var appleArtChoice in catalog.Search("Apple","V","")) {
+                        string appleId=catalog.Icon("Apple",appleArtChoice.Name);
+                        Check(new[]{"apple","apple-bicolor","apple-green","apple-yellow","apple-dark"}.Contains(appleId) &&
+                            catalog.SpeciesPhotoFor("Apple",appleArtChoice.Name)[3]==appleId,"apple artwork pair "+appleArtChoice.Name);
+                    }
                     foreach(var fruit in new[]{"Blueberry","Raspberry","Nanking cherry","Gooseberry","Cherry plum","Fig","Kiwiberry","Kiwi","Arctic kiwi"}) {
                         var variants=artworkRows.Where(r=>r[0]==fruit).ToDictionary(r=>r[1],r=>r[2]);
                         foreach(var choice in catalog.Search(fruit,"V","")) {
@@ -3852,7 +4097,8 @@ namespace Orchard
                         ui.UI<StackPanel>("DraftVarietySourcePanel").Children.OfType<DockPanel>().Any(x=>x.Children.OfType<Button>().Any(b=>b.ToolTip.ToString().Contains("2026 · p. 33"))),"form shows summary and local PDF link");
                     var earlierPanel=(StackPanel)section.Children.OfType<Expander>().Single(x=>Equals(x.Tag,"EarlierDescriptions")).Content;
                     Check(!earlierPanel.Children.OfType<DockPanel>().Any() &&
-                        ui.UI<StackPanel>("DraftVarietySourcePanel").Children.OfType<DockPanel>().Count()==7 &&
+                        ui.UI<StackPanel>("DraftVarietySourcePanel").Children.OfType<DockPanel>().SelectMany(r=>r.Children.OfType<Button>()).Any(b=>b.ToolTip.ToString().Contains("2018") && b.ToolTip.ToString().Contains("p. 35")) &&
+                        ui.UI<StackPanel>("DraftVarietySourcePanel").Children.OfType<DockPanel>().SelectMany(r=>r.Children.OfType<Button>()).Any(b=>b.ToolTip.ToString().Contains("2010") && b.ToolTip.ToString().Contains("p. 14")) &&
                         earlierPanel.Children.OfType<TextBlock>().Count(x=>x.Text.Contains("55 days before Zlati"))==1,"shared summary keeps both source links");
                     ui.Input("VarietyInput").Text="Jonathan";
                     Check(CatalogProse(section).Any(x=>x.Text.Contains("red flush")),"live synonym update");
@@ -3860,10 +4106,11 @@ namespace Orchard
                     ui.Input("VarietyInput").Text="Kosui";
                     Check(catalog.ResearchFor("Nashi","Kosui")!=null && ui.Btn("DraftVarietySources").Visibility==Visibility.Visible, "Kosui NARO description and source button now available");
                     ui.Input("VarietyInput").Text="Pung";
-                    Check(section.Children.OfType<TextBlock>().Last().Text=="No description available in the references" &&
-                        ui.Btn("DraftVarietySources").Visibility==Visibility.Collapsed &&
+                    Check(catalog.ResearchFor("Nashi","Pung")!=null &&
+                        section.Children.OfType<Expander>().Any(e=>Equals(e.Tag,"ResearchSummaryDetails")) &&
+                        ui.Btn("DraftVarietySources").Visibility==Visibility.Visible &&
                         ui.UI<StackPanel>("DraftVarietySourcePanel").Visibility==Visibility.Collapsed,
-                        "Pung has no catalogued description or source button");
+                        "Pung has imported description and a collapsed source panel");
                     ui.Input("VarietyInput").Text="Unlisted apple";
                     Check(section.Children.OfType<TextBlock>().Last().Text=="No description available in the references" &&
                         ui.Input("NotesInput").Text=="Personal notes","instant fallback and unchanged notes");
@@ -4007,7 +4254,7 @@ namespace Orchard
                     }).GetAwaiter().GetResult();
                     Check(appendixImage.PixelHeight>0 && SearchPage.Read(202202,null,4)[3].Key.Contains("vert"),
                         "packed grape appendix renders and searches without a loose reference PDF");
-                    const int artworkPairCount=137;
+                    const int artworkPairCount=141;
                     var heavyNames=typeof(App).Assembly.GetManifestResourceNames();
 #if LEGACY_ASSETS
                     Check(heavyNames.Contains("OrchardPanorama.png")&&heavyNames.Contains("places.tsv.gz")&&heavyNames.Any(n=>n.StartsWith("Variety.")),"legacy build still embeds all required assets");
@@ -4051,8 +4298,24 @@ namespace Orchard
                     var abc=StringComparer.Create(Lang.Culture,true);
                     foreach(var q in new[]{"","a","re","gold"}) {
                         var options=catalog.Search("Apple","V",q);
-                        Check(options.SequenceEqual(options.OrderBy(x=>Math.Min(2,x.Rank(q))).ThenBy(x=>x.DisplayName,abc)),"localized alphabetical order: "+q);
+                        Check(options.SequenceEqual(options.OrderBy(x=>q==""?0:Catalog.Fold(x.DisplayName)==q?0:x.Rank(q)<=1?1:Catalog.Fold(x.DisplayName).StartsWith(q,StringComparison.Ordinal)?2:Catalog.Fold(x.DisplayName).Contains(q)?3:x.Rank(q)<=3?4:5).ThenBy(x=>x.DisplayName,abc)),"localized alphabetical order: "+q);
                     }
+                    string previousSearchLanguage=Lang.Code;
+                    try {
+                        Lang.Code="sl";
+                        var pears=catalog.Search("Hruška","V","vilj",new List<UserOption>()).Select(x=>x.DisplayName).ToArray();
+                        Check(pears.Length>=3 && pears[0]=="Viljamovka" &&
+                            Array.IndexOf(pears,"Rdeča viljamovka")<Array.IndexOf(pears,"Pakhamova"),
+                            "visible prefix before visible substring before alias match for vilj");
+                        Check(catalog.Search("Hruška","V","viljamovka",new List<UserOption>()).First().DisplayName=="Viljamovka",
+                            "exact visible cultivar name first");
+                        Lang.Code="en";
+                        Check(catalog.Search("Pear","V","Bartlett",new List<UserOption>()).First().Name=="Viljamovka",
+                            "exact English name still first");
+                        Lang.Code="de";
+                        Check(catalog.Search("Pear","V","Williams Christbirne",new List<UserOption>()).First().Name=="Viljamovka",
+                            "exact German name still first");
+                    } finally { Lang.Code=previousSearchLanguage; }
                     CheckDescription(root,args[0]=="create");
                     if(args[0]=="create") CheckResearchDescriptions(root);
                     CheckRootstock(ui,root);
@@ -4444,7 +4707,8 @@ namespace Orchard
                         Check(white is BitmapFrame && SameFile(@"..\Catalog\variety-photos\belicnik.jpg","Variety.belicnik.jpg"),"Beličnik photo");
                         sample.Variety="Boskopski kosmač";
                         ui.Display();
-                        Check(ui.headerImage==appleHeader && cultivarImage.Source is BitmapFrame && cultivarImage.Source!=white &&
+                        Check(ui.headerImage!=appleHeader && ui.headerImage is BitmapFrame &&
+                            catalog.Icon(sample.Species,sample.Variety)=="apple-bicolor" && cultivarImage.Source is BitmapFrame && cultivarImage.Source!=white &&
                             SameFile(@"..\Catalog\variety-photos\boskoop.jpg","Variety.boskoop.jpg"),"changed variety updates Boskoop photo");
                         var photoIds=File.ReadLines(@"..\Catalog\species.tsv").Skip(1).Select(l=>l.Split('\t')).ToDictionary(r=>r[0],r=>r[5]);
                         photoIds.Add("Flat peach","flat-peach"); // illustration variant, no separate picker row
@@ -4602,7 +4866,7 @@ namespace Orchard
                         var lj=new Point(14.51,46.05);
                         ui.SetView(lj,19);
                         Check(ui.detail==Detail.Slovenia && ui.visibleTiles.Keys.Any(k=>k.StartsWith("DOF025/")) &&
-                            ui.visibleTiles.Keys.Any(k=>k.StartsWith("EOX2016/")),"Auto Ljubljana shows native GURS above the world mosaic");
+                            !ui.visibleTiles.Keys.Any(k=>k.StartsWith("EOX2016/")),"Auto Ljubljana requests native GURS without a redundant world mosaic");
                         var centerGrid=MapProjection.Ground(lj);
                         int matrix=matrixAtLevel[12];
                         double step=256*metres[matrix];
@@ -4623,7 +4887,7 @@ namespace Orchard
                         var abroad=new Point(-116.5953,34.4272);
                         ui.SetView(abroad,19);
                         Check(ui.detail==Detail.OpenAerialMap && ui.visibleTiles.Keys.Any(k=>k.StartsWith("OAM/")) &&
-                            ui.visibleTiles.Keys.Any(k=>k.StartsWith("EOX2016/")),"Auto California has OpenAerialMap over EOX");
+                            !ui.visibleTiles.Keys.Any(k=>k.StartsWith("EOX2016/")),"Auto California tries OpenAerialMap before requesting EOX");
                         var blankPixels=new int[256*256];
                         var noData=BitmapFrame.Create(BitmapSource.Create(256,256,96,96,PixelFormats.Bgra32,null,blankPixels,1024));
                         Check(MapTiles.Coverage(noData)==MapTiles.Empty,"empty OpenAerialMap tile leaves base visible");
@@ -4745,12 +5009,14 @@ namespace Orchard
                         ui.ReadCoordinates(ui.ToScreen(reference));
                         ui.FinishPick(false);
                         Check(!ui.Draft().E.HasValue && ui.Draft().Notes.Contains("Čebele") && ui.paths.Single()==source,"cancel OSM pick preserves draft");
+                        Check(ui.UI<FrameworkElement>("LocationPinHead").Visibility==Visibility.Collapsed,"location text and cancelled point leave pin unfilled");
                         ui.BeginPick();
                         ui.ReadCoordinates(ui.ToScreen(reference));
                         ui.SwitchLayer(Layer.Slovenia);
                         Check(ui.candidate.HasValue && ui.Btn("ConfirmPick").IsEnabled && ui.markers.Children.Count==1,"GURS keeps draft marker on layer switch");
                         ui.ReadCoordinates(ui.ToScreen(reference));
                         ui.FinishPick(true);
+                        Check(ui.UI<FrameworkElement>("LocationPinHead").Visibility==Visibility.Visible,"confirmed location shows red pin head before save");
                         Check((TreePoint(ui.Draft()).Value.Grid.Value-MapProjection.Ground(reference)).Length<.001 && data.Trees.Count==0,"OSM confirm waits for save");
                         ui.BeginPick();
                         ui.ChooseMap(false);
@@ -4811,7 +5077,7 @@ namespace Orchard
                         ui.ChooseMap(false);
                         var pin=(Canvas)ui.markers.Children[0];
                         var fruit=(Button)pin.Children[1];
-                        Check(ui.markers.Children.Count==2 && ((Image)fruit.Content).Source==Art.Fruit("apple") &&
+                        Check(ui.markers.Children.Count==2 && ((Image)fruit.Content).Source==Art.Fruit("apple-bicolor") &&
                               Math.Abs(Canvas.GetLeft(pin)+17-400)<.001 && Math.Abs(Canvas.GetTop(pin)+41-250)<.001,"saved fruit marker at same position");
                         ui.ZoomMap(new Point(400,250),120);
                         ui.PanMap(new Vector(16,25));
@@ -4837,7 +5103,7 @@ namespace Orchard
                         Check(ui.current.Id==t.Id && ui.Text("Title").Text=="Apple" && ui.Text("Kind").Text=="Gala","restored card shows species above variety");
                         string photo=data.Photo(t.Photos.Single());
                         Check(Store.Picture(photo,300).PixelWidth==128,"saved image decodes");
-                        Check(((ImageBrush)((Row)ui.list.Items[0]).Preview).ImageSource==Art.Fruit("apple"),
+                        Check(((ImageBrush)((Row)ui.list.Items[0]).Preview).ImageSource==Art.Fruit("apple-bicolor"),
                             "saved Gala with a personal photo keeps the apple species icon after restart");
                         ui.Input("Search").Text="GALA čeb";
                         Check(ui.list.Items.Count==1,"multi-field search");

@@ -83,7 +83,7 @@ namespace Orchard
             this.surface=surface;
             this.closeMs=closeMs;
             this.choices=choices;
-            if(choices==null) popup.Child=new Grid{Children={surface}};
+            if(choices==null && popup.Child==null) popup.Child=new Grid{Children={surface}};
             surface.RenderTransform=scale;
         }
 

@@ -212,6 +212,7 @@ namespace Orchard
                 Gallery(true);
             }
             if(OnHarvest) RenderHarvest();
+            if(garden!=null) garden.Refresh();
             if(UI<Border>("MapPage").Visibility==Visibility.Visible) {
                 DrawMarkers();
                 if(online) { UpdateLayer(); RenderTiles(); }

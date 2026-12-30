@@ -257,13 +257,17 @@ namespace Orchard
         internal int VarietyRank(string query,string term,bool botanical)
         {
             string label=Catalog.Fold(DisplayName);
-            if(label==query)return 0;
+            if(label==query || (term!="" && label==term))return 0;
             int rank=Rank(query);
-            if(term!=query) {
-                if(label==term)return 0;
-                rank=Math.Min(rank,Rank(term));
-            }
-            return rank<=1?1:rank<99?2:botanical?3:99;
+            if(term!="" && term!=query)rank=Math.Min(rank,Rank(term));
+            // Exact aliases still resolve first; among partial matches, prefer
+            // the visible name, then hidden/localized aliases. Sort A-Z only
+            // within equally relevant results.
+            if(rank<=1)return 1;
+            if(label.StartsWith(query,StringComparison.Ordinal) ||
+                (term!="" && label.StartsWith(term,StringComparison.Ordinal)))return 2;
+            if(label.Contains(query) || (term!="" && label.Contains(term)))return 3;
+            return rank<=3?4:rank<99?5:botanical?6:99;
         }
         public override string ToString() { return Name; }
     }
@@ -813,7 +817,9 @@ namespace Orchard
                 new[]{"Apple","Zlati delišes","Golden Delicious"},
                 new[]{"Apple","Grafenštajnc","Gravenstein"},
                 new[]{"Apple","Koksova oranžna reneta","Cox's Orange Pippin"},
-                new[]{"Pear","Boskova steklenka","Beurre Bosc"}}) {
+                new[]{"Pear","Boskova steklenka","Beurre Bosc"},
+                // Ochmian et al. (2016): full cultivar in methods, abbreviated name in tables.
+                new[]{"Cornelian cherry","Schönbrunner Gourmet Dirndl","Schönbrunner"}}) {
                 List<Suggestion> rows;
                 if(!groups.TryGetValue(pair[0]+"/V",out rows))continue;
                 var primary=rows.FirstOrDefault(x=>x.Name==pair[1] && x.HistoricalPage==null) ?? rows.FirstOrDefault(x=>x.Name==pair[1]);

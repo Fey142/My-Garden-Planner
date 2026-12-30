@@ -23,6 +23,7 @@
 /docs/*
 !/docs/screenshots/
 /docs/screenshots/*
+!/docs/screenshots/garden.png
 !/docs/screenshots/tree-details.png
 !/docs/screenshots/archived.png
 !/docs/screenshots/add-tree.png
@@ -38,6 +39,13 @@
 !/src/ResearchDescriptions.tsv
 !/src/ResearchTraits.tsv
 !/src/App.cs
+!/src/Garden.cs
+!/src/GardenPlan.cs
+!/src/GardenGeometry.cs
+!/src/GardenEditor.cs
+!/src/GardenScale.cs
+!/src/GardenLayout.cs
+!/src/MapCache.cs
 !/src/app.manifest
 !/src/Dialogs.cs
 !/src/Theme.cs
@@ -80,6 +88,7 @@
 !/src/distribution-files.txt
 !/src/build-update-patch.ps1
 !/src/build-distribution.ps1
+!/src/publish-release.ps1
 !/src/UpdaterTests.cs
 !/src/prepare-places.cjs
 !/src/MapRegions.tsv
@@ -1444,3 +1453,13 @@ Backups/
 !/references/fruit-icons/kousa-dogwood.png
 !/references/fruit-icons/arctic-kiwi.png
 !/references/fruit-icons/arctic-kiwi-male.png
+!/Catalog/species-photos/apple-green.jpg
+!/references/fruit-icons/apple-green.png
+!/Catalog/species-photos/apple-bicolor.jpg
+!/references/fruit-icons/apple-bicolor.png
+!/Catalog/species-photos/apple-dark.jpg
+!/references/fruit-icons/apple-dark.png
+!/Catalog/species-photos/apple-yellow.jpg
+!/references/fruit-icons/apple-yellow.png
+!/Catalog/variety-photos/jujube-li-commons.jpg
+!/Catalog/variety-photos/mulberry-pakistan-commons.jpg

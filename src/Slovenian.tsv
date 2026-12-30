@@ -30,6 +30,8 @@ UiSettings	Settings	Nastavitve
 UiBackups	Backups	Varnostne kopije
 UiReferences	References	Viri
 UiPlants	Plants	Rastline
+UiOrchard	Orchard	Sadovnjak
+UiGarden	Garden	Vrt
 UiCalendar	Calendar	Koledar
 UiOrchardMap	Garden Map	Zemljevid vrta
 UiHarvestOverview	Harvest Overview	Pregled zorenja
@@ -50,6 +52,9 @@ UiZoomOut	Zoom out	Pomanjšaj
 UiZoomIn	Zoom in	Povečaj
 UiEnterATownATownAndCountryOrLatitudeLongitu	Enter a place, GPS (latitude, longitude in decimal degrees or DMS) or D96/TM (E, N). Press Enter.	Vnesite kraj, GPS (širina, dolžina v decimalnih stopinjah ali DMS) ali D96/TM (E, N). Pritisnite Enter.
 UiBookmarks	Bookmarks	Zaznamki
+UiNewBookmark	New bookmark	Nov zaznamek
+UiNoBookmarks	No saved views yet.	Ni še shranjenih pogledov.
+-	Local image	Lokalni posnetek
 UiBookmarkName	Bookmark name	Ime zaznamka
 UiUseView	Use current center and zoom	Uporabi trenutno središče in povečavo
 UiSaveBookmark	Save bookmark	Shrani zaznamek
@@ -247,7 +252,7 @@ UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	Odpri PDF Praktični
 -	Could not save this plant.\n\n	Rastline ni bilo mogoče shraniti.\n\n
 -	Backup exported to\n	Varnostna kopija je shranjena v\n
 -	Could not export a backup.\n\n	Varnostne kopije ni bilo mogoče izvoziti.\n\n
--	Replace all current plants, photos and map bookmarks with the contents of\s	Želite zamenjati vse trenutne rastline, fotografije in zaznamke zemljevida z vsebino datoteke\s
+-	Replace all current plants, photos, vegetable gardens and map bookmarks with the contents of\s	Želite zamenjati vse trenutne rastline, fotografije, vrtove in zaznamke zemljevida z vsebino datoteke\s
 -	?\n\nA copy of your current garden will be kept in the Data folder.	?\n\nKopija trenutnega vrta bo shranjena v mapi Data.
 -	Backup restored. Plants in this garden:\s	Obnovitev je uspela. Število rastlin na vrtu:\s
 -	\n\nPrevious garden saved to\n	\n\nPrejšnji vrt je shranjen v\n
@@ -555,3 +560,33 @@ fruit.arctic-kiwi	Arctic kiwi	Sibirski kivi
 -	UK collection	britanska zbirka
 UiClearPlantingDate	Clear planting date	Počisti datum sajenja
 UiClearRipeningPeriod	Clear ripening period	Počisti obdobje zorenja
+UiImagery	Imagery	Posnetki
+UiMapImagery	Map imagery	Posnetki zemljevida
+UiPofAllowance	Local attempts remaining in a rolling 24-hour window. CLSS limits also apply.	Preostali poskusi prenosa v aplikaciji v zadnjih 24 urah. Veljajo tudi omejitve CLSS.
+UiStopTransfer	Stop download	Ustavi prenos
+-	Waiting for the map…	Čakam na zemljevid …
+-	Zoom level {0}	Povečava {0}
+UiMapCache	Map cache	Predpomnilnik zemljevida
+UiCachePolicy	Reducing keeps visible images. Clearing removes all downloaded images.	Zmanjšanje ohrani vidne posnetke. Čiščenje odstrani vse prenesene posnetke.
+UiClearMapCache	Clear cache	Počisti predpomnilnik
+-	Delete all downloaded map images, including visible images and POF16? Download limits will not reset. To use the images offline again, download them again.	Želite izbrisati vse prenesene posnetke zemljevida, tudi vidne posnetke in POF16? Omejitev prenosov se ne ponastavi. Za uporabo brez povezave bo potreben ponoven prenos.
+-	Clearing map cache…	Čistim predpomnilnik …
+-	Map cache cleared.	Predpomnilnik je počiščen.
+-	Some images could not be deleted. Check permissions or try again later.	Nekaterih posnetkov ni bilo mogoče izbrisati. Preverite dovoljenja ali poskusite pozneje.
+UiTrimCache	Reduce to selected size	Zmanjšaj na izbrano velikost
+-	Remove older map images to reach the selected size? Downloading them again may use your allowance.	Želite odstraniti starejše posnetke do izbrane velikosti? Ponovni prenos lahko porabi del kvote.
+-	Downloading the selected area. Moving the map cancels the request.	Prenašam izbrano območje. Če premaknete zemljevid, se prenos prekliče.
+-	Zoom in on Slovenia to level 17 or closer, with at most ten visible squares.	Povečajte zemljevid Slovenije na stopnjo 17 ali več, tako da bo vidnih največ deset kvadratov.
+-	All visible squares are available offline.	Vsi vidni kvadrati so na voljo brez povezave.
+-	CLSS has paused downloads. Saved images remain available.	CLSS je začasno ustavil prenose. Shranjeni posnetki so še vedno na voljo.
+-	Cannot read the download allowance. Check folder permissions.	Kvote prenosov ni mogoče prebrati. Preverite dovoljenja za mapo.
+-	No local attempts left. The allowance renews gradually over 24 hours.	Porabili ste vse lokalne poskuse. Kvota se postopoma obnavlja v 24 urah.
+-	Some squares are unavailable. Wait 15 minutes before trying those again.	Nekateri kvadrati niso na voljo. Zanje poskusite znova čez 15 minut.
+-	Each square covers 1 km² and may exceed 80 MB. Start with the missing square nearest the center.	Vsak kvadrat pokriva 1 km² in lahko preseže 80 MB. Najprej prenesite manjkajoči kvadrat, ki je najbližje sredini pogleda.
+-	Download nearest square	Prenesi najbližji kvadrat
+-	Download visible squares	Prenesi vidne kvadrate
+-	Reducing cache…	Zmanjšujem predpomnilnik …
+-	Measuring cache…	Preverjam velikost …
+-	Visible or busy images were kept.	Vidni posnetki in posnetki v uporabi so se ohranili.
+-	Map cache unavailable. Check folder permissions.	Predpomnilnik zemljevida ni dostopen. Preverite dovoljenja za mapo.
+-	Observation details	Podrobnosti opažanj

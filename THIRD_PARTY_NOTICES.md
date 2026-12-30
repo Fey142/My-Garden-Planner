@@ -17,7 +17,7 @@ The separate publication tables [ResearchDescriptions.tsv](src/ResearchDescripti
 **COR77_LUB:** Iwona Szot, *Cornelian cherry (Cornus mas L.)*, University of Life Sciences in Lublin Publishing House, 2024, copyright by Uniwersytet Przyrodniczy w Lublinie - Wydawnictwo, [DOI 10.24326/mon.2024.4](https://doi.org/10.24326/mon.2024.4). The monograph is explicitly [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (PDF p.5). Independently restated observations and translations from the named cultivar descriptions and the factual values credited to Klymenko (2004/2013) are attributed to the respective sources. The **COR77_LUB** observations, summaries and translations in the separate research TSVs, including any adapted expression protected by copyright, are distributed under CC BY-SA 4.0, not the personal-use project licence. Keep licence and attribution and identify further changes on redistribution. No third-party artwork or original table layout is reproduced.
 ## Species illustrations
 
-The [species image register](Catalog/species-photos.tsv) maps 137 ChatGPT illustrations from December 2026 to 107 catalog species plus male flowers for kiwi, kiwiberry and Arctic kiwi, flat peach, yellow autumn olive, yellow Cornelian cherry, pink blueberry, golden raspberry, white Nanking cherry, two additional colors each for gooseberries, kiwiberries and kiwis and three additional colors each for grapes, plums, sweet cherries, cherry plums and figs. The [icon directory](references/fruit-icons/) contains 137 PNG files. The [original CC0 dedication](references/fruit-icons/LICENSE.md) covers the 73 icons from 0.6.0 and their preview sheet. Of those icons, 71 are still bundled. The 66 later icons include both autumn olive designs and the new Cornelian cherry, grape, plum, sweet cherry, blueberry, raspberry, Nanking cherry, gooseberry, cherry plum, fig, kiwiberry, kiwi, Kousa dogwood and Arctic kiwi artwork. These later icons and original header illustrations fall under the personal use license to the extent of the author's rights. The application logo is separate. The offline illustrations represent the plants and do not authenticate cultivars.
+The [species image register](Catalog/species-photos.tsv) maps 141 ChatGPT illustrations to 107 catalog species plus four additional apple colors, male flowers for kiwi, kiwiberry and Arctic kiwi, flat peach, yellow autumn olive, yellow Cornelian cherry, pink blueberry, golden raspberry, white Nanking cherry, two additional colors each for gooseberries, kiwiberries and kiwis and three additional colors each for grapes, plums, sweet cherries, cherry plums and figs. The [icon directory](references/fruit-icons/) contains 141 PNG files. The [original CC0 dedication](references/fruit-icons/LICENSE.md) covers the 73 icons from 0.6.0 and their preview sheet. Of those icons, 71 are still bundled. The 70 later icons include four apple variants, both autumn olive designs and the new Cornelian cherry, grape, plum, sweet cherry, blueberry, raspberry, Nanking cherry, gooseberry, cherry plum, fig, kiwiberry, kiwi, Kousa dogwood and Arctic kiwi artwork. These later icons and original header illustrations fall under the personal use license to the extent of the author's rights. The application logo is separate. The offline illustrations represent the plants and do not authenticate cultivars.
 
 ## Cultivar photographs
 
@@ -28,8 +28,8 @@ Use [variety-photos.tsv](Catalog/variety-photos.tsv) as the **per-image attribut
 | [Open Government Licence v2.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/2/) | 19 | Preserve provider attribution and version-specific terms. |
 | [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/) | 763 | Preserve provider attribution and check exclusions. |
 | CC BY [2.0](https://creativecommons.org/licenses/by/2.0/), [3.0](https://creativecommons.org/licenses/by/3.0/), [4.0](https://creativecommons.org/licenses/by/4.0/) | 27 | Credit the creator and source, link the applicable license and record edits. |
-| CC BY-SA [2.0](https://creativecommons.org/licenses/by-sa/2.0/), [3.0](https://creativecommons.org/licenses/by-sa/3.0/), [3.0 Germany](https://creativecommons.org/licenses/by-sa/3.0/de/), [4.0](https://creativecommons.org/licenses/by-sa/4.0/) | 182 | Retain attribution. Distribute adaptations under the applicable share-alike terms. |
-| [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | 7 | Retain provenance. Check rights outside the dedication. |
+| CC BY-SA [2.0](https://creativecommons.org/licenses/by-sa/2.0/), [3.0](https://creativecommons.org/licenses/by-sa/3.0/), [3.0 Germany](https://creativecommons.org/licenses/by-sa/3.0/de/), [4.0](https://creativecommons.org/licenses/by-sa/4.0/) | 181 | Retain attribution. Distribute adaptations under the applicable share-alike terms. |
+| [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | 10 | Retain provenance. Check rights outside the dedication. |
 | Public domain | 4 | Verify each file page and the applicable jurisdiction before relying on the designation. |
 
 **National Fruit Collection, Brogdale — Crown copyright.** Contains public sector information licensed under the Open Government Licence v2.0 and v3.0 as identified per file above. The [collection’s copyright statement](https://nationalfruitcollection.org.uk/) excludes logos. Check third-party rights and avoid implying endorsement.
@@ -38,7 +38,7 @@ Use [variety-photos.tsv](Catalog/variety-photos.tsv) as the **per-image attribut
 
 ### Attribution and distribution
 
-- The register lists 1,002 JPEG files. Three pairs have identical file contents under separate source records (Telamon, Boiken and Court Pendu Plat). Retain the source-specific OGL versions for both records in each pair.
+- The register lists 1,003 JPEG files and one PNG file. Three pairs have identical file contents under separate source records (Telamon, Boiken and Court Pendu Plat). Retain the source-specific OGL versions for both records in each pair.
 - The seven INRA DIST photographs credit Jean Weber as photographer. For Rajka and Rebella, retain the Commons credit DesClics and the embedded artist credit Jean DELESTIENNE. Apply the recorded CC BY-SA 4.0 conditions despite the less restrictive EXIF label. For Arkansas Black, retain the Commons author Gphoto and the copyright credit to Gabriel Stiritz.
 - A Wikimedia thumbnail URL in the Identity field indicates a resized source rendition. Keep prior notices, license versions and author credits. Record further changes such as cropping or retouching when redistributing.
 - Include this notice and the [complete photo register](Catalog/variety-photos.tsv) in an accessible form with any authorized distribution, including an executable. The license review covers the recorded terms and available metadata. It cannot establish the chain of title of every upload.
@@ -64,7 +64,7 @@ Use [variety-photos.tsv](Catalog/variety-photos.tsv) as the **per-image attribut
 
 The [research source register](src/ResearchSources.tsv) identifies each publication,
 accession or passage used in the [short summaries](src/ResearchDescriptions.tsv).
-These summaries report selected facts in three languages. The pilot distributes
+These summaries report selected facts in three languages. The research tables distribute
 no source documents, tables, scans or photographs. References to patents and
 protected cultivars grant no propagation rights.
 

@@ -237,6 +237,23 @@ namespace Orchard
                 foreach(var item in references)
                     citations.Children.Add(CitationRow(item.Citation+(item.Locator==""?"":" \u00b7 "+item.Locator),item.Url));
             }
+            // Keep the full wording and trial / location context behind the
+            // source icon. The main table only contains the concise fact.
+            if(profile!=null && profile.Traits.Count>0) {
+                var details=new StackPanel();
+                foreach(var trait in profile.Traits) {
+                    string context=trait.Region==""?"":" ("+Lang.T(trait.Region)+")";
+                    string names=String.Join("; ",trait.Value.Sources.Select(q=>q.Citation).Distinct());
+                    details.Children.Add(new TextBlock{
+                        Text=Lang.T(traitLabels[trait.Field])+": "+trait.Value.DisplayText+context,
+                        TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,5,0,1),Foreground=theme["Text"]});
+                    details.Children.Add(new TextBlock{Text=names,FontSize=12,
+                        TextWrapping=TextWrapping.Wrap,Foreground=theme["Source"],Margin=new Thickness(0,0,0,3)});
+                }
+                citations.Children.Add(new Expander{Tag="ResearchObservationDetails",
+                    Header=Lang.T("Observation details"),Content=details,Foreground=theme["Green"],
+                    Padding=new Thickness(0,6,0,0),Margin=new Thickness(0,4,0,5)});
+            }
             var catalogReferences=notes.ToList();
             if(existing!=null)
                 foreach(var trait in existing.Where(t=>t.Source!=null && (profile==null || !profile.Traits.Any(p=>p.Field==t.Field)))) {

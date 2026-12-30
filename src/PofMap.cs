@@ -12,62 +12,86 @@ namespace Orchard
 {
     sealed partial class App
     {
+#if TEST
+        Pof pof=new Pof(Path.Combine(Path.GetTempPath(),"test-pof-"+Guid.NewGuid().ToString("N")));
+#else
         Pof pof=new Pof(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "My Orchard Public","CLSS-2023-2025"));
+#endif
         readonly Dictionary<string,DateTime> unavailable=new Dictionary<string,DateTime>();
         readonly List<string> wanted=new List<string>();
         readonly List<Rect> gaps=new List<Rect>();
-        bool hasPof,pofBusy,pofLimited;
+        bool hasPof,pofBusy,pofLimited,sheetUnavailable;
+        readonly List<string> missing=new List<string>();
+        readonly HashSet<string> approvedSheets=new HashSet<string>();
         int viewCount;
         string currentSheet;
         CancellationTokenSource sheetRequest;
-        DateTime resumePof;
         Point[] footprint;
         Rect viewBounds;
 
         void ClearSheets() {
-            wanted.Clear();gaps.Clear();
-            hasPof=pofLimited=false;
-            CancelUnneeded();
+            CancelPofPlan();
+            missing.Clear();gaps.Clear();viewCount=0;
+            hasPof=pofLimited=sheetUnavailable=false;
         }
-        void CancelUnneeded() {
-            if(sheetRequest!=null && !wanted.Contains(currentSheet)) sheetRequest.Cancel();
+        void CancelPofPlan() {
+            approvedSheets.Clear();
+            wanted.Clear();
+            if(sheetRequest!=null) sheetRequest.Cancel();
         }
 
         // A wide overview can show cached sheets, but must never trigger a
         // bulk download. Retrieve only a settled orchard-scale viewport.
         static bool LocalView(int zoom,int count) {return zoom>=17 && count>0 && count<=10;}
+        bool LimitApplies {get{return pofLimited && detail==Detail.Slovenia && LocalView(level,viewCount) && gaps.Count>0;}}
         void PlanSheets(HashSet<string> active) {
             footprint=new[]{new Point(),new Point(2*Mid.X,0),new Point(2*Mid.X,2*Mid.Y),new Point(0,2*Mid.Y)}
                 .Select(p=>MapProjection.Ground(FromScreen(p))).ToArray();
             viewBounds=Pof.Bounds(footprint);
             var view=Pof.Sheets(footprint);
             var center=MapProjection.Ground(FromScreen(Mid));
-            wanted.Clear();gaps.Clear();hasPof=pofLimited=false;
+            wanted.Clear();missing.Clear();gaps.Clear();hasPof=sheetUnavailable=false;
             viewCount=view.Count;
             bool fetch=LocalView(level,viewCount);
-#if TEST
-            fetch=fetch && testFetchPof;
-#endif
             var now=DateTime.UtcNow;
-            foreach(var pair in view.OrderBy(pair=>(pair.Value.TopLeft+new Vector(500,500)-center).LengthSquared)) {
-                if(pof.Available(pair.Key)) {
+            IEnumerable<KeyValuePair<string,Rect>> ordered=view;
+            if(fetch) ordered=view.OrderBy(pair=>(pair.Value.TopLeft+new Vector(500,500)-center).LengthSquared);
+            foreach(var pair in ordered) {
+                if(pof.Cached(pair.Key)) {
                     hasPof=true;
                     DrawSheet(pair.Key,pair.Value,active);
                 } else {
+                    // Keep the ordinary map visible until the GeoTIFF is validated.
+                    gaps.Add(pair.Value);
                     DateTime retry;
-                    if(fetch && resumePof>now) pofLimited=true;
-                    if(fetch && !pofLimited && (!unavailable.TryGetValue(pair.Key,out retry) || now>=retry))
-                        wanted.Add(pair.Key);
-                    else gaps.Add(pair.Value);
+                    if(!fetch) continue;
+                    if(unavailable.TryGetValue(pair.Key,out retry)) {
+                        if(now<retry) {sheetUnavailable=true;continue;}
+                        unavailable.Remove(pair.Key);
+                    }
+                    missing.Add(pair.Key);
+                    if(approvedSheets.Contains(pair.Key)) wanted.Add(pair.Key);
                 }
             }
-            CancelUnneeded();
-            bool clss=hasPof || wanted.Count>0;
+            approvedSheets.IntersectWith(wanted);
+            if(sheetRequest!=null && !approvedSheets.Contains(currentSheet)) sheetRequest.Cancel();
+            bool clss=hasPof;
             UI<System.Windows.Documents.Run>("GursLayer").Text="Geodetska uprava Republike Slovenije (GURS) · "+
                 (clss?"POF RGB"+(gaps.Count>0?" + DOF025":""):"DOF025");
             UI<System.Windows.Documents.Run>("AirDate").Text=(clss?"CLSS 2023–2025 · ":"")+
                 (gaps.Count==0?"":Lang.T("Service as accessed ")+DateTime.Today.ToString("yyyy-MM-dd",Inv)+" · ");
+        }
+        void DownloadArea(bool all) {
+            if(!online || detail!=Detail.Slovenia || pofBusy || wanted.Count>0 || !LocalView(level,viewCount)) return;
+            UpdateImagery();
+            if(pofLimited || missing.Count==0 || trimming) return;
+            // Freeze the approved IDs. A resize can remove sheets but never
+            // adds a new one to the user's selection.
+            approvedSheets.UnionWith(missing.Take(all?remainingSheets:1));
+            fitted=false;
+            CloseImagery();
+            RenderTiles();
         }
         void DrawSheet(string id,Rect sheet,HashSet<string> active) {
             int count=level>=18?5:1;
@@ -85,6 +109,7 @@ namespace Orchard
         bool NeedsFallback(Point origin,double size) {
             var tile=new Rect(origin.X,origin.Y-size,size,size);
             if(!viewBounds.IntersectsWith(tile)) return false;
+            if(!hasPof) return Pof.Intersects(footprint,tile);
             foreach(var gap in gaps)
                 if(Pof.Intersects(footprint,Rect.Intersect(gap,tile))) return true;
             return false;
@@ -104,24 +129,34 @@ namespace Orchard
         }
 
         async void RequestSheet() {
-            if(pofBusy || wanted.Count==0 || requests==null) return;
+            if(pofBusy || wanted.Count==0 || requests==null || requests.IsCancellationRequested || settle.IsEnabled) return;
             pofBusy=true;
             sheetPreparing=false;sheetDone=0;sheetTotal=null;
-            currentSheet=wanted[0];
+            string id=currentSheet=wanted[0];
             sheetRequest=CancellationTokenSource.CreateLinkedTokenSource(requests.Token);
             var cancel=sheetRequest.Token;
+            ShowLoading();
             try {
-                await Task.Delay(1100,cancel);
-                if(pof.Paused || !pof.Reserve(DateTime.UtcNow,false)) {
-                    resumePof=DateTime.UtcNow.AddMinutes(1);
-                    return;
-                }
-                if(!pof.Available(currentSheet)) {
+                await Task.Delay(450,cancel);
+                if(!approvedSheets.Contains(id)) return;
+                Directory.CreateDirectory(pof.Root);
+                // Only one process may resolve and transfer this square.
+                using(var guard=new FileStream(Path.Combine(pof.Root,id+".lock"),FileMode.CreateNew,
+                    FileAccess.Write,FileShare.None,1,FileOptions.DeleteOnClose)) {
+                    if(pof.Available(id)) return;
+                    if(pof.Paused || !pof.Reserve(DateTime.UtcNow,false)) {
+                        approvedSheets.Clear();
+                        return;
+                    }
+#if TEST
+                    if(testSheet==null) throw new InvalidOperationException("No live CLSS requests during tests.");
+                    await testSheet(id,cancel);
+#else
                     if(!System.Net.NetworkInformation.NetworkInterface.GetIsNetworkAvailable()) throw new IOException();
-                    var uri=await ClssViewer.Find(win,currentSheet,Path.Combine(pof.Root,"Viewer"),cancel);
+                    var uri=await ClssViewer.Find(win,id,Path.Combine(pof.Root,"Viewer"),cancel);
                     cancel.ThrowIfCancellationRequested();
                     if(uri==null) throw new InvalidDataException();
-                    await pof.Download(currentSheet,uri,cancel,(preparing,done,total)=>{
+                    await pof.Download(id,uri,cancel,(preparing,done,total)=>{
                         if(cancel.IsCancellationRequested) return;
                         win.Dispatcher.BeginInvoke(new Action(()=>{
                             if(cancel.IsCancellationRequested || sheetRequest==null || sheetRequest.Token!=cancel) return;
@@ -129,22 +164,34 @@ namespace Orchard
                             ShowLoading();
                         }));
                     });
+#endif
                 }
             } catch(Exception ex) {
                 if(!cancel.IsCancellationRequested) {
                     System.Diagnostics.Trace.WriteLine(ex);
-                    unavailable[currentSheet]=DateTime.UtcNow.AddMinutes(15);
+                    unavailable[id]=DateTime.UtcNow.AddMinutes(15);
+                    approvedSheets.Clear();
                 }
             } finally {
                 sheetRequest.Dispose();sheetRequest=null;pofBusy=false;
                 if(online && requests!=null && detail==Detail.Slovenia) {
-                    if(!cancel.IsCancellationRequested && wanted.Contains(currentSheet)) RenderTiles();
-                    else if(!settle.IsEnabled && wanted.Count>0) RequestSheet();
+                    pof.Invalidate();
+                    // A late cancellation must not restart the debounce timer
+                    // or rebuild a view that was opened in the meantime.
+                    if(!cancel.IsCancellationRequested) {
+                        approvedSheets.Remove(id);
+                        UpdateImagery();
+                        RenderTiles();
+                    } else if(wanted.Count>0) UpdateLoad();
+                    if(UI<Grid>("ImageryPanel").IsVisible) {
+                        if(!trimming) CheckCache(false);
+                        else UpdateImagery();
+                    }
                 }
             }
         }
 #if TEST
-        bool testFetchPof;
+        internal Func<string,CancellationToken,Task> testSheet;
 #endif
     }
 }

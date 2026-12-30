@@ -96,6 +96,10 @@ namespace Orchard
             placeMotion=new OriginMenuMotion(placePopup,frame,150);
             input.TextChanged+=(s,e)=>{
                 Show("GoHint",input.Text.Length==0);
+                if(!settingPlace && input.IsKeyboardFocused && wanted.Count>0) {
+                    CancelPofPlan();
+                    RenderTiles();
+                }
                 if(!settingPlace) lastVisited=null;
                 if(!settingPlace && input.IsKeyboardFocused && input.Text.Trim().Length>=2) SearchPlaces(false);
                 else ClosePlaces();

@@ -22,6 +22,28 @@ namespace Orchard
             "My Orchard Public");
 #endif
         static readonly HttpClient client=Client();
+        internal static string CacheRoot { get {return root;} }
+        // A provider pause outlives one viewport. Repeated pans, zooms and
+        // Retry must not turn a single 429 into a stream of new requests.
+        static readonly Dictionary<string,DateTimeOffset> pauses=new Dictionary<string,DateTimeOffset>();
+        static bool Paused(string provider) {
+            lock(pauses) {
+                DateTimeOffset until;
+                return pauses.TryGetValue(provider,out until) && until>DateTimeOffset.UtcNow;
+            }
+        }
+        static void Pause(string provider,RetryConditionHeaderValue retry) {
+            var now=DateTimeOffset.UtcNow;
+            var until=now.AddMinutes(1);
+            if(retry!=null) {
+                var requested=retry.Date??now.Add(retry.Delta??TimeSpan.Zero);
+                if(requested>until) until=requested;
+            }
+            lock(pauses) {
+                DateTimeOffset previous;
+                if(!pauses.TryGetValue(provider,out previous) || until>previous) pauses[provider]=until;
+            }
+        }
 
         // On a service outage, check the rest of that provider's tiles
         // locally instead of incurring a timeout for each one.
@@ -44,6 +66,19 @@ namespace Orchard
 
         // A missing OpenAerialMap tile means that the EOX background stays visible.
         internal static readonly BitmapFrame Empty=Blank();
+        internal static bool HasGaps(BitmapSource source) {
+            if(source==Empty) return true;
+            if(source.Format==System.Windows.Media.PixelFormats.Bgr32 ||
+               source.Format==System.Windows.Media.PixelFormats.Bgr24 ||
+               source.Format==System.Windows.Media.PixelFormats.Rgb24) return false;
+            var bgra=new FormatConvertedBitmap(source,System.Windows.Media.PixelFormats.Bgra32,null,0);
+            byte[] strip=new byte[256*4*16];
+            for(int y=0;y<256;y+=16) {
+                bgra.CopyPixels(new System.Windows.Int32Rect(0,y,256,16),strip,1024,0);
+                for(int i=3;i<strip.Length;i+=4) if(strip[i]<255) return true;
+            }
+            return false;
+        }
         static BitmapFrame Blank() {
             var frame=BitmapFrame.Create(BitmapSource.Create(1,1,96,96,System.Windows.Media.PixelFormats.Bgra32,null,new byte[4],4));
             frame.Freeze();
@@ -156,7 +191,7 @@ namespace Orchard
             try {
                 cancel.ThrowIfCancellationRequested();
                 try {
-                    if(batch!=null && batch.Blocked(cacheFolder)) throw new IOException("Provider unavailable.");
+                    if(Paused(cacheFolder) || (batch!=null && batch.Blocked(cacheFolder))) throw new IOException("Provider unavailable.");
                     using(var request=new HttpRequestMessage(HttpMethod.Get,aerial?AerialUrl(path):satellite?SatelliteUrl(path):DetailUrl(path))) {
                         EntityTagHeaderValue etag;
                         if(previous!=null && EntityTagHeaderValue.TryParse(tag,out etag)) request.Headers.IfNoneMatch.Add(etag);
@@ -167,6 +202,8 @@ namespace Orchard
                             throw;
                         }
                         using(var response=answer) {
+                            if((int)response.StatusCode==429 || (int)response.StatusCode==403 || response.Headers.RetryAfter!=null)
+                                Pause(cacheFolder,response.Headers.RetryAfter);
                             cancel.ThrowIfCancellationRequested();
                             if(batch!=null) {
                                 int status=(int)response.StatusCode;

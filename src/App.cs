@@ -63,7 +63,7 @@ namespace Orchard
             AppContext.SetSwitch("Switch.System.Net.DontEnableSchUseStrongCrypto",false);
         }
 
-        internal const string ReleaseVersion="0.9.7";
+        internal const string ReleaseVersion="0.9.8";
         readonly Window win;
         readonly Store db;
         readonly ListBox list;
@@ -142,6 +142,7 @@ namespace Orchard
             Input("VarietyInput").TextChanged+=(s,e)=>{ UpdateSeedlingRootstock(); RefreshDescriptionSource(); if(!loadingPlant) UpdateRipeningRole(); };
             Input("SpeciesInput").TextChanged+=(s,e)=>{ UpdateGrapeUseFilter(); UpdateShapeFilter(); UpdateRootstock(); RefreshDescriptionSource(); if(!loadingPlant) UpdateRipeningRole(); };
             SetupMap();
+            Click("GardenTab",OpenGarden);
             list=UI<ListBox>("List");
             SuggestBox.InstallSearchLabels(list,()=>Input("Search").Text);
             var sort=UI<ComboBox>("PlantSort");
@@ -234,6 +235,13 @@ namespace Orchard
                     return;
                 }
                 if(UI<Grid>("Overlay").IsVisible) { if(e.Key==Key.Escape) BackupPanel(false); return; }
+                if(UI<Grid>("ImageryPanel").IsVisible) {
+                    if(e.Key==Key.Escape) { CloseImagery(); e.Handled=true; }
+                    return;
+                }
+                if(e.Key==Key.Escape && bookmarkMotion!=null && bookmarkMotion.IsOpen) {
+                    CloseBookmarks(); e.Handled=true; return;
+                }
                 if(UI<Grid>("BookmarksPanel").IsVisible) {
                     if(e.Key==Key.Escape) { CloseBookmarks(); e.Handled=true; }
                     return;
@@ -248,6 +256,7 @@ namespace Orchard
                     if(e.Key==Key.Escape) { FinishPick(false); e.Handled=true; }
                     return;
                 }
+                if(OnGarden && garden!=null && garden.Handle(e)) { e.Handled=true; return; }
                 if(Keyboard.Modifiers==ModifierKeys.Control) {
                     if(!editing && e.Key==Key.N) Edit(null);
                     else if(editing && e.Key==Key.S) Save();
@@ -257,7 +266,7 @@ namespace Orchard
                 } else if(e.Key==Key.Escape) {
                     if(editing) Cancel();
                     else if(OnHarvest && TableDayPinned) ReleaseTableDay();
-                    else if(OnHarvest || UI<Border>("MapPage").IsVisible) SelectMap(false);
+                    else if(OnHarvest || OnGarden || UI<Border>("MapPage").IsVisible) SelectMap(false);
                     else if(plantSearchOpen) ClearOrCloseSearch();
                     e.Handled=true;
                 }
@@ -957,14 +966,14 @@ namespace Orchard
         async void Restore()
         {
             var picker=new OpenFileDialog{Title=Lang.T("Restore backup"),Filter=Lang.T("My Garden Planner backup (*.zip)")+"|*.zip"};
-            if(picker.ShowDialog(win)!=true || !Ask(Lang.T("Replace all current plants, photos and map bookmarks with the contents of ")+picker.SafeFileName+Lang.T("?\n\nA copy of your current garden will be kept in the Data folder."))) return;
+            if(picker.ShowDialog(win)!=true || !Ask(Lang.T("Replace all current plants, photos, vegetable gardens and map bookmarks with the contents of ")+picker.SafeFileName+Lang.T("?\n\nA copy of your current garden will be kept in the Data folder."))) return;
             Busy(true);
             try {
                 string file=picker.FileName;
                 Func<bool> confirmRecovery=()=>win.Dispatcher.Invoke(()=>Ask(Lang.T(
                     "Some photos in the current garden are missing or damaged. Continue restoring? A safety copy will keep all plant records and available photos. Missing or damaged photos will not be linked in that copy.")));
                 string copy=await Task.Run(()=>db.Restore(file,confirmRecovery));
-                SelectMap(false); BackupPanel(false); Refresh(null,true);
+                SelectMap(false); garden=null; UI<Grid>("GardenPage").Children.Clear(); BackupPanel(false); Refresh(null,true);
                 Message(Lang.T("Backup restored. Plants in this garden: ")+db.Trees.Count+(copy==null?"":Lang.T("\n\nPrevious garden saved to\n")+copy));
             } catch(OperationCanceledException) { /* The current garden stays open. */ }
             catch(Exception e) { Message(Lang.T("Could not restore this backup.\n\n")+e.Message,true); }

@@ -30,6 +30,8 @@ UiSettings	Settings	Einstellungen
 UiBackups	Backups	Sicherungen
 UiReferences	References	Quellen
 UiPlants	Plants	Pflanzen
+UiOrchard	Orchard	Obstgarten
+UiGarden	Garden	Garten
 UiCalendar	Calendar	Kalender
 UiOrchardMap	Garden Map	Gartenkarte
 UiHarvestOverview	Harvest Overview	Reifeübersicht
@@ -50,6 +52,9 @@ UiZoomOut	Zoom out	Verkleinern
 UiZoomIn	Zoom in	Vergrößern
 UiEnterATownATownAndCountryOrLatitudeLongitu	Enter a place, GPS (latitude, longitude in decimal degrees or DMS) or D96/TM (E, N). Press Enter.	Ort, GPS (Breite, Länge in Dezimalgrad oder DMS) oder D96/TM (E, N) eingeben. Mit Enter suchen.
 UiBookmarks	Bookmarks	Lesezeichen
+UiNewBookmark	New bookmark	Neues Lesezeichen
+UiNoBookmarks	No saved views yet.	Noch keine Ansichten gespeichert.
+-	Local image	Lokales Bild
 UiBookmarkName	Bookmark name	Name des Lesezeichens
 UiUseView	Use current center and zoom	Aktuelle Kartenmitte und Zoomstufe übernehmen
 UiSaveBookmark	Save bookmark	Lesezeichen speichern
@@ -247,7 +252,7 @@ UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	PDF Praktični sadja
 -	Could not save this plant.\n\n	Pflanze konnte nicht gespeichert werden.\n\n
 -	Backup exported to\n	Sicherung exportiert nach\n
 -	Could not export a backup.\n\n	Sicherung konnte nicht exportiert werden.\n\n
--	Replace all current plants, photos and map bookmarks with the contents of\s	Alle Pflanzen, Fotos und Kartenlesezeichen durch den Inhalt dieser Datei ersetzen?\n
+-	Replace all current plants, photos, vegetable gardens and map bookmarks with the contents of\s	Alle Pflanzen, Fotos, Gemüsegärten und Kartenlesezeichen durch den Inhalt dieser Datei ersetzen?\n
 -	?\n\nA copy of your current garden will be kept in the Data folder.	\n\nEine Kopie des bisherigen Gartens bleibt im Ordner Data erhalten.
 -	Backup restored. Plants in this garden:\s	Sicherung wiederhergestellt. Anzahl der Pflanzen:\s
 -	\n\nPrevious garden saved to\n	\n\nBisheriger Garten gesichert unter\n
@@ -551,3 +556,33 @@ fruit.arctic-kiwi	Arctic kiwi	Buntblättriger Strahlengriffel
 -	UK collection	britische Sammlung
 UiClearPlantingDate	Clear planting date	Pflanzdatum löschen
 UiClearRipeningPeriod	Clear ripening period	Reifezeitraum löschen
+UiImagery	Imagery	Luftbilder
+UiMapImagery	Map imagery	Kartenbilder
+UiPofAllowance	Local attempts remaining in a rolling 24-hour window. CLSS limits also apply.	Verbleibende lokale Versuche innerhalb von 24 Stunden. Auch die CLSS-Limits gelten.
+UiStopTransfer	Stop download	Download stoppen
+-	Waiting for the map…	Warten auf Karte …
+-	Zoom level {0}	Zoomstufe {0}
+UiMapCache	Map cache	Kartenspeicher
+UiCachePolicy	Reducing keeps visible images. Clearing removes all downloaded images.	Beim Verkleinern bleiben sichtbare Bilder erhalten. Beim Leeren werden alle heruntergeladenen Bilder entfernt.
+UiClearMapCache	Clear cache	Cache leeren
+-	Delete all downloaded map images, including visible images and POF16? Download limits will not reset. To use the images offline again, download them again.	Alle heruntergeladenen Kartenbilder einschließlich sichtbarer Bilder und POF16 löschen? Das Downloadlimit bleibt bestehen. Für die Offline-Nutzung ist ein erneuter Download erforderlich.
+-	Clearing map cache…	Kartenspeicher wird geleert …
+-	Map cache cleared.	Kartenspeicher geleert.
+-	Some images could not be deleted. Check permissions or try again later.	Einige Bilder konnten nicht gelöscht werden. Prüfen Sie die Berechtigungen oder versuchen Sie es später erneut.
+UiTrimCache	Reduce to selected size	Auf Zielgröße reduzieren
+-	Remove older map images to reach the selected size? Downloading them again may use your allowance.	Ältere Kartenbilder bis zur gewählten Größe entfernen? Ein erneuter Download kann Ihr Kontingent belasten.
+-	Downloading the selected area. Moving the map cancels the request.	Der gewählte Ausschnitt wird geladen. Beim Verschieben der Karte wird der Download abgebrochen.
+-	Zoom in on Slovenia to level 17 or closer, with at most ten visible squares.	Vergrößern Sie die Karte in Slowenien auf Stufe 17 oder höher, bis höchstens zehn Quadrate sichtbar sind.
+-	All visible squares are available offline.	Alle sichtbaren Quadrate sind offline verfügbar.
+-	CLSS has paused downloads. Saved images remain available.	CLSS hat Downloads vorübergehend gesperrt. Gespeicherte Bilder bleiben verfügbar.
+-	Cannot read the download allowance. Check folder permissions.	Das Downloadkontingent konnte nicht gelesen werden. Prüfen Sie die Ordnerberechtigungen.
+-	No local attempts left. The allowance renews gradually over 24 hours.	Keine lokalen Versuche übrig. Das Kontingent erneuert sich schrittweise innerhalb von 24 Stunden.
+-	Some squares are unavailable. Wait 15 minutes before trying those again.	Einige Quadrate sind nicht verfügbar. Versuchen Sie es in 15 Minuten erneut.
+-	Each square covers 1 km² and may exceed 80 MB. Start with the missing square nearest the center.	Jedes Quadrat umfasst 1 km² und kann über 80 MB groß sein. Beginnen Sie mit dem fehlenden Quadrat, das der Mitte am nächsten liegt.
+-	Download nearest square	Nächstes Quadrat laden
+-	Download visible squares	Sichtbare Quadrate laden
+-	Reducing cache…	Speicher wird verkleinert …
+-	Measuring cache…	Größe wird ermittelt …
+-	Visible or busy images were kept.	Sichtbare oder verwendete Bilder wurden beibehalten.
+-	Map cache unavailable. Check folder permissions.	Kartenspeicher nicht verfügbar. Prüfen Sie die Ordnerberechtigungen.
+-	Observation details	Beobachtungsdetails

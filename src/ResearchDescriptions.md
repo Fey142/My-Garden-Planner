@@ -1,11 +1,9 @@
 # Cultivar research data
 
 The three UTF-8 TSV files beside this document are the publication layer. They
-ship as embedded resources. The first pilot contains 61 short summaries and
-57 references. The structured pilot initially contained nine supported properties for Christmas Pearmain. All 61 approved summaries are now represented by 284 sourced observations, including the original nine. Subsequent observations are narrower trilingual paraphrases of already approved summaries with their original source IDs; no unapproved research candidates have been imported. Building or
+ship as embedded resources. Version 0.9.8 includes 5,336 research summaries, 4,613 references and 20,228 observations across 15 trait categories. This includes the initial pilot of 61 summaries. Building or
 opening the application never scans research folders, reads proposal manifests,
-fetches web pages or writes research into a journal. The portable package file
-list and the journal backup format are unchanged.
+fetches web pages or writes research into a journal. The embedded catalog stays separate from personal journal backups.
 
 ## Tables
 

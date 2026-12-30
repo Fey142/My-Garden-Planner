@@ -46,6 +46,25 @@ namespace Orchard
         public bool Available(string id) {
             return !damaged.Contains(id) && File.Exists(Path.Combine(Folder(id),"POF_"+id+".tif"));
         }
+        // Avoid a filesystem probe per empty kilometre square on every
+        // mouse move. Recheck published sheets after a download or trim.
+        volatile HashSet<string> cached;
+        DateTime refresh;
+        internal void Invalidate() { cached=null; }
+        internal bool Cached(string id) {
+            var index=cached;
+            if(index==null || DateTime.UtcNow>=refresh) {
+                index=new HashSet<string>();
+                refresh=DateTime.UtcNow.AddSeconds(15);
+                try {
+                    if(Directory.Exists(Root))
+                        foreach(string dir in Directory.EnumerateDirectories(Root,"*_*"))
+                            index.Add(Path.GetFileName(dir));
+                } catch(IOException) { index=null; } catch(UnauthorizedAccessException) { index=null; }
+                cached=index;
+            }
+            return (index==null || index.Contains(id)) && Available(id);
+        }
         // View corners are in D96, in order around the perimeter. The
         // projected view is rotated relative to the national kilometre grid.
         public static Rect Bounds(Point[] points) {
@@ -81,31 +100,44 @@ namespace Orchard
 
         // Reserve before the request. The shared log counts failures and
         // interrupted transfers too, including across simultaneous launches.
-        public bool Reserve(DateTime now,bool spend) {
-            Directory.CreateDirectory(Root);
-            using(var log=new FileStream(Path.Combine(Root,"requests.txt"),FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None)) {
-                if(log.Length>4096) return false;
+        internal const int Limit=20;
+        public bool Reserve(DateTime now,bool spend) { return Budget(now,spend)>0; }
+        internal int Remaining(DateTime now) {
+            try { return Budget(now,false); }
+            catch(IOException) { return -1; }
+            catch(UnauthorizedAccessException) { return -1; }
+        }
+        int Budget(DateTime now,bool spend) {
+            string path=Path.Combine(Root,"requests.txt");
+            if(!spend && !File.Exists(path)) return Limit;
+            if(spend) Directory.CreateDirectory(Root);
+            using(var log=new FileStream(path,spend?FileMode.OpenOrCreate:FileMode.Open,
+                spend?FileAccess.ReadWrite:FileAccess.Read,spend?FileShare.None:FileShare.Read)) {
+                if(log.Length>4096) return -1;
                 var bytes=new byte[log.Length];
-                if(log.Read(bytes,0,bytes.Length)!=bytes.Length) return false;
+                if(log.Read(bytes,0,bytes.Length)!=bytes.Length) return -1;
                 var times=new List<long>();
                 foreach(var field in System.Text.Encoding.ASCII.GetString(bytes).Split(new[]{'\n'},StringSplitOptions.RemoveEmptyEntries)) {
                     long ticks;
-                    if(!Int64.TryParse(field,out ticks)) return false;
+                    if(!Int64.TryParse(field,out ticks) || ticks<0 || ticks>DateTime.MaxValue.Ticks) return -1;
                     if(ticks>now.AddDays(-1).Ticks) times.Add(ticks);
                 }
-                if(times.Count>=20) return false;
+                int remaining=Math.Max(0,Limit-times.Count);
+                if(remaining==0) return 0;
                 if(spend) {
                     times.Add(now.Ticks);
                     bytes=System.Text.Encoding.ASCII.GetBytes(String.Join("\n",times)+"\n");
                     log.Position=0;log.Write(bytes,0,bytes.Length);log.SetLength(bytes.Length);log.Flush(true);
                 }
-                return true;
+                return remaining;
             }
         }
         public bool Paused {
             get {
                 var path=Path.Combine(Root,"pause");
-                return File.Exists(path) && File.GetLastWriteTimeUtc(path)>DateTime.UtcNow.AddDays(-1);
+                try {return File.Exists(path) && File.GetLastWriteTimeUtc(path)>DateTime.UtcNow.AddDays(-1);}
+                catch(IOException) {return true;}
+                catch(UnauthorizedAccessException) {return true;}
             }
         }
         static readonly HttpClient client=new HttpClient(new HttpClientHandler{UseCookies=false,AllowAutoRedirect=false});
@@ -137,12 +169,16 @@ namespace Orchard
                         using(var reply=await OpenSheet(req,token).ConfigureAwait(false)) {
                             if((int)reply.StatusCode==429 || reply.StatusCode==HttpStatusCode.Forbidden || reply.Headers.RetryAfter!=null) {
                                 var pause=Path.Combine(Root,"pause");
-                                File.WriteAllText(pause,"");
                                 var retry=reply.Headers.RetryAfter;
+                                var now=DateTime.UtcNow;
+                                var until=now.AddDays(1);
                                 if(retry!=null) {
-                                    DateTime after=retry.Date.HasValue?retry.Date.Value.UtcDateTime:DateTime.UtcNow+retry.Delta.Value;
-                                    if(after>DateTime.UtcNow.AddDays(1)) File.SetLastWriteTimeUtc(pause,after.AddDays(-1));
+                                    DateTime after=retry.Date.HasValue?retry.Date.Value.UtcDateTime:now+retry.Delta.Value;
+                                    if(after>until) until=after;
                                 }
+                                // The marker is also shared with earlier installations.
+                                using(var marker=new FileStream(pause,FileMode.OpenOrCreate,FileAccess.Write,FileShare.None)) {}
+                                if(File.GetLastWriteTimeUtc(pause)<until.AddDays(-1)) File.SetLastWriteTimeUtc(pause,until.AddDays(-1));
                                 throw new IOException();
                             }
                             if(reply.StatusCode!=HttpStatusCode.OK) throw new InvalidDataException();
@@ -234,6 +270,7 @@ namespace Orchard
                 cancel.ThrowIfCancellationRequested();
                 File.Move(part,Path.Combine(temp,"POF_"+id+".tif"));
                 Directory.Move(temp,Folder(id));
+                Invalidate();
             } finally {
                 if(Directory.Exists(temp)) Directory.Delete(temp,true);
             }

@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 
@@ -73,54 +74,150 @@ namespace Orchard
     sealed partial class App
     {
         MapBookmark editingBookmark;
+        OriginMenuMotion bookmarkMotion;
+        MapBookmark preferredBookmark;
+        MapBookmark CurrentBookmark() {
+            if((online && requests==null) || (!online && (!localAvailable || mapImage.Source==null || !mapImage.RenderTransform.Value.HasInverse))) return null;
+            var center=ViewCenter();
+            Func<MapBookmark,bool> matches=b=>Math.Abs(b.Latitude-center.Y)<1e-7 && Math.Abs(b.Longitude-center.X)<1e-7 &&
+                (online?b.Zoom==level:b.LocalScale>0 && Math.Abs(b.LocalScale-mapImage.RenderTransform.Value.M11)<1e-6);
+            return preferredBookmark!=null && db.Bookmarks.Contains(preferredBookmark) && matches(preferredBookmark)?
+                preferredBookmark:db.Bookmarks.FirstOrDefault(matches);
+        }
+        void UpdateBookmarkLabel() {
+            if(bookmarkMotion==null) return;
+            var item=CurrentBookmark();
+            var button=Btn("OpenBookmarks");
+            string label=item==null?Lang.T("Bookmarks"):item.Name;
+            Text("BookmarkLabel").Text=label;
+            button.ToolTip=item==null?label:Lang.T("Bookmarks")+" · "+item.Name;
+            System.Windows.Automation.AutomationProperties.SetName(button,(string)button.ToolTip);
+            bool highlighted=item!=null || bookmarkMotion.IsOpen;
+            button.Background=theme[highlighted?"ActiveRow":"Paper"];
+            button.BorderBrush=theme[highlighted?"ActiveEdge":"ButtonEdge"];
+            UI<System.Windows.Shapes.Path>("BookmarkArrow").RenderTransform=bookmarkMotion.IsOpen?new RotateTransform(180):Transform.Identity;
+        }
         void SetupBookmarks() {
-            Click("OpenBookmarks",()=>{
-                ClosePlaces();
-                Show("BookmarksPanel",true);
-                RefreshBookmarks();
-            });
+            var button=Btn("OpenBookmarks");
+            var popup=UI<Popup>("BookmarkPopup");
+            var surface=UI<Border>("BookmarkSurface");
+            popup.PlacementTarget=button;
+            popup.HorizontalOffset=button.Width-surface.Width;
+            bookmarkMotion=new OriginMenuMotion(popup,surface,185);
+            button.Click+=(s,e)=>{if(bookmarkMotion.IsOpen) CloseBookmarks();else OpenBookmarkList();};
+            button.PreviewKeyDown+=(s,e)=>{if(e.Key==Key.Down){e.Handled=true;OpenBookmarkList();}};
+            surface.PreviewKeyDown+=(s,e)=>{
+                if(e.Key==Key.Escape){e.Handled=true;CloseBookmarks();return;}
+                if(e.Key!=Key.Up && e.Key!=Key.Down && e.Key!=Key.Home && e.Key!=Key.End) return;
+                var names=UI<StackPanel>("BookmarkRows").Children.Cast<DockPanel>().Select(r=>(Button)r.Children[2]).ToList();
+                names.Add(Btn("NewBookmark"));
+                int i=names.FindIndex(b=>b.IsKeyboardFocused);
+                int next=e.Key==Key.Home?0:e.Key==Key.End?names.Count-1:e.Key==Key.Down?i+1:i-1;
+                names[(Math.Max(-1,next)+names.Count)%names.Count].Focus();
+                e.Handled=true;
+            };
+            win.PreviewMouseDown+=(s,e)=>{if(!button.IsMouseOver && !surface.IsMouseOver) HideBookmarkList(false);};
+            win.Deactivated+=(s,e)=>HideBookmarkList(true);
+            win.SizeChanged+=(s,e)=>HideBookmarkList(true);
+            win.LocationChanged+=(s,e)=>HideBookmarkList(true);
+            win.Closed+=(s,e)=>HideBookmarkList(true);
+            button.IsVisibleChanged+=(s,e)=>{if(!button.IsVisible) HideBookmarkList(true);};
             Click("CloseBookmarks",CloseBookmarks);
-            Click("CancelBookmark",()=>EditBookmark(null));
+            Click("NewBookmark",()=>EditBookmark(null));
+            Click("CancelBookmark",OpenBookmarkList);
+            Click("DismissBookmark",CloseBookmarks);
             Click("SaveBookmark",SaveBookmark);
+            UI<CheckBox>("BookmarkMove").Click+=(s,e)=>BookmarkCoordinates();
             Input("BookmarkName").KeyDown+=(s,e)=>{
                 if(e.Key==Key.Enter) { e.Handled=true; SaveBookmark(); }
             };
         }
+        void OpenBookmarkList() {
+            ClosePlaces(true);
+            Show("BookmarksPanel",false);
+            RefreshBookmarks();
+            var button=Btn("OpenBookmarks");
+            if(!button.IsVisible) return;
+            bookmarkMotion.Show(button,310);
+            UpdateBookmarkLabel();
+            var rows=UI<StackPanel>("BookmarkRows");
+            var current=CurrentBookmark();
+            var row=rows.Children.Cast<DockPanel>().FirstOrDefault(r=>r.Tag==current) ??
+                rows.Children.Cast<DockPanel>().FirstOrDefault();
+            var target=row==null?Btn("NewBookmark"):(Button)row.Children[2];
+            target.Focus();
+            target.BringIntoView();
+        }
+        void HideBookmarkList(bool immediate) {
+            if(bookmarkMotion==null) return;
+            bool open=bookmarkMotion.IsOpen;
+            if(open || immediate) bookmarkMotion.Close(immediate);
+            if(open) UpdateBookmarkLabel();
+        }
         void CloseBookmarks() {
+            HideBookmarkList(false);
             Show("BookmarksPanel",false);
             Btn("OpenBookmarks").Focus();
         }
+        void BookmarkCoordinates() {
+            var b=editingBookmark;
+            var center=b==null || UI<CheckBox>("BookmarkMove").IsChecked==true?ViewCenter():new Point(b.Longitude,b.Latitude);
+            Text("BookmarkCenter").Text=String.Format(Inv,"{0:F7}, {1:F7}",center.Y,center.X);
+        }
         void EditBookmark(MapBookmark item) {
+            HideBookmarkList(true);
+            Show("BookmarksPanel",true);
             editingBookmark=item;
             Show("BookmarkError",false);
             Show("BookmarkMove",item!=null);
-            Show("CancelBookmark",item!=null);
             UI<CheckBox>("BookmarkMove").IsChecked=false;
-            Text("BookmarkHeading").Text=Lang.T(item==null?"Save current map center":"Edit bookmark");
-            var center=ViewCenter();
-            Text("BookmarkCenter").Text=String.Format(Inv,"{0:F7}, {1:F7}",center.Y,center.X);
+            Text("BookmarkHeading").Text=Lang.T(item==null?"New bookmark":"Edit bookmark");
+            BookmarkCoordinates();
             var input=Input("BookmarkName");
             input.Text=item==null?"":item.Name;
             input.Focus();
             input.SelectAll();
             input.BringIntoView();
         }
+        Button BookmarkAction(string path,string label,string color) {
+            return new Button{ToolTip=label,Width=33,MinHeight=34,Padding=new Thickness(4),
+                Background=Brushes.Transparent,BorderBrush=Brushes.Transparent,
+                Content=new System.Windows.Shapes.Path{Data=Geometry.Parse(path),Stroke=theme[color],
+                    StrokeThickness=1.5,StrokeLineJoin=PenLineJoin.Round,VerticalAlignment=VerticalAlignment.Center}};
+        }
         void RefreshBookmarks() {
-            EditBookmark(null);
+            editingBookmark=null;
+            UpdateBookmarkLabel();
+            var active=CurrentBookmark();
+            Text("BookmarkCount").Text=db.Bookmarks.Count.ToString(Lang.Culture);
+            Show("NoBookmarks",db.Bookmarks.Count==0);
             var rows=UI<StackPanel>("BookmarkRows");
             rows.Children.Clear();
             foreach(var item in db.Bookmarks.OrderBy(b=>b.Name,StringComparer.CurrentCultureIgnoreCase)) {
-                var row=new DockPanel{Margin=new Thickness(0,4,0,0)};
-                var delete=new Button{Content=Lang.T("Delete"),Margin=new Thickness(5,0,0,0)};
-                var edit=new Button{Content=Lang.T("Edit"),Margin=new Thickness(5,0,0,0)};
-                var name=new Button{Content=new TextBlock{Text=item.Name,TextTrimming=TextTrimming.CharacterEllipsis},
-                    HorizontalContentAlignment=HorizontalAlignment.Left,ToolTip=String.Format(Inv,"{0}\n{1:F7}, {2:F7}",item.Name,item.Latitude,item.Longitude)};
-                System.Windows.Automation.AutomationProperties.SetName(name,item.Name);
-                System.Windows.Automation.AutomationProperties.SetName(edit,edit.Content+" "+item.Name);
-                System.Windows.Automation.AutomationProperties.SetName(delete,delete.Content+" "+item.Name);
+                bool selected=item==active;
+                var row=new DockPanel{Margin=new Thickness(0,3,0,0),Tag=item};
+                var delete=BookmarkAction("M0,4 H16 M3,4 L4,17 H12 L13,4 M6,4 V1 H10 V4 M7,7 V14 M10,7 V14",Lang.T("Delete"),"Danger");
+                var edit=BookmarkAction("M1,12 L12,1 Q14,-1 16,2 L17,4 L5,16 L0,17 Z M10,3 L14,7",Lang.T("Edit"),"Green");
+                var content=new DockPanel{Width=192};
+                content.Children.Add(new System.Windows.Shapes.Path{Data=Geometry.Parse(selected?"M1,8 L6,13 L16,2":"M2,1 H14 V17 L8,13 L2,17 Z"),
+                    Stroke=theme["Green"],StrokeThickness=1.6,VerticalAlignment=VerticalAlignment.Center,Width=24});
+                var lines=new StackPanel();
+                lines.Children.Add(new TextBlock{Text=item.Name,Foreground=theme["Text"],TextTrimming=TextTrimming.CharacterEllipsis});
+                string zoom=item.LocalScale>0?Lang.T("Local image")+" · "+item.LocalScale.ToString("0.##",Lang.Culture)+"×":
+                    String.Format(Lang.Culture,Lang.T("Zoom level {0}"),item.Zoom);
+                string subtitle=(selected?Lang.T("Selected")+" · ":"")+zoom;
+                lines.Children.Add(new TextBlock{Text=subtitle,FontWeight=FontWeights.Normal,Foreground=theme["Muted"],FontSize=12,TextTrimming=TextTrimming.CharacterEllipsis});
+                content.Children.Add(lines);
+                var name=new Button{Content=content,Padding=new Thickness(4,6,4,6),Background=selected?theme["ActiveRow"]:Brushes.Transparent,
+                    BorderBrush=selected?theme["ActiveEdge"]:Brushes.Transparent,ToolTip=String.Format(Inv,"{0}\n{1:F7}, {2:F7}",item.Name,item.Latitude,item.Longitude)};
+                System.Windows.Automation.AutomationProperties.SetName(name,item.Name+" · "+subtitle);
+                System.Windows.Automation.AutomationProperties.SetName(edit,edit.ToolTip+" "+item.Name);
+                System.Windows.Automation.AutomationProperties.SetName(delete,delete.ToolTip+" "+item.Name);
                 edit.Click+=(s,e)=>EditBookmark(item);
                 delete.Click+=(s,e)=>{
+                    HideBookmarkList(true);
                     if(Ask(Lang.T("Delete this bookmark?")+"\n"+item.Name)) DeleteBookmark(item);
+                    else OpenBookmarkList();
                 };
                 name.Click+=(s,e)=>VisitBookmark(item);
                 DockPanel.SetDock(delete,Dock.Right);
@@ -136,14 +233,16 @@ namespace Orchard
             Show("BookmarkError",true);
             Text("BookmarkError").BringIntoView();
         }
-        void CommitBookmarks(List<MapBookmark> items) {
+        void CommitBookmarks(List<MapBookmark> items,MapBookmark saved=null) {
             try { db.SaveBookmarks(items); }
             catch(Exception ex) {
                 System.Diagnostics.Trace.WriteLine(ex);
-                BookmarkError("Could not save bookmarks.");
+                if(UI<Grid>("BookmarksPanel").Visibility==Visibility.Visible) BookmarkError("Could not save bookmarks.");
+                else Message(Lang.T("Could not save bookmarks."),true);
                 return;
             }
-            RefreshBookmarks();
+            if(saved!=null) preferredBookmark=saved;
+            OpenBookmarkList();
         }
         void DeleteBookmark(MapBookmark item) {
             var next=new List<MapBookmark>(db.Bookmarks);
@@ -170,9 +269,10 @@ namespace Orchard
                 if(index<0) { RefreshBookmarks(); return; }
                 next[index]=item;
             }
-            CommitBookmarks(next);
+            CommitBookmarks(next,item);
         }
         void VisitBookmark(MapBookmark item) {
+            preferredBookmark=item;
             CloseBookmarks();
             ClosePlaces();
             Input("GoLocation").Clear();

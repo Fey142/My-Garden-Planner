@@ -69,32 +69,56 @@ namespace Orchard
                 }).GetAwaiter().GetResult();
                 Check(received==length && rows>0 && finalizing && transfer.Available("461_101"),
                     "CLSS streamed bytes, measured raster rows and indeterminate finalization");
+                Check(transfer.Remaining(DateTime.UtcNow)==Pof.Limit-1,"one successful CLSS transfer spends a single attempt");
+                var limited=new Pof(Path.Combine(root,"paused-clss"));
+                int requestsSent=0;
+                limited.TestSend=(request,token)=>{
+                    requestsSent++;
+                    var reply=new HttpResponseMessage((System.Net.HttpStatusCode)429);
+                    reply.Headers.RetryAfter=new System.Net.Http.Headers.RetryConditionHeaderValue(TimeSpan.FromHours(36));
+                    return Task.FromResult(reply);
+                };
+                for(int i=0;i<2;i++) {
+                    try {limited.Download("461_101",uri,CancellationToken.None).GetAwaiter().GetResult();}
+                    catch(IOException) {}
+                }
+                Check(requestsSent==1 && new Pof(limited.Root).Paused && limited.Remaining(DateTime.UtcNow)==19 &&
+                    File.GetLastWriteTimeUtc(Path.Combine(limited.Root,"pause"))>DateTime.UtcNow.AddHours(11) &&
+                    !Directory.EnumerateFiles(limited.Root,"*.part").Any(),"CLSS honors long Retry-After across instances without repeat charges");
+                var invalid=new Pof(Directory.CreateDirectory(Path.Combine(root,"invalid-budget")).FullName);
+                var record=Path.Combine(invalid.Root,"requests.txt");
+                File.WriteAllText(record,"bad data");
+                Check(invalid.Remaining(DateTime.UtcNow)<0 && !invalid.Reserve(DateTime.UtcNow,true) &&
+                    File.ReadAllText(record)=="bad data","unreadable CLSS budget never grants or resets capacity");
                 p.Install("461_101",path,CancellationToken.None);
             }
-            Check(!p.Reserve(day.AddHours(23),true) && p.Reserve(day.AddHours(24),false),"CLSS rolling cap survives restart");
+            Check(!p.Reserve(day.AddHours(23),true) && p.Remaining(day.AddHours(23))==0 &&
+                p.Remaining(day.AddHours(24))==Pof.Limit,"CLSS rolling cap survives restart");
             var native=p.Load("POF/461_101/4/0",CancellationToken.None);
             var colour=new byte[4];
             native.CopyPixels(new Int32Rect(1,1,1,1),colour,4,0);
             Check(native.PixelWidth==1250 && colour[1]==133 && p.Load("POF/461_101/250",CancellationToken.None).PixelWidth==250,
                 "CLSS offline native region and overview after installation or restart");
-            ui.testFetchPof=true;
             ui.DisplayMap(true);
             ui.mapView.Measure(new Size(800,500));ui.mapView.Arrange(new Rect(0,0,800,500));ui.mapView.UpdateLayout();
             ui.SetView(MapProjection.Geographic(new Point(461500,101500)),20);
             Check(ui.visibleTiles.Count>0 && ui.visibleTiles.Keys.All(k=>k.StartsWith("POF/461_101/")) && ui.wanted.Count==0,
                 "CLSS fully cached screen has no network tiles");
             ui.SetView(MapProjection.Geographic(corner),20);
-            Check(ui.wanted.Count==3 && !ui.wanted.Contains("461_101") && ui.gaps.Count==0 &&
-                !ui.visibleTiles.Keys.Any(k=>k.StartsWith("DOF025/")),"CLSS schedules only missing visible sheets before fallback");
+            Check(ui.wanted.Count==0 && ui.missing.Count==3 && ui.gaps.Count==3 &&
+                ui.visibleTiles.Keys.Any(k=>k.StartsWith("DOF025/")),"CLSS preview covers missing squares without spending the allowance");
+            ui.DownloadArea(true);
+            Check(ui.wanted.Count==3 && !ui.wanted.Contains("461_101") && ui.gaps.Count==3 &&
+                ui.visibleTiles.Keys.Any(k=>k.StartsWith("DOF025/")),"CLSS explicit area schedules only missing visible sheets and retains preview");
             ui.unavailable["462_101"]=DateTime.UtcNow.AddMinutes(5);
             ui.RenderTiles();
-            Check(ui.wanted.Count==2 && ui.gaps.Count==1 && ui.visibleTiles.Keys.Any(k=>k.StartsWith("POF/")) &&
+            Check(ui.wanted.Count==2 && ui.gaps.Count==3 && ui.visibleTiles.Keys.Any(k=>k.StartsWith("POF/")) &&
                 ui.visibleTiles.Keys.Any(k=>k.StartsWith("DOF025/")),"CLSS and DOF025 coexist for an unavailable neighbour");
             ui.ReadCoordinates(ui.Mid);
             Check((ui.clickedPoint.Value.Grid.Value-corner).Length<.001,"CLSS keeps click coordinates across seam");
             ui.SetView(new Point(16.37,48.20),19);
             Check(ui.wanted.Count==0 && !ui.hasPof && ui.detail==Detail.Austria,"CLSS clears on leaving Slovenia");
-            ui.StopTiles();ui.online=false;ui.testFetchPof=false;ui.unavailable.Clear();
+            ui.StopTiles();ui.online=false;ui.unavailable.Clear();
             ui.pof=new Pof(Path.Combine(root,"other-test-map"));
         }
     }

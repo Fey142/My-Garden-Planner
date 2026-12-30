@@ -1,4 +1,4 @@
-My Garden Planner 0.9.7 for Windows 11
+My Garden Planner 0.9.8 for Windows 11
 
 Personal use from version 0.9.6
 Read LICENSE before installing or upgrading. You may use My Garden Planner
@@ -14,13 +14,8 @@ without installing it, connecting to the internet, or signing in. Keep it
 in a folder where you have permission to save files. Keep
 Catalog and references beside the executable. WebView2 bridge DLLs are stored in Data after first start; incoming releases can stage them beside the EXE. The app stores My Orchard.assets.zip under Data after first start; it contains offline images and search indexes and is excluded from journal backups. A new release may initially place it beside the EXE for compatibility.
 
-Replacing the original 0.9.7 if already installed
-Download and extract the corrected full 0.9.7 ZIP manually: the unchanged
-version number means the updater will not offer it as a new release. Follow
-the backup and restore steps below to preserve your personal records.
-
 Upgrading from 0.9.0 or earlier
-Install 0.9.7 manually (or 0.9.1 as an intermediate step). Older versions check downloads against the
+Install 0.9.8 manually (or 0.9.1 as an intermediate step). Older versions check downloads against the
 previous GitHub repository address. Use Backups > Export backup in
 the old app, then close it. Save any custom catalog files separately.
 Extract the new ZIP to a separate writable folder. Open My Garden
@@ -65,7 +60,7 @@ Appearance and toolbar
 Select the gear icon to open Settings. Under Color Palette, choose
 Daylight Blaze, Mossy Midnight or Charcoal Grove. The change is immediate
 and persists after restart. The book opens References and the disk opens
-Backups. Find Add plant next to the plant count on the Plants tab.
+Backups. Find Add plant next to the plant count on the Orchard tab.
 
 Adding and editing plants
 • Select Add plant (Ctrl+N) to open a new record. Fruit species is required.
@@ -134,6 +129,13 @@ Ripening period
   Choose Confirm to keep the range in the form. Cancel or Esc discards
   changes in the picker. Use × beside the ripening period to clear it.
   Save the plant to apply your changes.
+
+Vegetable garden
+Open Garden to try the example, save it as a new garden or start empty.
+Draw beds and paths to scale. Click dimensions to edit them. Use the A-B
+measuring tape to check distances. Lock beds before arranging the rest.
+Preview the layout before applying it. Drag vegetables onto beds and set
+planting status and harvest months. Back up the journal to keep saved plans.
 
 Calendar
 • Individual plants lists plants by the start of their ripening period.
@@ -232,10 +234,16 @@ Updates cannot overwrite a developer source checkout. Use a portable
 release in a separate writable folder.
 
 Location
+The map remembers the center, zoom and layer across tabs and restarts.
+Choosing a plant position leaves that view unchanged. Use Fit to view
+to see the whole garden. Returning never resumes a POF16 download.
+
 The map shows progress while downloading and preparing imagery. Wide views use lower-resolution imagery. If loading fails, the last usable layer stays aligned with your markers. Select Retry when the connection is available again.
-Choose Bookmarks to name the current map center and zoom. Select a saved
-name to return there. Edit changes the name only unless you check Use
-current center and zoom. Delete removes only the bookmark. Restoring a
+Open Bookmarks beside location search and choose New bookmark to save
+the current center and zoom. The button shows the matching view's name.
+Select a saved name to return there. Use the pencil to rename it or
+check Use current center and zoom to move it. Confirm deletion to remove
+only the bookmark. Use arrows to navigate, Enter to select and Esc to close. Restoring a
 backup replaces bookmarks too. Older backups have no bookmarks.
 
 Enter GPS latitude first, then longitude (46.057908, 14.503194), or use
@@ -254,13 +262,25 @@ GURS in Slovenia, basemap.at in Austria, SWISSIMAGE in Switzerland and
 OpenAerialMap elsewhere when available. Coverage and image dates vary.
 Near borders, center the map on your tree.
 
-In Slovenia, zoom in on the orchard and stop moving the map. My Garden Planner
-uses GURS CLSS 2023–2025 POF RGB (16 cm per pixel) where available.
-From zoom 17 it downloads missing 1 km squares one at a time via clss.si
-and joins them on the map. WebView2 is needed for new downloads. Each
-sheet can exceed 80 MB. If the view spans over 10 squares, zoom in.
-CLSS allows up to 20 downloads per day, including use outside the app.
-DOF025 (25 cm) fills gaps where available. Select Retry to try again.
+In Slovenia, saved GURS CLSS 2023–2025 POF RGB images (POF16, 16 cm per
+pixel) appear automatically. DOF025 (25 cm) fills gaps where available.
+For new detail, center the orchard at zoom 17 or closer with at most ten
+1 km² squares in view. Open Location > Imagery. Choose Download nearest
+square or Download visible squares. The number shows how many missing
+squares will be requested. Each can exceed 80 MB. The app uses WebView2
+to find the sheets on clss.si and downloads one at a time, center first.
+Stop download, moving the map, zooming or leaving Location cancels the
+remaining work. Retry reloads ordinary imagery only. Imagery shows the
+remaining local allowance of 20 attempts in a rolling 24-hour window.
+Started transfers count even if canceled. Provider limits also apply.
+
+Imagery > Map cache shows the size of completed images. Select 500 MB,
+2 GB or 5 GB and confirm Reduce to selected size for a one-time cleanup.
+Reducing removes the oldest downloads first and keeps visible and busy images.
+Choose Clear cache and confirm to remove all downloaded images including
+visible tiles and POF16. Stop active POF16 downloads first. The download
+allowance stays unchanged. Ordinary tiles can reload when you close Imagery.
+Removing images can require a new download to use them offline.
 
 The cache under %LOCALAPPDATA%\My Orchard Public\CLSS-2023-2025
 keeps previously downloaded sheets available offline on this computer.
@@ -334,7 +354,7 @@ References and catalog
 
 Backups
 • Backups > Export backup saves records, photos and user-added
-  suggestions in a ZIP file.
+  suggestions, bookmarks and saved garden layouts in a ZIP file.
   Keep a copy on a separate drive or USB flash drive.
 • Backups > Restore backup opens a ZIP file and replaces the current
   orchard after you confirm. If your orchard contains trees, the app first

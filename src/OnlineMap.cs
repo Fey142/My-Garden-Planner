@@ -44,6 +44,7 @@ namespace Orchard
             Click("ZoomIn",()=>ZoomMap(Mid,120));
             Click("ZoomOut",()=>ZoomMap(Mid,-120));
             SetupPlaceSearch();
+            SetupImagery();
             Click("GoogleSatellite",OpenGoogleSatellite);
             UI<System.Windows.Documents.Hyperlink>("DetailSource").Click+=(s,e)=>OpenLink(DetailUrl(detail));
             Click("RetryTiles",RetryMap);
@@ -58,7 +59,7 @@ namespace Orchard
             Link("SatelliteSource","https://cloudless.eox.at");
             Link("SatelliteLicense","https://creativecommons.org/licenses/by/4.0/");
             Link("Attribution","https://www.openstreetmap.org/copyright");
-            UI<System.Windows.Documents.Hyperlink>("GursSource").Click+=(s,e)=>OpenLink(hasPof || wanted.Count>0?
+            UI<System.Windows.Documents.Hyperlink>("GursSource").Click+=(s,e)=>OpenLink(hasPof?
                 "https://clss.si/":"https://www.e-prostor.gov.si/dostopi/javni-dostop/");
             Link("GursLicense","https://creativecommons.org/licenses/by/4.0/");
         }
@@ -96,10 +97,10 @@ namespace Orchard
             ChooseMap(true);
         }
         void UpdateLayer() {
-            Show("AirCredit",aerial);
+            Show("AirCredit",aerial || (automatic && detail==Detail.Slovenia));
             UI<System.Windows.Documents.Run>("GursLayer").Text="Geodetska uprava Republike Slovenije (GURS) · DOF025";
             Show("SatelliteCredit",satellite || automatic);
-            Show("DetailCredit",false);
+            Show("DetailCredit",automatic && detail!=Detail.None && detail!=Detail.Slovenia);
             Show("StreetCredit",layer==Layer.Streets);
             UI<System.Windows.Documents.Run>("AirDate").Text=Lang.T("Service as accessed ")+DateTime.Today.ToString("yyyy-MM-dd",Inv)+" · ";
         }
@@ -107,8 +108,9 @@ namespace Orchard
             preferOnline=useOnline;
             DisplayMap(useOnline);
         }
-        void DisplayMap(bool useOnline) {
+        void DisplayMap(bool useOnline,SavedMap restore=null) {
             StopTiles();
+            pendingLocal=useOnline?null:restore;
             online=useOnline;
             clickedPoint=null;
             bool available=online || localAvailable;
@@ -117,6 +119,7 @@ namespace Orchard
             Show("MapContent",available);
             Show("GoogleSatellite",available);
             Show("OnlineCenter",available);
+            Show("OpenImagery",online);
             Show("MapImage",!online);
             Show("Tiles",online);
             Show("LocalLegend",!online);
@@ -135,17 +138,26 @@ namespace Orchard
             if(online) {
                 requests=new CancellationTokenSource();
                 var focus=candidate??draftPoint;
-                if(picking && focus.HasValue && OnLayer(focus.Value))
+                if(restore!=null) SetView(restore.Center,restore.Zoom,true);
+                else if(picking && focus.HasValue && OnLayer(focus.Value))
                     SetView(focus.Value.Geo,satellite?15:20);
                 else FitOnline();
-            } else if(mapView.ActualWidth>0 && mapView.ActualHeight>0) FitMap();
+            } else if(mapView.ActualWidth>0 && mapView.ActualHeight>0) {
+                if(pendingLocal!=null) RestoreLocalView();
+                else FitMap();
+            }
             DrawMarkers();
         }
         void StopTiles() {
             ClosePlaces();
             settle.Stop();
-            if(requests!=null){requests.Cancel();requests.Dispose();requests=null;}
+            // Cancel can run the linked sheet continuation inline on the UI thread.
+            var previous=requests;
+            requests=null;
+            if(previous!=null){previous.Cancel();previous.Dispose();}
             tiles.Children.Clear();visibleTiles.Clear();loading.Clear();
+            uncovered.Clear();
+            Show("ImageryPanel",false);
             detail=Detail.None;
             ClearSheets();
             Text("TileStatus").Text="";
@@ -202,11 +214,13 @@ namespace Orchard
         Point ToScreen(Point geo) {return Mid+(World(geo)-mapCenter)*Scale;}
         Point FromScreen(Point pixel) {return LonLat(mapCenter+(pixel-Mid)/Scale);}
         void SetView(Point geo,int zoom,bool exactZoom=false) {
+            CancelPofPlan();
             fitted=false;mapCenter=World(geo);level=Math.Max(MinLevel,zoom);
             if(exactZoom) adjustOverview=false;
             RenderTiles(!exactZoom);
         }
         void FitOnline() {
+            CancelPofPlan();
             Rect area=Rect.Empty;
             foreach(var tree in db.ActivePlants) {
                 var point=TreePoint(tree);
@@ -247,17 +261,23 @@ namespace Orchard
             var active=new HashSet<string>();
             var source=PresentationSource.FromVisual(tiles);
             var dpi=source==null?Matrix.Identity:source.CompositionTarget.TransformToDevice;
+            fallbackDirty=false;
             if(automatic) RenderDetail(active,dpi);
-            bool localOnly=hasPof && gaps.Count==0 && wanted.Count==0;
-            if(!localOnly) RenderGrid(active,dpi,null);
-            // Preserve the viewport height when the last sheet loads. Changing
-            // it could expose another sheet and repeatedly toggle the credit.
-            UI<TextBlock>("SatelliteCredit").Visibility=localOnly?Visibility.Hidden:
-                satellite || automatic?Visibility.Visible:Visibility.Collapsed;
+            if(UI<Grid>("ImageryPanel").IsVisible) UpdateImagery();
+            // A regional service is the base map. Only fill actual gaps with
+            // Sentinel imagery once the regional tiles have been decoded.
+            if(!automatic || detail==Detail.None || active.Count==0) RenderGrid(active,dpi,null);
+            else if(uncovered.Count>0) {
+                var holes=uncovered.Where(active.Contains).Select(k=>TileBounds(visibleTiles[k])).ToArray();
+                if(holes.Length>0) RenderGrid(active,dpi,null,holes);
+            }
+            UI<TextBlock>("SatelliteCredit").Visibility=satellite || (automatic && active.Any(k=>k.StartsWith("EOX2016/")))?
+                Visibility.Visible:automatic?Visibility.Hidden:Visibility.Collapsed;
             foreach(string k in visibleTiles.Keys.Where(k=>!active.Contains(k)).ToList()){
                 var image=visibleTiles[k];
                 if(image.Tag!=null) ((CancellationTokenSource)image.Tag).Cancel();
                 failedTiles.Remove(k);
+                uncovered.Remove(k);
                 tiles.Children.Remove(image);visibleTiles.Remove(k);
             }
             PositionMarkers();
@@ -278,7 +298,12 @@ namespace Orchard
             }
             return image;
         }
-        void RenderGrid(HashSet<string> active,Matrix dpi,string overlay) {
+        static Rect TileBounds(Image image) {
+            var r=image.RenderTransform.TransformBounds(new Rect(0,0,image.Width,image.Height));
+            r.Offset(Canvas.GetLeft(image),Canvas.GetTop(image));
+            return r;
+        }
+        void RenderGrid(HashSet<string> active,Matrix dpi,string overlay,Rect[] holes=null) {
             bool mosaic=overlay==null && (satellite || automatic);
             int z=aerial?matrixAtLevel[level-6]:Math.Min(level,mosaic?14:19);
             int width=aerial?columns[z]:1<<z,height=aerial?rows[z]:1<<z;
@@ -287,6 +312,11 @@ namespace Orchard
             // Snap adjacent tile edges to the same physical pixel to avoid hairline seams.
             for(int y=Math.Max(0,(int)Math.Floor(origin.Y/size));y<height && y*size<origin.Y+2*Mid.Y;y++)
                 for(int x=Math.Max(0,(int)Math.Floor(origin.X/size));x<width && x*size<origin.X+2*Mid.X;x++) {
+                    if(holes!=null) {
+                        var area=new Rect(x*size-origin.X,y*size-origin.Y,size,size);
+                        area.Intersect(new Rect(0,0,2*Mid.X,2*Mid.Y));
+                        if(!holes.Any(r=>r.IntersectsWith(area))) continue;
+                    }
                     string pattern=overlay??(aerial?"DOF025/{0}/{1}/{2}.png":mosaic?"EOX2016/{0}/{1}/{2}.jpg":"{0}/{1}/{2}.png");
                     Image image=Tile(String.Format(Inv,pattern,z,x,y),active,overlay!=null);
                     double left=Math.Round((x*size-origin.X)*dpi.M11)/dpi.M11;

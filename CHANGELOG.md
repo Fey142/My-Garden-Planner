@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.9.8
+
+### Cultivars and artwork
+
+- Read 5,336 offline research summaries across 97 fruit choices in English, Slovenian and German. This release adds 3,341 summaries, 8,284 observations and 3,208 references. The catalog now links 20,228 observations to 4,500 cultivars and includes 4,613 references. Previous research records are preserved.
+- Compare shorter trait descriptions in the table. Open Observation details under the source icon to read the full text, trial locations and citations. Keep HTTPS links to sources with encoded punctuation and PDF page numbers working on Windows.
+- Find exact names and aliases first, then matches in the displayed name before partial matches in hidden aliases. Improve cultivar naming and include credited photos for Li jujube and Pakistan mulberry in source builds.
+- Display matching apple headers and icons in green, yellow, yellow-red, red and dark red. Apples without confirmed artwork retain the red default. Extend color matches for sweet cherries and figs. Preserve catalog photographs and personal photos.
+
+### Vegetable garden
+
+- Open Garden beside Orchard, Location and Calendar. Explore the temporary sample, save it as a new garden or start an empty plan. Search six starter vegetables, drag crops onto beds and set planting status and harvest months. Saved layouts are included in backups.
+- Draw rectangles, squares, circles, ovals, L-shaped beds, polygons, paths and greenhouses. Adjust vertices, resize with eight handles, rotate, duplicate, lock or align beds. Check overlaps, set north and undo or redo edits. Collapse either sidebar to enlarge the plan.
+- Click dimensions on the plan or enter measurements and offsets in the sidebar. Use the A–B tape to measure distances. Preview automatic layouts with adjustable margins, columns and aisles. Fixed structures and locked beds stay in place.
+
+### Location
+
+- Return to the same map center, zoom and layer after changing tabs or restarting. Fit the full view on demand. Pick a plant location separately and see a red center in the green pin when coordinates are set.
+- Open bookmarks beside location search, recognize the current view and zoom level, rename a bookmark independently of moving it and confirm deletions.
+- Load regional imagery first and fill missing areas with satellite coverage. Show cached Slovenian POF16 imagery automatically. Choose the nearest missing square or the current view for new transfers, check the allowance and cancel downloads. Returning to Location does not restart them.
+- Check cache size, trim older imagery or clear downloaded imagery after confirmation. Keep bookmarks, local maps, journal data and the download allowance intact.
+
+### Maintenance
+
+- Extend regression tests for maps, offline use, garden editing, backups and research profiles. Update the user guides, artwork notices and roadmap. Verify package digests before and after publication and retain the latest release for future updates.
+- Refresh the README and Wiki with six English screenshots, a garden walkthrough and separate counts for catalog translations and research summaries. Check the full changelog before publishing and fix draft lookup in the release script.
+
 ## 0.9.7
 
 ### Catalog and artwork

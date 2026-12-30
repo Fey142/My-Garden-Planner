@@ -59,6 +59,53 @@ namespace Orchard
             return canvas;
         }
 
+
+        // Source-backed original facts stay intact; these are presentation-only
+        // editorial summaries for particularly verbose observations.
+        static readonly Dictionary<string,string[]> conciseTraitOverrides=new Dictionary<string,string[]>(StringComparer.Ordinal) {
+            {"M097-Batch459-Kiwi-kiwi/Tomuri-1",new[]{"Male pollinizer, no edible fruit.","Moški opraševalec, brez užitnih plodov.","Männlicher Pollenspender, keine essbaren Früchte."}},
+            {"M097-Batch459-Kiwi-kiwi/Tomuri-2",new[]{"Named material donated from California in 2001.","Imenovani material iz Kalifornije, doniran leta 2001.","Benanntes Material aus Kalifornien, 2001 übergeben."}},
+            {"COV097-B001-13",new[]{"Pakistan (accession identity not confirmed).","Pakistan (identiteta akcesije ni potrjena).","Pakistan (Akzessionsidentität nicht bestätigt)."}},
+            {"COV097-B001-14",new[]{"Up to about 89 mm in Virginia, 114 mm in California.","Do približno 89 mm v Virginiji, 114 mm v Kaliforniji.","Bis etwa 89 mm in Virginia, 114 mm in Kalifornien."}},
+            {"COV097-B001-15",new[]{"Long and slender.","Dolgi in ozki plodovi.","Lange, schlanke Früchte."}},
+            {"COV097-B001-16",new[]{"Firm (accession identity not confirmed).","Čvrsto (identiteta akcesije ni potrjena).","Fest (Akzessionsidentität nicht bestätigt)."}},
+            {"COV097-B001-17",new[]{"21 May 2012 (US observation, accession identity not confirmed).","21. maj 2012 (opažanje v ZDA, identiteta akcesije ni potrjena).","21. Mai 2012 (US-Beobachtung, Akzessionsidentität nicht bestätigt)."}},
+            {"COV097-B002-4",new[]{"Self-fertile.","Samooplodna.","Selbstfruchtbar."}},
+            {"COV097-B002-6",new[]{"High soluble solids-to-acidity ratio.","Visoko razmerje topnih sušin do kislin.","Hohes Verhältnis löslicher Feststoffe zur Säure."}},
+            {"COV097-B002-8",new[]{"Resistant to powdery mildew and leaf spot; not immune.","Odporna proti pepelasti plesni in listni pegavosti; ni imuna.","Resistent gegen Mehltau und Blattflecken; nicht immun."}},
+            {"COV097-B002-9",new[]{"H6: −20 to −15 °C (hardiness rating, not a survival threshold).","H6: −20 do −15 °C (ocena odpornosti, ne meja preživetja).","H6: −20 bis −15 °C (Winterhärtestufe, keine Überlebensgrenze)."}},
+            {"COV097-B002-10",new[]{"Fresh consumption; unsuitable for mechanical harvesting.","Sveža poraba; neprimerna za strojno obiranje.","Frischverzehr; nicht für maschinelle Ernte geeignet."}},
+            {"M097-Batch620-ManualJujubeOriginalEvidence-jujube/Li-1",new[]{"China, Fuma near Anyihsien; historical and modern province names differ.","Kitajska, Fuma pri Anyihsienu; zgodovinski in sodobni navedbi province se razlikujeta.","China, Fuma bei Anyihsien; historische und heutige Provinzangaben weichen ab."}},
+            {"M097-Batch620-ManualJujubeOriginalEvidence-jujube/Li-2",new[]{"Over 20 g.","Več kot 20 g.","Über 20 g."}},
+            {"M097-Batch620-ManualJujubeOriginalEvidence-jujube/Li-3",new[]{"Dark mahogany-brown (historical description).","Temno mahagonijevo rjava (zgodovinski opis).","Dunkel mahagonibraun (historische Beschreibung)."}},
+            {"M097-Batch620-ManualJujubeOriginalEvidence-jujube/Li-4",new[]{"Fresh eating.","Sveža poraba.","Frischverzehr."}},
+            {"M097-Batch620-ManualJujubeOriginalEvidence-jujube/Li-5",new[]{"After Maya and Jinsi 2, before Lang (New Mexico).","Za sortama Maya in Jinsi 2, pred Lang (Nova Mehika).","Nach Maya und Jinsi 2, vor Lang (New Mexico)."}},
+            {"COV097-B022-ExactFactsAll-4-3",new[]{"Flowers open in the afternoon.","Cvetovi se odpirajo popoldne.","Blüten öffnen sich nachmittags."}},
+            {"M097-Batch417-QuinceBizzarria-quince/Leskovačka-1",new[]{"Registered in Serbia in 2024.","Registrirana v Srbiji leta 2024.","2024 in Serbien registriert."}},
+        };
+        static string ConciseTraitText(ResearchTrait trait)
+        {
+            string[] translated;
+            if(conciseTraitOverrides.TryGetValue(trait.EvidenceId,out translated))
+                return translated[Lang.Code=="sl"?1:Lang.Code=="de"?2:0];
+            string value=trait.Value.DisplayText;
+            // Strip only recognizable attribution phrases, not substantive
+            // cultivar names, breeder identities, uncertainty or geography.
+            string sourcePattern=Lang.Code=="sl"?
+                @"(?:po (?:navedbah )?(?:vira|viru|opisu sorte|žlahtnitelja|žlahtnitelju|patentnem opisu|patentu|prvotnem patentu|registru|RHS|NFC|USDA|NARO|UCR|preglednem članku iz leta \d{4})|po oceni žlahtnitelja)":
+                Lang.Code=="de"?
+                @"(?:laut (?:der |dem |des )?(?:Quelle|Sortenbeschreibung|Züchter|Patent|Originalpatent|erteiltem Patent|Register|RHS|NFC|USDA|NARO|UCR|Übersichtsartikel von \d{4}))":
+                @"(?:according to (?:the )?(?:source|cultivar profile|breeder|patent|original patent|granted patent|register|RHS|NFC|USDA|NARO|UCR|\d{4} review)|as reported by (?:the )?(?:source|breeder|RHS|NFC|USDA|NARO|UCR))";
+            var opts=System.Text.RegularExpressions.RegexOptions.IgnoreCase|System.Text.RegularExpressions.RegexOptions.CultureInvariant;
+            value=System.Text.RegularExpressions.Regex.Replace(value,@"^"+sourcePattern+@"\s*[,]?\s+(?=\S)","",opts);
+            value=System.Text.RegularExpressions.Regex.Replace(value,@"\s*,?\s+"+sourcePattern+@"(?=\s*[.;,)]|\s*$)","",opts);
+            value=System.Text.RegularExpressions.Regex.Replace(value,@"\(\s*"+sourcePattern+@"\s*\)","",opts);
+            value=System.Text.RegularExpressions.Regex.Replace(value,@"\s+([.;,])","$1");
+            value=System.Text.RegularExpressions.Regex.Replace(value,@" {2,}"," ").Trim();
+            if(value.Length==0 || value==trait.Value.DisplayText)return trait.Value.DisplayText;
+            return Char.ToUpper(value[0],Lang.Culture)+value.Substring(1);
+        }
+
         StackPanel ResearchTraitsTable(ResearchProfile profile,List<CatalogTrait> existing)
         {
             var table=new StackPanel{Tag="ResearchTraitsTable",Margin=new Thickness(0,0,0,8)};
@@ -79,10 +126,10 @@ namespace Orchard
                     Grid.SetColumn(name,1); row.Children.Add(name);
                     var values=new StackPanel{VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(4,3,4,3)};
                     var observations=(profile==null?Enumerable.Empty<ResearchTrait>():profile.Traits).Where(t=>t.Field==field)
-                        .Select(t=>t.Value.DisplayText+(t.Region==""?"":" ("+Lang.T(t.Region)+")"))
+                        .Select(ConciseTraitText)
                         .Distinct().ToArray();
                     if(observations.Length==0)observations=existing.Where(t=>t.Field==field).Select(t=>t.Text).Distinct().ToArray();
-                    foreach(var value in observations.Length==0?new[]{Lang.T("No verified data")}:observations)
+                    foreach(var value in observations.Length==0?new[]{"-"}:observations)
                         values.Children.Add(new TextBlock{Text=value,TextWrapping=TextWrapping.Wrap,LineHeight=19,
                             Foreground=theme[observations.Length==0?"Muted":"Text"],Margin=new Thickness(0,1,0,1)});
                     Grid.SetColumn(values,2);row.Children.Add(values);

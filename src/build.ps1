@@ -52,7 +52,8 @@ try {
     }
     $flags += "/r:$core",'/r:System.Drawing.dll','/win32manifest:app.manifest'
     $sources += "/resource:$core,Pinned.WebView2.Core.dll"
-    $sources += 'Pof.cs','ClssViewer.cs','PofMap.cs','SelectionGlide.cs','SortMenuMotion.cs','PlantToolbar.cs'
+    $sources += 'Garden.cs','GardenPlan.cs','GardenGeometry.cs','GardenEditor.cs','Pof.cs','ClssViewer.cs','PofMap.cs','MapCache.cs','SelectionGlide.cs','SortMenuMotion.cs','PlantToolbar.cs'
+    $sources += 'GardenScale.cs','GardenLayout.cs'
     $sources += '/resource:..\Catalog\selection.tsv,selection.tsv'
     $sources += 'Map.cs','MapProjection.cs','OnlineMap.cs','MapTiles.cs','MapLoading.cs','AutoMaps.cs','PlaceSearch.cs','MapNavigation.cs','Updater.cs','UpdaterPatch.cs','/resource:MapRegions.tsv,MapRegions.tsv'
     $flags += '/r:System.Net.Http.dll'

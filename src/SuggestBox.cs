@@ -133,7 +133,7 @@ namespace Orchard
                 menu.GroupStyle.Add(new GroupStyle{HeaderTemplate=(DataTemplate)win.Resources["FruitHeading"]});
                 menu.MaxHeight=320;
             }
-            menu.ItemContainerStyle=(Style)win.Resources[speciesPicker?"SpeciesChoiceItem":"ChoiceItem"];
+            menu.ItemContainerStyle=(Style)win.Resources[speciesPicker?"SpeciesChoiceItem":kind=="V"?"VarietyChoiceItem":"ChoiceItem"];
             ScrollViewer.SetHorizontalScrollBarVisibility(menu,ScrollBarVisibility.Disabled);
             ScrollViewer.SetVerticalScrollBarVisibility(menu,ScrollBarVisibility.Auto);
             VirtualizingStackPanel.SetIsVirtualizing(menu,true);

@@ -40,6 +40,7 @@ namespace Orchard
         void UpdatePin()
         {
             Btn("PickLocation").Background=draftPoint.HasValue?theme["PlantedFill"]:Brushes.Transparent;
+            Show("LocationPinHead",draftPoint.HasValue);
         }
 
         void BeginPick()
@@ -107,6 +108,7 @@ namespace Orchard
 
         void PositionMarkers()
         {
+            UpdateBookmarkLabel();
             if(markers.Children.Count==0) return;
             var groundToPixel=pixelToGround;
             if(!online) groundToPixel.Invert();
@@ -121,15 +123,76 @@ namespace Orchard
             }
         }
 
+        // A plant picker has its own temporary view, even when FinishPick
+        // resets the picking flag before the window is hidden.
+        bool mainMap;
+        sealed class SavedMap {
+            public Point Center;
+            public Layer Mode;
+            public int Zoom;
+            public double LocalScale;
+            public string Encode() {
+                return String.Format(Inv,"1|{0}|{1:R}|{2:R}|{3}|{4:R}",Mode,Center.X,Center.Y,Zoom,LocalScale);
+            }
+            public static SavedMap Parse(string text) {
+                if(String.IsNullOrEmpty(text)) return null;
+                var fields=text.Split('|');
+                Layer mode;
+                int zoom;
+                double x,y,scale;
+                if(fields.Length!=6 || fields[0]!="1" || !Enum.TryParse(fields[1],out mode) ||
+                   !Enum.IsDefined(typeof(Layer),mode) || fields[1]!=mode.ToString() ||
+                   !Double.TryParse(fields[2],NumberStyles.Float,Inv,out x) ||
+                   !Double.TryParse(fields[3],NumberStyles.Float,Inv,out y) ||
+                   !Int32.TryParse(fields[4],NumberStyles.None,Inv,out zoom) || zoom>22 ||
+                   !Double.TryParse(fields[5],NumberStyles.Float,Inv,out scale) || !(scale>=0 && scale<=10000)) return null;
+                var point=new Point(x,y);
+                if(!MapProjection.OnWorldMap(point) || ((scale>0 || mode==Layer.Slovenia) && !MapProjection.InRegion(point))
+                    || (scale==0 && mode==Layer.Slovenia && zoom<6)) return null;
+                return new SavedMap{Center=point,Zoom=zoom,Mode=mode,LocalScale=scale};
+            }
+        }
+        SavedMap lastMap,pendingLocal;
+        string savedMapText;
+        void RememberLocation() {
+            if(!mainMap || Mid.X<=0 || Mid.Y<=0 || pendingLocal!=null ||
+                (online?requests==null:!localAvailable || mapImage.Source==null)) return;
+            var state=new SavedMap{Center=ViewCenter(),Mode=layer,Zoom=online?level:19,
+                LocalScale=online?0:mapImage.RenderTransform.Value.M11};
+            string value=state.Encode();
+            if(SavedMap.Parse(value)==null) return;
+            lastMap=state;
+            if(value!=savedMapText && db.SaveMapView(value)) savedMapText=value;
+        }
+        void RestoreLocalView() {
+            var state=pendingLocal;
+            pendingLocal=null;
+            fitScale=ScaleToFit(mapView.RenderSize);
+            var inverse=pixelToGround;
+            inverse.Invert();
+            var pixel=inverse.Transform(MapProjection.Ground(state.Center));
+            double scale=Math.Max(fitScale/4,Math.Min(fitScale*32,state.LocalScale));
+            fitted=false;
+            mapImage.RenderTransform=new MatrixTransform(scale,0,0,scale,Mid.X-scale*pixel.X,Mid.Y-scale*pixel.Y);
+            PositionMarkers();
+        }
         void SelectMap(bool active)
         {
+            HideBookmarkList(true);
+            RememberLocation();
+            mainMap=active && !picking;
+            pendingLocal=null;
+            Show("ImageryPanel",false);
             Show("BookmarksPanel",false);
             if(active) {
                 mapImage.Source=null;
                 localAvailable=LoadOrthophoto();
                 bool foreign=picking && draftPoint.HasValue && !draftPoint.Value.Grid.HasValue;
                 if(foreign && aerial) layer=Layer.Auto;
-                DisplayMap(foreign || preferOnline || !localAvailable);
+                var restore=mainMap?lastMap:null;
+                if(restore!=null && restore.LocalScale>0 && !localAvailable) restore=null;
+                if(restore!=null) layer=restore.Mode;
+                DisplayMap(restore==null?foreign || preferOnline || !localAvailable:restore.LocalScale==0,restore);
             } else {
                 StopTiles();
                 Input("GoLocation").Clear();
@@ -138,6 +201,8 @@ namespace Orchard
                 markers.Children.Clear();
             }
             Show("HarvestPage",false);
+            Show("GardenPage",false);
+            Btn("GardenTab").Tag=null;
             Btn("HarvestTab").Tag=null;
             Show("TreePage",!active);
             Show("MapPage",active);
@@ -204,6 +269,9 @@ namespace Orchard
 
         void SetupMap()
         {
+            savedMapText=db.ReadMapView();
+            lastMap=SavedMap.Parse(savedMapText);
+            win.Closed+=(s,e)=>RememberLocation();
             mapView=UI<Canvas>("MapView");
             mapImage=UI<Image>("MapImage");
             markers=UI<Canvas>("Markers");
@@ -217,6 +285,7 @@ namespace Orchard
             mapView.SizeChanged+=(s,e)=>{
                 if(online) { if(fitted) FitOnline(); else RenderTiles(); return; }
                 if(mapImage.Source==null || e.NewSize.IsEmpty || e.NewSize.Width<=0 || e.NewSize.Height<=0) return;
+                if(pendingLocal!=null) {RestoreLocalView();return;}
                 fitScale=ScaleToFit(e.NewSize);
                 if(fitted) FitMap();
                 else PanMap(new Vector((e.NewSize.Width-e.PreviousSize.Width)/2,(e.NewSize.Height-e.PreviousSize.Height)/2));
@@ -269,6 +338,7 @@ namespace Orchard
                 var anchor=mapCenter+(cursor-Mid)/Scale;
                 int next=Math.Min(22,Math.Max(MinLevel,level+Math.Sign(delta)));
                 if(level==next) return;
+                CancelPofPlan();
                 level=next;
                 mapCenter=anchor-(cursor-Mid)/Scale;
                 fitted=false;RenderTiles();return;
@@ -286,6 +356,7 @@ namespace Orchard
         {
             var m=mapImage.RenderTransform.Value;
             if(online) {
+                CancelPofPlan();
                 mapCenter-=offset/Scale;
                 fitted=false;RenderTiles();return;
             }
