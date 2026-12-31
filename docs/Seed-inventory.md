@@ -13,11 +13,15 @@ Open **Garden → Seed inventory** (SL **Vrt → Semena**, DE **Garten → Saatg
 7. In **Shopping list**, choose **Add missing seeds** to check the selected season against the current saved garden and missing lots. Review suggested rows and fill in quantities. A bed's plant count does not determine the quantity of seed. Use **+ Add** for a manual row, then **Save list**.
 8. Export a backup through the existing backup dialog. Restore it in an isolated test copy. Use this branch for seed journals. Older binaries do not know these optional fields and can drop them on save.
 
+## Maize
+
+Select **Maize → Subtype → Variety**. The five lists cover flint corn, dent corn, semi-flint corn, popcorn and sweet corn. A custom variety belongs to the selected subtype. Leave the variety blank to record just the subtype. In inventory filters, choose Maize for the whole crop or a specific subtype for a narrower search.
+
 ## Data maintenance
 
 The three UTF-8 TSV files in Catalog are embedded by src/build.ps1. Keep headers, empty columns and stable IDs during batch updates. Use one physical line per record. Keep existing IDs even if the preferred spelling changes.
 
-- **vegetables.tsv** contains crop rows with an empty Parent and variety rows linked by Parent. Botanical identifies the taxon even when there are several crop choices. Aliases are separated by semicolons. Registration and Listed refer to the entry and date printed in the cited national list. A registration date is not a breeding date. Keep the official cultivar denomination identical across languages unless verified alternatives exist.
+- **vegetables.tsv** contains crops with an empty Parent. A subtype points to its crop and repeats the crop's Botanical value. The file order determines the subtype menu order. A variety has an empty Botanical field and points directly to its subtype or to a crop without subtypes. Botanical identifies the taxon even when there are several crop choices. Aliases are separated by semicolons. Registration and Listed refer to the entry and date printed in the cited national list. A registration date is not a breeding date. Keep the official cultivar denomination identical across languages unless verified alternatives exist.
 - **vegetable-traits.tsv** contains one fact per row, linked to a crop or variety by Id. Trait keys include group, growth, fruit, harvest, sowing, storage, maintenance and use. Supply the short English, Slovenian and German texts and an evidence source. A crop fact does not establish a variety fact.
 - **vegetable-sources.tsv** maps source IDs to a title and an HTTPS URL. The starter selection uses the Slovenian national list dated 10 August 2026, KIS, EU nomenclature and Slovenian seed catalogs. Commercial catalog observations are supplier descriptions. Missing data remains unknown.
 

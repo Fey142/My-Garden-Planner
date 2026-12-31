@@ -11,8 +11,13 @@ namespace Orchard
     public sealed class Vegetable
     {
         public string Id, Parent, Botanical, En, Sl, De, Aliases, Registration, Listed, Source;
+        // A subtype has a botanical name and a crop parent. Varieties have no botanical name.
+        internal bool IsSubtype {get{return Parent!=""&&!String.IsNullOrEmpty(Botanical);}}
+        internal bool IsCrop {get{return Parent==""||IsSubtype;}}
+        internal string FullName {get{return IsSubtype?VegetableCatalog.Reference.Entries[Parent].Name+" · "+Name:Name;}}
         internal string Name { get {return GardenWorkspace.L(En,Sl,De);} }
-        internal string SearchText {get{return String.Join(" ",En,Sl,De,Botanical,Aliases,Registration);}}
+        internal string SearchText {get{return String.Join(" ",En,Sl,De,Botanical,Aliases,Registration,
+            IsSubtype?VegetableCatalog.Reference.Entries[Parent].SearchText:"");}}
         public override string ToString(){return Name;}
     }
 
@@ -21,6 +26,7 @@ namespace Orchard
         internal readonly Dictionary<string,Vegetable> Entries=new Dictionary<string,Vegetable>();
         internal readonly Dictionary<string,string[]> Sources=new Dictionary<string,string[]>();
         internal readonly ILookup<string,string[]> Facts;
+        internal readonly ILookup<string,Vegetable> Subtypes;
         internal static readonly VegetableCatalog Reference=new VegetableCatalog();
 
         static IEnumerable<string[]> Rows(string file,string header){
@@ -41,6 +47,7 @@ namespace Orchard
                     throw new InvalidDataException(r[0]);
                 Sources.Add(r[0],r);
             }
+            var ordered=new List<Vegetable>();
             foreach(var r in Rows("vegetables.tsv","Id|Parent|Botanical|En|Sl|De|Aliases|Registration|Listed|Source")){
                 DateTime date;
                 if(!Sources.ContainsKey(r[9])||r[3]==""||r[4]==""||r[5]==""||(r[1]==""&&r[2]=="")||
@@ -48,9 +55,20 @@ namespace Orchard
                     throw new InvalidDataException(r[0]);
                 Entries.Add(r[0],new Vegetable{Id=r[0],Parent=r[1],Botanical=r[2],En=r[3],Sl=r[4],De=r[5],
                     Aliases=r[6],Registration=r[7],Listed=r[8],Source=r[9]});
+                ordered.Add(Entries[r[0]]);
             }
-            foreach(var e in Entries.Values)
-                if(e.Parent!=""&&(!Entries.ContainsKey(e.Parent)||Entries[e.Parent].Parent!=""))throw new InvalidDataException(e.Id);
+            // Preserve file order in the subtype menu, independently of dictionary iteration order.
+            foreach(var e in ordered.Where(v=>v.IsSubtype)){
+                Vegetable root;
+                if(!Entries.TryGetValue(e.Parent,out root)||root.Parent!=""||root.Botanical!=e.Botanical)
+                    throw new InvalidDataException(e.Id);
+            }
+            Subtypes=ordered.Where(v=>v.IsSubtype).ToLookup(v=>v.Parent);
+            foreach(var e in Entries.Values.Where(v=>!v.IsCrop)){
+                Vegetable crop;
+                if(!Entries.TryGetValue(e.Parent,out crop)||!crop.IsCrop||Subtypes.Contains(e.Parent))
+                    throw new InvalidDataException(e.Id);
+            }
             Facts=Rows("vegetable-traits.tsv","Id|Trait|En|Sl|De|Source").ToLookup(r=>r[0]);
             foreach(var group in Facts)
                 if(!Entries.ContainsKey(group.Key)||group.Any(r=>!Sources.ContainsKey(r[5])||r.Any(String.IsNullOrWhiteSpace)))
@@ -62,7 +80,7 @@ namespace Orchard
             return query.Split((char[])null,StringSplitOptions.RemoveEmptyEntries).All(t=>key.Contains(Catalog.Fold(t)));
         }
         internal IEnumerable<Vegetable> Search(List<Vegetable> custom,string parent,string query){
-            return Entries.Values.Concat(custom).Where(v=>v.Parent==parent&&Matches(query,v.SearchText))
+            return Entries.Values.Concat(custom).Where(v=>v.Parent==parent&&!v.IsSubtype&&Matches(query,v.SearchText))
                 .OrderBy(v=>v.Name,StringComparer.Create(Lang.Culture,true));
         }
     }

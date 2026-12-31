@@ -32,6 +32,20 @@ onion		Allium cepa	Onion	Čebula	Zwiebel				eu
 shallot		Allium cepa	Shallot	Šalotka	Schalotte				eu
 garlic		Allium sativum	Garlic	Česen	Knoblauch				eu
 leek		Allium porrum	Leek	Por	Lauch	Porree			eu
+potato		Solanum tuberosum	Potato	Krompir	Kartoffel	Erdapfel			rs
+runner-bean		Phaseolus coccineus	Runner bean	Mnogocvetni fižol	Feuerbohne	turški fižol;scarlet runner bean;Prunkbohne			rs
+maize		Zea mays	Maize	Navadna koruza	Mais	koruza;corn			rs
+melon		Cucumis melo	Melon	Melona	Melone	dinja;Zuckermelone			rs
+watermelon		Citrullus lanatus	Watermelon	Lubenica	Wassermelone				eu
+asparagus		Asparagus officinalis	Asparagus	Špargelj	Spargel	šparglji;beluš			eu
+parsnip		Pastinaca sativa	Parsnip	Pastinak	Pastinake				naklo
+fennel		Foeniculum vulgare	Florence fennel	Sladki komarček	Knollenfenchel	koromač;bulb fennel;Gemüsefenchel			eu
+chives		Allium schoenoprasum	Chives	Drobnjak	Schnittlauch				eu
+maize-flint	maize	Zea mays	Flint corn	Trdinka	Hartmais				rs
+maize-dent	maize	Zea mays	Dent corn	Zobanka	Zahnmais				electron
+maize-semi-flint	maize	Zea mays	Semi-flint corn	Poltrdinka	Halbhartmais				talisman
+maize-pop	maize	Zea mays	Popcorn	Pokovka	Puffmais	Popcornmais			jantar
+maize-sweet	maize	Zea mays	Sweet corn	Sladka koruza	Zuckermais	sweetcorn			rs
 tomato-lyc077	tomato		Begunec	Begunec	Begunec		LYC077	11.11.2024	rs
 tomato-lyc089	tomato		Drganjski perujc	Drganjski perujc	Drganjski perujc		LYC089	07.01.2026	rs
 tomato-lyc081	tomato		Saša	Saša	Saša		LYC081	06.01.2017	rs
@@ -116,3 +130,16 @@ kohlrabi-lanro	kohlrabi		Lanro	Lanro	Lanro				sem
 radish-runder-schwarzer-winter	radish		Runder Schwarzer Winter	Runder Schwarzer Winter	Runder Schwarzer Winter				sem
 small-radish-saxa-2	small-radish		Saxa 2	Saxa 2	Saxa 2				sem
 celery-maxim	celery		Maxim	Maxim	Maxim				sem
+potato-sot167	potato		KIS Sora	KIS Sora	KIS Sora		SOT167	13.01.2016	rs
+runner-bean-phc006	runner-bean		Keber	Keber	Keber		PHC006	22.02.2021	rs
+maize-zea965	maize-flint		Belokranjska trdinka	Belokranjska trdinka	Belokranjska trdinka	Domača rumena trdinka	ZEA965	04.03.2026	rs
+maize-zes006	maize-sweet		Zarja	Zarja	Zarja		ZES006	01.08.2018	rs
+melon-cum011	melon		Hale's best jumbo	Hale's best jumbo	Hale's best jumbo		CUM011	15.01.2020	rs
+watermelon-crimson-sweet	watermelon		Crimson Sweet	Crimson Sweet	Crimson Sweet				sem
+asparagus-argenteuil	asparagus		Argenteuil	Argenteuil	Argenteuil				sem
+parsnip-dolgi-beli-gladki	parsnip		Dolgi beli gladki	Dolgi beli gladki	Dolgi beli gladki				sem
+fennel-doux-de-florence	fennel		Doux de Florence	Doux de Florence	Doux de Florence				sem
+chives-medium-leaf	chives		Medium Leaf	Medium Leaf	Medium Leaf				sem
+maize-sy-electron	maize-dent		SY Electron	SY Electron	SY Electron				electron
+maize-sy-talisman	maize-semi-flint		SY Talisman	SY Talisman	SY Talisman				talisman
+maize-jantar-f1	maize-pop		Jantár F1	Jantár F1	Jantár F1				jantar

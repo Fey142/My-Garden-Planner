@@ -76,6 +76,7 @@ namespace Orchard
         ComboBox SeedChoice(Panel host,string title,IEnumerable<string> options,int current){
             var box=new ComboBox{Style=(Style)win.Resources["VarietyFilter"],Foreground=theme["Text"],
                 Height=36,Margin=new Thickness(3),ItemsSource=options.ToList(),SelectedIndex=current};
+            new SortMenuMotion(box);
             SetName(box,title);host.Children.Add(box);
             return box;
         }
@@ -124,12 +125,15 @@ namespace Orchard
             filters.Visibility=cropFilter==null&&varietyFilter==null&&brandFilter==null?Visibility.Collapsed:Visibility.Visible;
             side.Children.Add(filters);
             var lots=db.Seeds.Filter(season).ToList();
-            var crops=lots.Select(l=>l.Crop).Distinct().OrderBy(db.Seeds.Name).ToList();
+            var crops=lots.SelectMany(l=>{
+                var c=db.Seeds.Get(l.Crop);
+                return c.IsSubtype?new[]{c.Parent,c.Id}:new[]{c.Id};
+            }).Distinct().OrderBy(db.Seeds.Name).ToList();
             var species=SeedChoice(filters,L("Crop","Vrsta","Art"),new[]{L("All crops","Vse vrste","Alle Arten")}.Concat(crops.Select(db.Seeds.Name)),1+crops.IndexOf(cropFilter));
             var vars=new List<string>();
             var variety=SeedChoice(filters,Lang.T("Variety"),new string[0],-1);
             Action fill=()=>{
-                vars=lots.Where(l=>cropFilter==null||l.Crop==cropFilter).Select(l=>l.Variety).Where(v=>!String.IsNullOrEmpty(v)).Distinct().OrderBy(db.Seeds.Name).ToList();
+                vars=lots.Where(l=>db.Seeds.MatchesCrop(l.Crop,cropFilter)).Select(l=>l.Variety).Where(v=>!String.IsNullOrEmpty(v)).Distinct().OrderBy(db.Seeds.Name).ToList();
                 variety.ItemsSource=new[]{L("All varieties","Vse sorte","Alle Sorten")}.Concat(vars.Select(db.Seeds.Name)).ToList();
                 variety.SelectedIndex=1+vars.IndexOf(varietyFilter);
             };
@@ -168,13 +172,13 @@ namespace Orchard
                 var crop=db.Seeds.Get(l.Crop);
                 string info=String.Join(" · ",new[]{db.Seeds.Name(l.Variety),l.Packet,l.Home?L("Home-saved","Domače seme","Eigenes Saatgut"):l.Brand,
                     l.Quantity.HasValue?SeedNumber(l.Quantity)+" "+SeedUnit(l.Unit):null,SeedState(l.State)}.Where(v=>!String.IsNullOrEmpty(v)));
-                var row=ButtonIn(seedRows,crop.Name,()=>{if(DiscardSeeds())EditSeed(l);},crop.Name+" · "+info,false,selectedLot==l.Id);
+                var row=ButtonIn(seedRows,crop.FullName,()=>{if(DiscardSeeds())EditSeed(l);},crop.FullName+" · "+info,false,selectedLot==l.Id);
                 row.HorizontalContentAlignment=HorizontalAlignment.Stretch;
                 row.Padding=new Thickness(5);
                 var panel=new DockPanel();
                 Put(panel,new Border{Background=theme["IconGround"],CornerRadius=new CornerRadius(8),Padding=new Thickness(3),Child=SeedIcon(l.Crop,34),VerticalAlignment=VerticalAlignment.Center},Dock.Left);
                 var labels=new StackPanel();
-                var name=Text(crop.Name,15);name.FontWeight=FontWeights.SemiBold;
+                var name=Text(crop.FullName,15);name.FontWeight=FontWeights.SemiBold;
                 name.Inlines.Add(new System.Windows.Documents.Run("  "+crop.Botanical){FontSize=12,FontStyle=FontStyles.Italic,Foreground=theme["Muted"]});
                 labels.Children.Add(name);labels.Children.Add(Text(info,12,true));
                 panel.Children.Add(labels);row.Content=panel;
@@ -210,7 +214,7 @@ namespace Orchard
             var s=new Suggestion(v.Name){Category=L("Vegetables","Zelenjadnice","Gemüse"),
                 CultivarNames=new[]{"","",v.En,v.Sl,v.De}};
             foreach(string alias in (v.Aliases??"").Split(';'))if(alias!="")s.Add(alias);
-            if(v.Parent=="")s.SetSpeciesLabels(v.Botanical);
+            if(v.IsCrop)s.SetSpeciesLabels(v.Botanical);
             else s.ParentSpecies=SeedSuggestion(db.Seeds.Get(v.Parent));
             s.SetDisplayAliases(Lang.Code,(v.Aliases??"").Replace(';','|'));
             return s;
@@ -220,17 +224,54 @@ namespace Orchard
             return VegetableCatalog.Reference.Search(db.Seeds.Custom,parent,value).FirstOrDefault(v=>
                 new[]{v.En,v.Sl,v.De}.Concat((v.Aliases??"").Split(';')).Any(a=>String.Equals(a,value.Trim(),StringComparison.OrdinalIgnoreCase)));
         }
-        void SeedPickers(TextBox crop,TextBox variety,Action update){
+        void SelectSeedCrop(TextBox crop,ComboBox subtype,string id){
+            var item=db.Seeds.Get(id);
+            if(item==null)return;
+            crop.Text=item.IsSubtype?db.Seeds.Name(item.Parent):item.Name;
+            subtype.SelectedItem=item.IsSubtype?item:null;
+        }
+        static string ResolveCrop(SeedInventory draft,TextBox crop,ComboBox subtype){
+            var item=subtype.SelectedItem as Vegetable;
+            return item==null?draft.Resolve("",crop.Text):item.Id;
+        }
+        ComboBox SeedPickers(TextBox crop,TextBox variety,string initial,Action<Vegetable> update){
             var cat=VegetableCatalog.Reference;
+            var cell=(StackPanel)variety.Parent;
+            var grid=(Panel)cell.Parent;
+            var section=new StackPanel{Margin=new Thickness(2)};
+            grid.Children.Insert(grid.Children.IndexOf(cell),section);
+            var label=L("Subtype","Podtip","Untertyp");
+            section.Children.Add(Text(label,13,true));
+            var subtype=SeedChoice(section,label,new string[0],-1);
+            subtype.Name="SeedSubtype";
+            var saved=db.Seeds.Get(initial);
+            if(saved!=null&&saved.IsSubtype)crop.Text=db.Seeds.Name(saved.Parent);
+            Func<Vegetable> selected=()=>subtype.SelectedItem as Vegetable??ExactCrop("",crop.Text);
+            Action fill=()=>{
+                var root=ExactCrop("",crop.Text);
+                var options=root==null?new List<Vegetable>():cat.Subtypes[root.Id].ToList();
+                subtype.ItemsSource=options;
+                section.Visibility=options.Count==0?Visibility.Collapsed:Visibility.Visible;
+                variety.IsEnabled=options.Count==0&&!String.IsNullOrWhiteSpace(crop.Text);
+            };
+            fill();
+            if(saved!=null&&saved.IsSubtype){subtype.SelectedItem=saved;variety.IsEnabled=true;}
             seedBoxes.Add(new SuggestBox(theme,win,crop,crop,"S",db,null,q=>
                 cat.Search(db.Seeds.Custom,"",q).Select(SeedSuggestion).ToList()));
-            seedBoxes.Add(new SuggestBox(theme,win,variety,crop,"V",db,null,q=>{
-                var c=ExactCrop("",crop.Text);
+            var choices=new SuggestBox(theme,win,variety,crop,"V",db,null,q=>{
+                var c=selected();
                 return c==null?new List<Suggestion>():cat.Search(db.Seeds.Custom,c.Id,q).Select(SeedSuggestion).ToList();
-            }));
-            crop.TextChanged+=(s,e)=>{variety.Clear();variety.IsEnabled=!String.IsNullOrWhiteSpace(crop.Text);update();};
-            variety.TextChanged+=(s,e)=>update();
-            variety.IsEnabled=!String.IsNullOrWhiteSpace(crop.Text);
+            });
+            seedBoxes.Add(choices);
+            crop.TextChanged+=(s,e)=>{variety.Clear();choices.Close();fill();update(selected());};
+            subtype.SelectionChanged+=(s,e)=>{
+                variety.Clear();choices.Close();
+                variety.IsEnabled=subtype.SelectedItem!=null;
+                update(selected());
+            };
+            variety.TextChanged+=(s,e)=>update(selected());
+            update(selected());
+            return subtype;
         }
         void SeedDetails(Panel host,Vegetable crop,Vegetable v){
             host.Children.Clear();
@@ -240,7 +281,7 @@ namespace Orchard
             }
             var cat=VegetableCatalog.Reference;
             var header=new WrapPanel();host.Children.Add(header);
-            header.Children.Add(Text(crop.Name+"  "+crop.Botanical+(v==null?"":"  ·  "+v.Name),16));
+            header.Children.Add(Text(crop.FullName+"  "+crop.Botanical+(v==null?"":"  ·  "+v.Name),16));
             var sources=new StackPanel{Visibility=Visibility.Collapsed};host.Children.Add(sources);
             var ids=new List<string>();
             Action<string,string> line=(label,value)=>{
@@ -336,23 +377,24 @@ namespace Orchard
             var provider=InputSeed(source,L("Source supplier","Prvotni dobavitelj","Erstlieferant"),origin.Supplier);
             var person=InputSeed(source,L("Person or place","Oseba ali kraj","Person oder Ort"),origin.Person);
             var originalYear=InputSeed(source,L("Source year","Izvorno leto","Ursprungsjahr"),origin.Year.ToString());
+            ComboBox subtype=null;
             parent.SelectionChanged+=(s,e)=>{
                 if(parent.SelectedIndex<=0)return;
                 var previous=parents[parent.SelectedIndex-1];
                 var snapshot=new SeedLot();stock.Link(snapshot,previous);
-                crop.Text=stock.Name(previous.Crop);variety.Text=stock.Name(previous.Variety);
+                SelectSeedCrop(crop,subtype,previous.Crop);variety.Text=stock.Name(previous.Variety);
                 var o=snapshot.Origin;original.Text=o.Brand;cultivar.Text=o.Variety;serial.Text=o.Packet;
                 provider.Text=o.Supplier;person.Text=o.Person;originalYear.Text=o.Year.ToString();
             };
             Action sync=()=>{brand.IsEnabled=home.IsChecked!=true;provenance.Visibility=brand.IsEnabled?Visibility.Collapsed:Visibility.Visible;};
             home.Click+=(s,e)=>sync();sync();
             var details=new StackPanel();seedEditor.Children.Add(details);
-            Action refresh=()=>{
-                var c=ExactCrop("",crop.Text);var v=c==null?null:ExactCrop(c.Id,variety.Text);
+            Action<Vegetable> refresh=c=>{
+                var v=c==null?null:ExactCrop(c.Id,variety.Text);
                 icon.Content=c==null?null:SeedIcon(c.Id,56);
                 SeedDetails(details,c,v);
             };
-            SeedPickers(crop,variety,refresh);refresh();
+            subtype=SeedPickers(crop,variety,lot.Crop,refresh);
             seedBoxes.Add(new SuggestBox(theme,win,brand,crop,"B",db,null,q=>stock.Brands.Where(b=>VegetableCatalog.Matches(q,b))
                 .Select(b=>new Suggestion(b){Category="",CultivarNames=new[]{"","",b,b,b}}).ToList()));
             var buttons=seedActions;
@@ -364,7 +406,7 @@ namespace Orchard
             seedSave=()=>SeedAction(()=>{
                 var d=stock.Copy();
                 var x=lot.Copy();
-                x.Crop=d.Resolve("",crop.Text);
+                x.Crop=ResolveCrop(d,crop,subtype);
                 if(x.Crop==null)throw new InvalidDataException(L("Select a crop.","Izberi vrsto.","Art auswählen."));
                 x.Variety=d.Resolve(x.Crop,variety.Text);
                 x.Home=home.IsChecked==true;x.Brand=x.Home?null:d.RememberBrand(brand.Text);
@@ -387,7 +429,7 @@ namespace Orchard
             if(String.IsNullOrEmpty(b.CropId))return Crop(Array.IndexOf(GardenPlan.Kinds,b.Kind));
             Vegetable c,v;
             var entries=VegetableCatalog.Reference.Entries;
-            var name=entries.TryGetValue(b.CropId,out c)?c.Name:b.CropLabel;
+            var name=entries.TryGetValue(b.CropId,out c)?c.FullName:b.CropLabel;
             string variety=b.VarietyId!=null&&entries.TryGetValue(b.VarietyId,out v)?v.Name:b.VarietyLabel;
             return name+(String.IsNullOrEmpty(variety)?"":" · "+variety);
         }
@@ -396,15 +438,12 @@ namespace Orchard
             var crop=InputSeed(body,L("Crop","Vrsta","Art"),db.Seeds.Name(b.CropId??b.Kind));
             var variety=InputSeed(body,Lang.T("Variety"),db.Seeds.Name(b.VarietyId));
             var details=new StackPanel();body.Children.Add(details);
-            Action update=()=>{
-                var c=ExactCrop("",crop.Text);
-                SeedDetails(details,c,c==null?null:ExactCrop(c.Id,variety.Text));
-            };
-            SeedPickers(crop,variety,update);update();
+            var subtype=SeedPickers(crop,variety,b.CropId??b.Kind,c=>
+                SeedDetails(details,c,c==null?null:ExactCrop(c.Id,variety.Text)));
             try{
                 Form(L("Crop and variety","Vrsta in sorta","Art und Sorte"),body,()=>{
                     var draft=db.Seeds.Copy();
-                    var id=draft.Resolve("",crop.Text);
+                    var id=ResolveCrop(draft,crop,subtype);
                     if(id==null)return false;
                     b.CropId=id;b.VarietyId=draft.Resolve(id,variety.Text);
                     b.CropLabel=draft.Name(id);b.VarietyLabel=draft.Name(b.VarietyId);
@@ -455,10 +494,10 @@ namespace Orchard
             var crop=InputSeed(entry,L("Crop","Vrsta","Art"),"");
             var variety=InputSeed(entry,Lang.T("Variety"),"");
             WatchSeed(entry);
-            SeedPickers(crop,variety,()=>{});
+            var subtype=SeedPickers(crop,variety,null,c=>{});
             var controlsBar=new WrapPanel();seedEditor.Children.Add(controlsBar);
             ButtonIn(controlsBar,L("+ Add","+ Dodaj","+ Hinzufügen"),()=>SeedAction(()=>{
-                collect();string id=draft.Resolve("",crop.Text);if(id==null)return;
+                collect();string id=ResolveCrop(draft,crop,subtype);if(id==null)return;
                 draft.Shopping.Add(new SeedPurchase{Crop=id,Variety=draft.Resolve(id,variety.Text),Season=season});
                 crop.Clear();render();seedDirty=true;
             }));

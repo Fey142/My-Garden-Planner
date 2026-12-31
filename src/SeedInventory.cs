@@ -67,11 +67,18 @@ namespace Orchard
             Vegetable v;
             return VegetableCatalog.Reference.Entries.TryGetValue(id,out v)?v:Custom.FirstOrDefault(x=>x.Id==id);
         }
-        internal string Name(string id){var v=Get(id);return v==null?"":v.Name;}
+        internal string Name(string id){var v=Get(id);return v==null?"":v.FullName;}
+        internal bool MatchesCrop(string id,string filter){
+            if(filter==null||id==filter)return true;
+            var crop=Get(id);
+            return crop!=null&&crop.IsSubtype&&crop.Parent==filter;
+        }
         internal string Resolve(string parent,string name){
             name=(name??"").Trim();
             if(name=="")return null;
-            var hit=VegetableCatalog.Reference.Search(Custom,parent,name).FirstOrDefault(v=>
+            var catalog=VegetableCatalog.Reference;
+            Require(!catalog.Subtypes.Contains(parent));
+            var hit=catalog.Search(Custom,parent,name).FirstOrDefault(v=>
                 new[]{v.En,v.Sl,v.De}.Concat((v.Aliases??"").Split(';')).Any(s=>String.Equals(s,name,StringComparison.OrdinalIgnoreCase)));
             if(hit!=null)return hit.Id;
             var added=new Vegetable{Id="user-"+Guid.NewGuid().ToString("N"),Parent=parent,En=name,Sl=name,De=name};
@@ -96,7 +103,7 @@ namespace Orchard
                         (int?)Int32.Parse(parent.Acquired.Substring(0,4),CultureInfo.InvariantCulture):null)};
         }
         internal IEnumerable<SeedLot> Filter(int season,string query=null,string crop=null,string variety=null,string brand=null,string state=null){
-            return Lots.Where(l=>l.Season==season&&(crop==null||l.Crop==crop)&&(variety==null||l.Variety==variety)&&
+            return Lots.Where(l=>l.Season==season&&MatchesCrop(l.Crop,crop)&&(variety==null||l.Variety==variety)&&
                 (brand==null||l.Brand==brand)&&(state==null||l.State==state)&&
                 VegetableCatalog.Matches(query,String.Join(" ",Get(l.Crop).SearchText,
                     Get(l.Variety)==null?"":Get(l.Variety).SearchText,l.Brand,l.Packet,l.Supplier,l.Notes,l.Types,l.ParentPlant,
@@ -120,7 +127,7 @@ namespace Orchard
         }
         internal SeedPurchase Need(int season,string crop,string variety,string unit,decimal? target){
             // Do not infer seed quantities from plant counts or convert packets into grams.
-            var available=Lots.Where(l=>l.Season==season&&l.Crop==crop&&(String.IsNullOrEmpty(variety)||l.Variety==variety)&&
+            var available=Lots.Where(l=>l.Season==season&&MatchesCrop(l.Crop,crop)&&(String.IsNullOrEmpty(variety)||l.Variety==variety)&&
                 (l.State=="stock"||l.State=="reserved")).ToList();
             decimal? missing=null;
             if(target.HasValue&&available.All(l=>l.Quantity.HasValue&&l.Unit==unit)){
@@ -142,7 +149,8 @@ namespace Orchard
         }
         bool Choice(string crop,string variety){
             var c=Get(crop);var v=Get(variety);
-            return c!=null&&c.Parent==""&&(String.IsNullOrEmpty(variety)||v!=null&&v.Parent==crop);
+            return c!=null&&c.IsCrop&&(String.IsNullOrEmpty(variety)||
+                !VegetableCatalog.Reference.Subtypes.Contains(crop)&&v!=null&&!v.IsCrop&&v.Parent==crop);
         }
         static void Require(bool ok){
             if(!ok)throw new InvalidDataException(GardenWorkspace.L("Check seed data, amounts and origin.",
@@ -154,7 +162,7 @@ namespace Orchard
             var customIds=new HashSet<string>();
             foreach(var v in Custom)Require(v!=null&&v.Id!=null&&v.Id.StartsWith("user-")&&customIds.Add(v.Id)&&
                 v.Parent!=null&&!String.IsNullOrWhiteSpace(v.En)&&!String.IsNullOrWhiteSpace(v.Sl)&&!String.IsNullOrWhiteSpace(v.De));
-            foreach(var v in Custom)Require(v.Parent==""||Choice(v.Parent,null));
+            foreach(var v in Custom)Require(!v.IsSubtype&&(v.Parent==""||Choice(v.Parent,v.Id)));
             var names=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach(var b in Brands)Require(!String.IsNullOrWhiteSpace(b)&&names.Add(b));
             var ids=new HashSet<Guid>();

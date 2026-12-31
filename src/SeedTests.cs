@@ -18,7 +18,31 @@ namespace Orchard
             win.UpdateLayout();
             check(seedPanel.IsVisible&&!dock.IsVisible&&seedBoxes.Count==3,"Garden opens seed inventory");
             seedBoxes[0].ToggleBrowse();
-            check(seedBoxes[0].VisibleResultCount>=24,"seed editor species dropdown");
+            check(seedBoxes[0].VisibleResultCount>=42,"seed editor species dropdown");
+            seedBoxes[0].Accept(seedBoxes[0].Suggestions("Zea mays").Single());
+            var subtype=SeedChildren<System.Windows.Controls.ComboBox>(seedEditor).Single(box=>box.Name=="SeedSubtype");
+            var variety=SeedChildren<System.Windows.Controls.TextBox>(seedEditor).Single(t=>t.Name=="SeedVariety");
+            check(!variety.IsEnabled&&subtype.Items.Cast<Vegetable>().Select(t=>t.Sl).SequenceEqual(
+                new[]{"Trdinka","Zobanka","Poltrdinka","Pokovka","Sladka koruza"}),"five maize subtypes in order");
+            Action pump=()=>win.Dispatcher.Invoke(new Action(()=>{}),System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+            pump();
+            subtype.IsDropDownOpen=true;
+            pump();
+            var popup=(System.Windows.Controls.Primitives.Popup)subtype.Template.FindName("PART_Popup",subtype);
+            check(popup.IsOpen&&popup.Child.IsVisible,"maize subtype popup opens");
+            subtype.IsDropDownOpen=false;
+            string[] samples={"Belokranjska trdinka","SY Electron","SY Talisman","Jantár F1","Zarja"};
+            for(int i=0;i<samples.Length;i++){
+                subtype.SelectedIndex=i;
+                var options=seedBoxes[1].Suggestions("");
+                check(variety.IsEnabled&&variety.Text==""&&options.Any(o=>o.Name==samples[i])&&
+                    options.All(o=>!samples.Contains(o.Name)||o.Name==samples[i]),"maize subtype filters "+samples[i]);
+                seedBoxes[1].Accept(options.Single(o=>o.Name==samples[i]));
+            }
+            seedSave();
+            check(db.Seeds.Lots.Single().Crop=="maize-sweet"&&db.Seeds.Lots.Single().Variety=="maize-zes006"&&
+                SeedChildren<System.Windows.Controls.ComboBox>(seedEditor).Single(box=>box.Name=="SeedSubtype").SelectedIndex==4,
+                "maize subtype and variety restored in editor");
             seedBoxes[0].Accept(seedBoxes[0].Suggestions("paradajz").Single());
             seedBoxes[1].Accept(seedBoxes[1].Suggestions("Volovsko").Single());
             win.UpdateLayout();
@@ -62,8 +86,9 @@ namespace Orchard
             string backup=Path.Combine(root,"seed-stock.zip");
             var reference=VegetableCatalog.Reference;
             var crops=reference.Entries.Values.Where(e=>e.Parent=="").ToList();
-            var varieties=reference.Entries.Values.Where(e=>e.Parent!="").ToList();
-            Check(crops.Select(c=>c.Botanical).Distinct().Count()>=24&&crops.All(c=>varieties.Any(v=>v.Parent==c.Id)),"vegetable coverage");
+            var varieties=reference.Entries.Values.Where(e=>!e.IsCrop).ToList();
+            Check(crops.Select(c=>c.Botanical).Distinct().Count()>=33&&reference.Entries.Values.Where(c=>c.IsCrop)
+                .All(c=>reference.Subtypes.Contains(c.Id)||varieties.Any(v=>v.Parent==c.Id)),"vegetable coverage");
             Check(varieties.GroupBy(v=>reference.Entries[v.Parent].Botanical).All(g=>g.Count()<=10),"starter limit by taxon");
             if(create){
                 Directory.CreateDirectory(folder);
@@ -74,7 +99,18 @@ namespace Orchard
                 if(create){
                     Check(!store.Seeds.HasData,"older journals need no seed data");
                     var d=store.Seeds.Copy();
-                    Check(reference.Search(d.Custom,"","fizol").Single().Id=="bean"&&
+                    var corn=new SeedInventory();
+                    string own=corn.Resolve("maize-pop","Fictional 123");
+                    corn.Lots.Add(new SeedLot{Season=2025,Crop="maize-pop",Variety=own});
+                    corn.Lots.Add(new SeedLot{Season=2025,Crop="maize-sweet"});
+                    corn=corn.Copy();
+                    corn.Validate();
+                    Check(corn.Filter(2025,"koruza", "maize").Count()==2&&corn.Filter(2025,"pokovka").Single().Variety==own&&
+                        reference.Search(corn.Custom,"maize-sweet","Fictional").Count()==0&&
+                        corn.Need(2025,"maize",null,"seed",null)==null&&corn.Need(2025,"maize-flint",null,"seed",null)!=null,
+                        "maize subtype inventory, custom varieties and shopping");
+                    Check(reference.Search(d.Custom,"","fizol").Any(c=>c.Id=="bean")&&
+                        reference.Search(d.Custom,"","turski fizol").Single().Sl=="Mnogocvetni fižol"&&
                         reference.Search(d.Custom,"","tomate").Single().Id=="tomato"&&
                         reference.Search(d.Custom,"tomato","volovsko").Single().Id=="tomato-lyc084","folded search and aliases");
                     string crop=d.Resolve("","Testna vrtnina"),v=d.Resolve(crop,"Poskus Ž");
