@@ -13,6 +13,7 @@ namespace Orchard
     {
         public Guid Id=Guid.NewGuid();
         public string Kind, Name="";
+        public string CropId,VarietyId,CropLabel,VarietyLabel;
         public int X,Y,Width,Height,Count,HarvestFrom,HarvestTo;
         public bool Round,Planted;
         internal Rect Bounds {get{return new Rect(X,Y,Width,Height);}}
@@ -96,6 +97,7 @@ namespace Orchard
         }
         static readonly Brush soil=Ink("533B2C"),grass=Ink("314633"),path=Ink("93826C"),glass=Ink("30584F"),
             frame=Ink("B88959"),metal=Ink("B7DFD1"),selected=Ink("ABD1FF"),grid=Ink("505F45"),caption=Ink("EA182019");
+        static readonly DrawingImage neutralCrop=MakeIcon("generic");
         static DrawingImage MakeIcon(string kind) {
             var drawing=new DrawingGroup();
             int i=Array.IndexOf(GardenPlan.Kinds,kind);
@@ -106,7 +108,7 @@ namespace Orchard
                     d.DrawRoundedRectangle(Ink(i==8?"386658":i==7?"93826C":"533B2C"),outline,new Rect(-13,-10,26,20),2,2);
                     if(i==8) {d.DrawLine(outline,new Point(0,-10),new Point(0,10));d.DrawLine(outline,new Point(-13,0),new Point(13,0));}
                 } else {
-                    var fruit=Ink(new[]{"EB5239","B6DC58","FF9126","D394CA","97D5B2","FFD24A"}[i]);
+                    var fruit=Ink(i<0?"96BD4F":new[]{"EB5239","B6DC58","FF9126","D394CA","97D5B2","FFD24A"}[i]);
                     var edge=new Pen(Ink("29482D"),.6);
                     var shade=Ink(i==4?"4C956B":"538539");
                     var light=Ink(i==4?"86CDA2":"96BD4F");
@@ -174,6 +176,7 @@ namespace Orchard
                 var centre=new Point(r.X+r.Width/2,r.Y+r.Height/2);
                 bool house=b.Kind=="house",walk=b.Kind=="path";
                 int kind=Array.IndexOf(GardenPlan.Kinds,b.Kind);
+                bool generic=b.CropId!=null&&b.CropId!=b.Kind;
                 dc.PushTransform(new RotateTransform(b.Angle,centre.X,centre.Y));
                 Geometry shape=b.Outline(r);
                 dc.DrawGeometry(walk?path:house?glass:soil,walk?null:new Pen(house?metal:frame,2.5),shape);
@@ -181,7 +184,7 @@ namespace Orchard
                     int n=house?18:Math.Min(120,b.Count);
                     if(n>0 && !house && (b.Oval||b.Vertices!=null)){
                         if(Math.Min(r.Width,r.Height)>=3)
-                            foreach(var slot in b.CropSlots(r,n))if(slot.Width>=3)dc.DrawImage(Art[kind],slot);
+                            foreach(var slot in b.CropSlots(r,n))if(slot.Width>=3)dc.DrawImage(generic?neutralCrop:Art[kind],slot);
                     }else if(n>0){
                         int cols=house?3:Math.Max(1,Math.Min(n,(int)Math.Round(Math.Sqrt(n*r.Width/r.Height))));
                         int rows=(n+cols-1)/cols;
@@ -189,7 +192,7 @@ namespace Orchard
                         dc.PushClip(shape);
                         if(size>=3)for(int j=0;j<n;j++){
                             var rect=new Rect(r.X+(j%cols+.5)*dx-size/2,r.Y+(j/cols+.5)*dy-size/2,size,size);
-                            if(b.Angle!=0||rect.IntersectsWith(viewport))dc.DrawImage(Art[house?j%2:kind],rect);
+                            if(b.Angle!=0||rect.IntersectsWith(viewport))dc.DrawImage(generic?neutralCrop:Art[house?j%2:kind],rect);
                         }
                         dc.Pop();
                     }

@@ -1417,6 +1417,7 @@ namespace Orchard
                     Check(ui.OnGarden && ui.UI<Grid>("TreePage").Visibility==Visibility.Collapsed &&
                         ui.db.Gardens.Count==0,"sample garden stays out of the journal");
                     ui.garden.CheckEditor(Check);
+                    ui.garden.CheckSeedPanel(Check,root);
                     Check(ui.db.Gardens.Count==0,"garden editor gestures do not persist a sample");
                     click("TreesTab");
                     check("Tab","TreesTab");
@@ -3798,6 +3799,7 @@ namespace Orchard
                     var ui=new App(data);
                     Check(ui.requests==null && !ui.online && !ui.settle.IsEnabled,"no map requests at application startup");
                     CheckPof(ui,root,args[0]=="create");
+                    CheckSeeds(root,args[0]=="create");
                     if(args[0]=="create") {CheckGardenPlans(root);CheckMapLoading(ui,root);}
                     var reference=new Point(15,46);
                     Check((MapProjection.Ground(reference)-new Point(500000,95576.318)).Length<.002,"D96 central meridian");

@@ -161,6 +161,7 @@ namespace Orchard
         void ChangeLanguage(string code)
         {
             if(code==Lang.Code) return;
+            if(garden!=null&&!garden.DiscardSeeds())return;
             if(!db.SaveLanguage(code)) { Message(Lang.T("Could not save language."),true); return; }
             var filterBox=Input("SpeciesFilter");
             string archiving=current!=null && UI<Border>("ArchiveForm").Visibility==Visibility.Visible?current.Id:null;

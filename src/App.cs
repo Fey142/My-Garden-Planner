@@ -199,7 +199,7 @@ namespace Orchard
             var drop=UI<WrapPanel>("DraftPhotos");
             drop.DragOver+=(s,e)=>{ e.Effects=e.Data.GetDataPresent(DataFormats.FileDrop)?DragDropEffects.Copy:DragDropEffects.None; e.Handled=true; };
             drop.Drop+=(s,e)=>{ if(e.Data.GetDataPresent(DataFormats.FileDrop)) AddFiles((string[])e.Data.GetData(DataFormats.FileDrop)); };
-            win.Closing+=(s,e)=>{ if(busy || (editing && !MayDiscard())) e.Cancel=true; };
+            win.Closing+=(s,e)=>{ if(busy || (editing && !MayDiscard()) || (garden!=null&&!garden.DiscardSeeds())) e.Cancel=true; };
             win.PreviewKeyDown+=(s,e)=>{
                 if(e.Key==Key.Escape) {
                     foreach(var combo in animatedFilters) {

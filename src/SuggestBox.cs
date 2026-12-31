@@ -55,9 +55,14 @@ namespace Orchard
                 clear.ToolTip=label;
                 System.Windows.Automation.AutomationProperties.SetName(clear,label);
             }
+            if(provider!=null){
+                System.Windows.Automation.AutomationProperties.SetName(arrow,Lang.T("Browse suggestions (Alt+Down)"));
+                if(clear!=null)System.Windows.Automation.AutomationProperties.SetName(clear,Lang.T("Clear"));
+            }
             UpdateFieldControls();
         }
         readonly string kind;
+        readonly Func<string,List<Suggestion>> provider;
         readonly Catalog catalog;
         readonly Store store;
         readonly Popup popup=new Popup{Placement=PlacementMode.Bottom,AllowsTransparency=true,StaysOpen=true,VerticalOffset=3};
@@ -80,8 +85,10 @@ namespace Orchard
             popup.VerticalOffset=offset;
         }
         public void Close() {motion.Close();}
-        public SuggestBox(Palette theme,Window win,TextBox input,TextBox fruit,string type,Store data,Func<string,bool> ask)
+        public SuggestBox(Palette theme,Window win,TextBox input,TextBox fruit,string type,Store data,Func<string,bool> ask,
+            Func<string,List<Suggestion>> choices=null)
         {
+            provider=choices;
             field=input; species=fruit; kind=type; store=data; catalog=data.Catalog; confirm=ask;
             var parent=(Panel)input.Parent;
             int index=parent.Children.IndexOf(input);
@@ -100,7 +107,7 @@ namespace Orchard
                 container.Children.Add(clear);
                 input.TextChanged+=(s,e)=>UpdateFieldControls();
             }
-            if(kind=="V") {
+            if(kind=="V" && provider==null) {
                 sexBadge=new TextBlock{FontFamily=new FontFamily("Segoe UI Symbol"),
                     FontSize=17,FontWeight=FontWeights.SemiBold,HorizontalAlignment=HorizontalAlignment.Right,
                     VerticalAlignment=VerticalAlignment.Center,TextAlignment=TextAlignment.Center,
@@ -179,6 +186,12 @@ namespace Orchard
                     e.Handled=key==Key.Enter;
                 }
             };
+            if(provider!=null){
+                // Dynamic garden fields should not be retained by events on the main window.
+                input.Unloaded+=(s,e)=>motion.Close(true);
+                input.PreviewKeyDown+=(s,e)=>{if(e.Key==Key.Escape&&Visible){Close();e.Handled=true;}};
+                return;
+            }
             win.PreviewMouseDown+=(s,e)=>{ if(Visible && !container.IsMouseOver) Close(); };
             win.Deactivated+=(s,e)=>motion.Close(true);
             win.LocationChanged+=(s,e)=>motion.Close(true);
@@ -204,7 +217,7 @@ namespace Orchard
         {
             ignore=true;
             try {
-                bool flat=kind=="S" && Catalog.FlatQuery(choice.Name,field.Text);
+                bool flat=provider==null && kind=="S" && Catalog.FlatQuery(choice.Name,field.Text);
                 Close();
                 field.Text=choice==allSpecies?"":flat && field.Name=="SpeciesFilter"?
                     Catalog.FlatLabel(choice.Name):choice.DisplayName;
@@ -228,6 +241,7 @@ namespace Orchard
         }
         internal List<Suggestion> Suggestions(string text)
         {
+            if(provider!=null)return provider(text);
             if(field.Name=="SpeciesFilter") {
                 var options=catalog.OrchardSpecies(text);
                 if(String.IsNullOrWhiteSpace(text)) options.Insert(0,allSpecies);
@@ -330,7 +344,7 @@ namespace Orchard
         void Open(bool typing=false)
         {
             // Typed, selected and previously saved values are the same visible filter.
-            string text=String.IsNullOrWhiteSpace(field.Text)?"":field.Text;
+            string text=(provider!=null&&!typing)||String.IsNullOrWhiteSpace(field.Text)?"":field.Text;
             query=text;
             var results=Suggestions(text);
             if(field.Name=="SpeciesFilter") {
@@ -346,7 +360,7 @@ namespace Orchard
             } else menu.ItemsSource=results;
             menu.SelectedIndex=-1;
             menu.Visibility=results.Count>0?Visibility.Visible:Visibility.Collapsed;
-            hint.Text=results.Count==0 ? (field.Name=="SpeciesFilter"?Lang.T("No matching species."):kind!="S" && !catalog.Known(species.Text)?Lang.T("Select a listed species for suggestions, or type your own value."):Lang.T("No matches. You can keep your own text."))
+            hint.Text=results.Count==0 ? (field.Name=="SpeciesFilter"?Lang.T("No matching species."):provider==null && kind!="S" && !catalog.Known(species.Text)?Lang.T("Select a listed species for suggestions, or type your own value."):Lang.T("No matches. You can keep your own text."))
                 :Lang.Count(results.Count,"result","results","zadetek","zadetka","zadetki","zadetkov")+Lang.T("   ·   ↑ ↓  Browse    Enter  Select    Esc  Close");
             popup.Width=Math.Max(325,field.ActualWidth);
             motion.Show(typing?(FrameworkElement)field:arrow,typing?150:300,typing);

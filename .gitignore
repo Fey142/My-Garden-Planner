@@ -21,6 +21,7 @@
 !/Instructions.txt
 !/docs/
 /docs/*
+!/docs/Seed-inventory.md
 !/docs/screenshots/
 /docs/screenshots/*
 !/docs/screenshots/garden.png
@@ -41,6 +42,10 @@
 !/src/App.cs
 !/src/Garden.cs
 !/src/GardenPlan.cs
+!/src/SeedInventory.cs
+!/src/SeedPanel.cs
+!/src/VegetableCatalog.cs
+!/src/SeedTests.cs
 !/src/GardenGeometry.cs
 !/src/GardenEditor.cs
 !/src/GardenScale.cs
@@ -124,6 +129,9 @@
 !/Catalog/pdf-search-2022.gz
 !/Catalog/pdf-search-2026.gz
 !/Catalog/species.tsv
+!/Catalog/vegetables.tsv
+!/Catalog/vegetable-sources.tsv
+!/Catalog/vegetable-traits.tsv
 !/Catalog/sources.tsv
 !/Catalog/selection.tsv
 !/Catalog/descriptions.tsv

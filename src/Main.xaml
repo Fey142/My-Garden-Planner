@@ -25,7 +25,7 @@
               AllowsTransparency="True" PopupAnimation="None" Focusable="False">
         <Grid MinWidth="130">
          <Border x:Name="SortSurface" CornerRadius="8" Padding="4" Background="{DynamicResource Paper}" BorderBrush="{DynamicResource PopupEdge}" BorderThickness="1">
-          <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
+          <ScrollViewer MaxHeight="330" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/></ScrollViewer>
          </Border>
         </Grid>
        </Popup>
