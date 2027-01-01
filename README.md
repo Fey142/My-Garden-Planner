@@ -159,10 +159,10 @@ In **Add plant** and **Edit plant**, the fields at the top adapt to the window w
 | Collection | What the count means |
 | --- | --- |
 | Catalog translations | 5,419 English summary texts with Slovenian and German translations. |
-| Research summaries | 5,336 cultivar summaries across 97 fruit choices, each available in English, Slovenian and German. |
-| Research observations | 20,228 observations for 4,500 cultivars, with 4,613 references in the research catalog. |
+| Research summaries | 6,036 cultivar summaries, each available in English, Slovenian and German. |
+| Research observations | 47,955 observations across 6,029 catalog keys, with 8,398 references in the research catalog. |
 
-A cultivar can appear in both collections. Adding these numbers would overcount distinct cultivars. Both collections work offline. Opening an external source requires a connection.
+The catalog lists 6,230 distinct fruit cultivars after verified synonyms are grouped. A cultivar can appear in both collections. Adding these numbers would overcount distinct cultivars. Both collections work offline. Opening an external source requires a connection.
 
 ## Plant archive
 
@@ -246,7 +246,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\src\restore-books.ps1 
 
 ### Automatic satellite and aerial imagery
 
-Location remembers the last map center, zoom and layer when you leave the tab or close the app. **Fit to view** shows the whole garden again. Picking a point for a plant leaves this view unchanged. Opening Location again does not resume a POF16 download.
+Location remembers the last map center, zoom and layer when you leave the tab or close the app. **Fit to view** shows the whole garden again. Picking a point for a plant leaves this view unchanged. Manual POF16 transfers stop when you leave Location.
 
 Open **Bookmarks** beside the location search box. The button shows the saved name when the center and zoom match a bookmark. The menu highlights that view and lists zoom levels. Choose **New bookmark** to save the view, the pencil to rename or move it, or the trash icon to confirm removal. Use the arrow keys to navigate, Enter to select and Esc to close. Bookmarks are saved locally and included in ZIP backups. Older backups have no bookmarks.
 
@@ -281,13 +281,19 @@ The global view covers the Web Mercator range (approximately 85.05° S to 85.05�
 
 The map uses GURS when you zoom in on Slovenia. Search for a nearby town or enter latitude and longitude. Click the trunk position, check the orange dot and choose **Add plant here**. To move an existing tree, use the location pin in **Edit plant** and confirm the new point before saving.
 
-The map automatically displays saved **GURS CLSS 2023–2025 POF RGB** imagery (POF16, 16 cm per pixel). For new detail, center your orchard, zoom to level 17 or closer and open **Location → Imagery**. With at most ten 1 km² squares in view, choose **Download nearest square** for the missing square closest to the center or **Download visible squares** for the indicated number of missing squares. The preview stays visible during the transfer. Searching and moving around the map use no POF16 attempts.
+The map automatically displays saved **GURS CLSS 2023–2025 POF RGB** imagery (POF16, 16 cm per pixel). For new detail, center your orchard, zoom to level 17 or closer and open **Location → Map imagery**. With at most ten 1 km² squares in view, choose **Download nearest square** for the missing square closest to the center or **Download visible squares** for the indicated number of missing squares. The preview stays visible during the transfer. Searching and moving around the map use no POF16 attempts.
 
-The app opens the [CLSS viewer](https://clss.si/) through WebView2 and downloads one sheet at a time, starting near the center. Each file can exceed 80 MB. Before displaying it, the app verifies the 6250 × 6250 GeoTIFF, D96/TM registration and pixel spacing. Choose **Stop download**, move the map, change zoom or leave Location to cancel the remaining work. An attempt already sent still counts. **Imagery** shows the remaining local allowance of 20 attempts per rolling 24 hours on this Windows profile. The [provider's limits](https://assets.flycom.si/clss/navodila_pregledovalnik_clss.pdf#page=7) also apply to downloads made elsewhere.
+The app opens the [CLSS viewer](https://clss.si/) through WebView2 and downloads one sheet at a time, starting near the center. Each file can exceed 80 MB. Before displaying it, the app verifies the 6250 × 6250 GeoTIFF, D96/TM registration and pixel spacing. Choose **Stop download**, move the map, change zoom or leave Location to cancel the remaining work. An attempt already sent still counts. **Map imagery** shows the remaining local allowance of 20 attempts per rolling 24 hours on this Windows profile. The [provider's limits](https://assets.flycom.si/clss/navodila_pregledovalnik_clss.pdf#page=7) also apply to downloads made elsewhere.
 
-**Imagery → Map cache** shows the size of downloaded tiles and high-resolution sheets. Choose 500 MB, 2 GB or 5 GB and confirm **Reduce to selected size** to remove older images while keeping visible and busy images.
+**Location → Map imagery → Automatic POF16 downloads** is off by default. Turn it on to send visible square centers to CLSS and download missing imagery in the main Location tab. The same zoom and area limits apply. After the map settles, the app requests the nearest missing squares first. Moving the map cancels the previous selection. **Stop download** and **Clear cache** suppress automatic transfers for the current view. With automatic downloads enabled, the app rechecks the visible area after a pause or when you return to Location. Close Map imagery to let automatic transfers start.
 
-To remove all downloaded imagery, including the current view and POF16, stop any active POF16 transfer and confirm **Clear cache**. Busy files may need another attempt. Ordinary tiles can reload after you close the panel. Download POF16 again explicitly for offline use. Both actions preserve the journal, bookmarks and download allowance.
+If downloads are paused, **Map imagery** shows the reason and the earliest time for a manual retry in local time. An older version may have recorded only the deadline. The local count can still be positive during a server restriction. Waiting does not start a new transfer.
+
+If you already have original POF16 RGB GeoTIFFs from CLSS or GURS, use **Location → Map imagery → Import POF16 files**. Select one or more files with their original names, such as `POF_461_101.tif`. At a close zoom the panel shows the nearest missing filename. Import works offline, even during a download pause. The app checks each file against the square in its name and skips squares already in the cache. It does not import infrared POFI files. Keep the originals outside the cache.
+
+**Map imagery → Map cache** shows the size of downloaded tiles and high-resolution sheets. Choose 500 MB, 2 GB or 5 GB and confirm **Reduce to selected size** to remove older images while keeping visible and busy images.
+
+To remove all cached imagery, including the current view and imported POF16 copies, stop any active POF16 transfer or import and confirm **Clear cache**. Busy files may need another attempt. Ordinary tiles can reload after you close the panel. To use POF16 offline again, reimport the original files or request a new download. Both actions preserve the journal, bookmarks and download allowance.
 
 Previously loaded sheets are available offline, including after a restart. Missing areas use [GURS DOF025](https://www.e-prostor.gov.si/podrocja/drzavni-topografski-sistem/daljinsko-zaznavanje/) (25 cm) where available, including at overview scales, when the limit is reached, or if WebView2 or the viewer is unavailable. The integration uses the public viewer and may require updates if its interface changes. Check positions on site when accuracy matters.
 

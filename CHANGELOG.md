@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.9.9
+
+### Fruit catalog and research
+
+- Review 1,387 cultivar entries. Group 138 verified duplicate labels into 104 groups, leaving 6,230 distinct cultivars. Keep the original names searchable and preserve saved plant records. Raspberry Clarita and BT RASTWO now lead to the same cultivar.
+- Add 65 search synonyms for a total of 149 verified alias links. Keep uncertain identities separate.
+- Expand offline coverage to 6,036 research profiles, 47,955 observations and 8,398 sources. The cultivar tables now show 47,697 of 93,450 possible trait fields. Preserve all 61 pilot descriptions and 284 original observations.
+- Link directly to four horticultural research PDFs without temporary viewer parameters.
+
+### Location
+
+- Import one or more original GURS CLSS POF16 RGB GeoTIFFs into the local map cache without a network request. Show the nearest missing filename, validate each square, skip existing copies and keep the original files. Imported imagery follows the same cache and clearing rules as downloaded imagery. The README and bundled instructions explain offline import and retry times.
+- Distinguish the rolling local allowance from a CLSS rate limit, access denial, temporary service outage or a pause recorded by an older version. Show the next retry time, respect the server's wait and refresh the status as restrictions expire.
+- Place the automatic POF16 download switch in Location → Map imagery, alongside the manual download controls. After the map settles, load missing squares nearest the center first and keep DOF025 visible until local imagery is ready. Respect the rolling allowance and resume only the current view after a pause. Stop and Clear cache prevent refilling the same view. The setting is off by default. On short screens, settings scroll beneath the fixed close button.
+
 ## 0.9.8
 
 ### Cultivars and artwork

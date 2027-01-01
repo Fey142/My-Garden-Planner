@@ -63,7 +63,7 @@ namespace Orchard
             AppContext.SetSwitch("Switch.System.Net.DontEnableSchUseStrongCrypto",false);
         }
 
-        internal const string ReleaseVersion="0.9.8";
+        internal const string ReleaseVersion="0.9.9";
         readonly Window win;
         readonly Store db;
         readonly ListBox list;

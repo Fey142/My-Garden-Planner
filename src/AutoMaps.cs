@@ -85,8 +85,7 @@ namespace Orchard
         string AutoStatus(bool pending,bool failed) {
             if(wanted.Count>0) return Lang.T("Loading CLSS POF RGB…")+" ("+wanted.Count+")";
             if(pending) return Lang.T("Loading map…");
-            if(LimitApplies)
-                return Lang.T("CLSS download limit reached. Using fallback where available.");
+            if(LimitApplies) return pofBlock;
             if(hasPof && !failed) return gaps.Count==0?"GURS · POF RGB · 16 cm":"GURS · POF RGB + DOF025";
             if(failed) return Lang.T("Some images unavailable. Retry or use another layer.");
             if(HasDetail()) {

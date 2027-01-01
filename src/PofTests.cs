@@ -55,9 +55,11 @@ namespace Orchard
                 var uri=new Uri(url.Replace("400_45","461_101"));
                 long length=new FileInfo(path).Length,received=0,rows=0;
                 bool finalizing=false;
-                transfer.TestSend=(request,token)=>Task.FromResult(new HttpResponseMessage {
-                    Content=new StreamContent(File.OpenRead(path))
-                });
+                transfer.TestSend=(request,token)=>{
+                    var ok=new HttpResponseMessage {Content=new StreamContent(File.OpenRead(path))};
+                    ok.Headers.RetryAfter=new System.Net.Http.Headers.RetryConditionHeaderValue(TimeSpan.FromSeconds(90));
+                    return Task.FromResult(ok);
+                };
                 transfer.Download("461_101",uri,CancellationToken.None,(preparing,done,total)=>{
                     if(!preparing) {
                         if(total!=length || done<received || done>length) throw new InvalidDataException();
@@ -69,7 +71,7 @@ namespace Orchard
                 }).GetAwaiter().GetResult();
                 Check(received==length && rows>0 && finalizing && transfer.Available("461_101"),
                     "CLSS streamed bytes, measured raster rows and indeterminate finalization");
-                Check(transfer.Remaining(DateTime.UtcNow)==Pof.Limit-1,"one successful CLSS transfer spends a single attempt");
+                Check(!transfer.Paused && transfer.Remaining(DateTime.UtcNow)==Pof.Limit-1,"successful CLSS transfer with Retry-After spends one attempt and keeps the sheet");
                 var limited=new Pof(Path.Combine(root,"paused-clss"));
                 int requestsSent=0;
                 limited.TestSend=(request,token)=>{
@@ -85,6 +87,38 @@ namespace Orchard
                 Check(requestsSent==1 && new Pof(limited.Root).Paused && limited.Remaining(DateTime.UtcNow)==19 &&
                     File.GetLastWriteTimeUtc(Path.Combine(limited.Root,"pause"))>DateTime.UtcNow.AddHours(11) &&
                     !Directory.EnumerateFiles(limited.Root,"*.part").Any(),"CLSS honors long Retry-After across instances without repeat charges");
+                var slots=new Pof(Path.Combine(root,"rolling-clss"));
+                for(int i=0;i<Pof.Limit;i++) slots.Reserve(day.AddMinutes(i),true);
+                DateTime next;
+                Check(slots.Remaining(day.AddHours(23),out next)==0 && next==day.AddDays(1) &&
+                      slots.Remaining(next)==1,"rolling CLSS allowance reports when the first slot actually returns");
+                foreach(int code in new[]{403,429,503,404}) {
+                    var simulated=new Pof(Path.Combine(root,"clss-"+code));
+                    simulated.TestSend=(request,token)=>{
+                        var reply=new HttpResponseMessage((System.Net.HttpStatusCode)code);
+                        if(code==503) reply.Headers.RetryAfter=new System.Net.Http.Headers.RetryConditionHeaderValue(TimeSpan.FromMinutes(2));
+                        return Task.FromResult(reply);
+                    };
+                    var start=DateTime.UtcNow;
+                    try {simulated.Download("461_101",uri,CancellationToken.None).GetAwaiter().GetResult();}
+                    catch(IOException) {}
+                    int reason;
+                    var until=new Pof(simulated.Root).PauseUntil(start,out reason);
+                    int seconds=code==429?86400:code==503?120:900;
+                    Check(simulated.Remaining(start)==19 && (code==404?until==DateTime.MinValue:
+                          reason==code && until>=start.AddSeconds(seconds-1) && until<=DateTime.UtcNow.AddSeconds(seconds+1) &&
+                          simulated.PauseUntil(until,out reason)==DateTime.MinValue),
+                          "CLSS response and retry deadline survive restart: HTTP "+code);
+                }
+                var incoming=Directory.CreateDirectory(Path.Combine(root,"import-samples")).FullName;
+                var neighbour=Path.Combine(incoming,"POF_462_101 (1).tiff");
+                File.Copy(path,neighbour);
+                bool rejected=false,cancelled=false;
+                try {limited.Import(neighbour,CancellationToken.None);} catch(InvalidDataException) {rejected=true;}
+                try {limited.Import(neighbour,new CancellationToken(true));} catch(OperationCanceledException) {cancelled=true;}
+                Check(rejected && cancelled && new FileInfo(neighbour).Length==length && !limited.Available("462_101") &&
+                      !Directory.EnumerateFiles(limited.Root,"*.part").Any() && !Directory.EnumerateFiles(limited.Root,"*.lock").Any()
+                      && limited.Paused && limited.Remaining(DateTime.UtcNow)==19,"rejected and cancelled local POF imports preserve the source, pause and allowance");
                 var invalid=new Pof(Directory.CreateDirectory(Path.Combine(root,"invalid-budget")).FullName);
                 var record=Path.Combine(invalid.Root,"requests.txt");
                 File.WriteAllText(record,"bad data");

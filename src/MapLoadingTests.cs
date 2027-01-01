@@ -193,10 +193,52 @@ namespace Orchard
                 ui.DownloadArea(true);
                 Check(ui.wanted.Count==0 && !ui.Btn("PofNearest").IsEnabled && ui.Text("PofQuota").Text=="0 / 20",
                     "exhausted local quota disables high resolution");
+                ui.Btn("OpenImagery").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                MapWait(()=>ui.cacheBytes>=0,"limited cache size");
+                Check(ui.Text("PofHint").Text.Contains("Next attempt from") && ui.Btn("ImportPof").IsEnabled &&
+                      ui.Text("PofImportName").Text.EndsWith("POF_462_101.tif"),
+                    "local limit gives a retry time without disabling offline import");
+                ui.pof=new Pof(Path.Combine(root,"legacy-pause"));
+                ui.pof.Reserve(DateTime.UtcNow,true);
+                var marker=Path.Combine(ui.pof.Root,"pause");
+                File.WriteAllText(marker,"");
+                ui.UpdateImagery();
+                Check(ui.Text("PofQuota").Text=="19 / 20" && !ui.Btn("PofNearest").IsEnabled &&
+                      ui.Text("PofHint").Text.Contains("Reason unknown") && ui.AutoStatus(false,false).Contains("Next attempt from"),
+                    "legacy pause displays an unknown reason and time instead of local quota exhaustion");
+                File.WriteAllText(marker,"403");
+                ui.RefreshPofStatus();
+                Check(ui.Text("PofHint").Text.Contains("HTTP 403") && ui.AutoStatus(false,false).Contains("denied access"),
+                    "access denial is distinct from a CLSS rate limit");
+                File.SetLastWriteTimeUtc(marker,DateTime.UtcNow.AddDays(-2));
+                ui.RefreshPofStatus();
+                Check(ui.Btn("PofNearest").IsEnabled && ui.wanted.Count==0 && !ui.pofLimited,
+                    "expired pause enables manual download without starting any request");
                 ui.pof=new Pof(Path.Combine(root,"map-fallback"));
                 ui.UpdateImagery();
                 ui.SetView(MapProjection.Geographic(new Point(461500,101500)),20);
                 ui.RequestTiles();finish();
+                var previousCache=ui.pof;
+                ui.pof=new Pof(Path.Combine(root,"import-offline"));
+                ui.pof.Reserve(DateTime.UtcNow,true);
+                File.WriteAllText(Path.Combine(ui.pof.Root,"pause"),"429");
+                var original=Path.Combine(root,"test-clss","461_101","POF_461_101.tif");
+                int beforeImport=sent;
+                offline=true;
+                var job=ui.ImportPofFiles(new[]{Path.Combine(root,"POFI_461_101.tif"),original,original});
+                Check(!ui.Btn("PofNearest").IsEnabled && !ui.Btn("ClearMapCache").IsEnabled &&
+                      ui.Btn("StopImportPof").Visibility==Visibility.Visible,"import excludes cache clearing and downloads");
+                MapWait(()=>job.IsCompleted,"offline import");
+                job.GetAwaiter().GetResult();
+                ui.RequestTiles();finish();
+                Check(ui.hasPof && ui.gaps.Count==0 && ui.visibleTiles.All(kv=>kv.Key.StartsWith("POF/461_101/") && kv.Value.Source!=null)
+                      && ui.Text("PofImportResult").Text.Contains("Imported: 1 · Already saved: 1 · Failed: 1")
+                      && ui.Text("PofImportName").Text=="" && ui.Text("PofImportResult").Text.Contains("original POF name")
+                      && ui.pof.Remaining(DateTime.UtcNow)==19 && ui.pof.Paused && sent==beforeImport && File.Exists(original)
+                      && new Pof(ui.pof.Root).Available("461_101") && ui.Btn("ImportPof").IsEnabled,
+                    "mixed offline batch replaces the preview once during CLSS pause, preserves originals and spends nothing");
+                offline=false;
+                ui.pof=previousCache;ui.UpdateImagery();ui.RenderTiles();ui.RequestTiles();finish();
                 int realPath=0;
                 var synthetic=ui.pof;
                 synthetic.TestSend=(request,token)=>{
@@ -294,6 +336,62 @@ namespace Orchard
                       "clear includes current view without refilling, resetting allowance or moving the map");
                 ui.CloseImagery();
                 Check(!ui.holdMapDownloads,"map downloads resume after closing imagery");
+                var autoToggle=ui.UI<CheckBox>("AutoPof");
+                Action<bool> setAuto=value=>{
+                    autoToggle.IsChecked=value;
+                    autoToggle.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                };
+                Check(!ui.autoPof && !ui.db.LoadAutoPof(),"automatic POF16 is opt-in");
+                int attempts=0;
+                ui.testSheet=async (id,ct)=>{attempts++;requested=id;await Task.Delay(6000,ct);};
+                var autoCache=new Pof(Path.Combine(root,"auto-pof"));
+                ui.pof=autoCache;
+                autoCache.Reserve(DateTime.UtcNow,true);
+                string waitFile=Path.Combine(autoCache.Root,"pause");
+                File.WriteAllText(waitFile,"429");
+                setAuto(true);
+                ui.StartAutoPof();
+                Check(ui.autoPof && ui.db.LoadAutoPof() && ui.autoStopped && ui.wanted.Count==0,
+                    "clearing imagery does not immediately refill it");
+                ui.SetView(seam,19,true);ui.RequestTiles();finish();
+                ui.StartAutoPof();
+                Check(ui.pofLimited && ui.wanted.Count==0 && attempts==0 && ui.visibleTiles.Values.All(t=>t.Source!=null),
+                    "automatic POF waits during provider pause and keeps the preview");
+                File.SetLastWriteTimeUtc(waitFile,DateTime.UtcNow.AddDays(-2));
+                ui.RefreshPofStatus();
+                MapWait(()=>attempts==1,"automatic resume");
+                Check(requested=="462_101" && ui.wanted.Count==4,"expiry resumes current view center first");
+                ui.Btn("StopPof").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));finish();
+                ui.RefreshPofStatus();ui.StartAutoPof();
+                Check(ui.autoStopped && ui.wanted.Count==0 && attempts==1,"Stop also suppresses automatic retries for this view");
+                ui.SetView(seam,16,true);ui.RequestTiles();finish();
+                Check(!ui.CanAutoPof(),"automatic POF ignores wide views");
+                ui.SetView(seam,19,true);ui.RequestTiles();finish();
+                ui.StartAutoPof();ui.RequestTiles();
+                ui.PanMap(new Vector(1,0));ui.RequestTiles();finish();
+                Check(attempts==1 && ui.wanted.Count==0,"pan cancels an automatic request before spending an attempt");
+                ui.StartAutoPof();ui.RequestTiles();
+                setAuto(false);finish();
+                Check(!ui.db.LoadAutoPof() && !ui.autoPofTimer.IsEnabled && attempts==1 && ui.wanted.Count==0,
+                    "disabling automatic POF cancels pending work and persists");
+                int autoTransfers=0;
+                autoCache.TestSend=(request,token)=>{
+                    autoTransfers++;
+                    return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK){Content=new StreamContent(File.OpenRead(original))});
+                };
+                ui.testSheet=(id,ct)=>autoCache.Download(id,new Uri("https://assets.flycom.si/clss/raw/test/af/pof/POF_"+id+".tif"),ct);
+                ui.SetView(MapProjection.Geographic(new Point(461500,101500)),20,true);
+                ui.RequestTiles();finish();
+                setAuto(true);
+                MapWait(()=>autoTransfers>0 && !ui.pofBusy && ui.hasPof,"automatic native POF import");finish();
+                Check(autoTransfers==1 && autoCache.Remaining(DateTime.UtcNow)==18 && ui.gaps.Count==0 &&
+                      ui.visibleTiles.All(t=>t.Key.StartsWith("POF/461_101/") && t.Value.Source!=null),
+                      "automatic POF replaces the preview with the validated native square");
+                ui.SelectMap(false);ui.SelectMap(true);ui.RequestTiles();finish();ui.StartAutoPof();
+                Check(ui.hasPof && autoTransfers==1 && ui.wanted.Count==0 && !ui.autoPofTimer.IsEnabled,
+                      "automatic POF reuses cached imagery on return");
+                setAuto(false);
+                ui.testSheet=null;
                 ui.SelectMap(false);
                 CheckMapCache(root);
                 foreach(var language in new[]{"sl","de"}) {
@@ -301,6 +399,7 @@ namespace Orchard
                     ui.UpdateImagery();
                     Check(new[]{"Preparing POF RGB…","Map ready","Preparing map…","POF unavailable. Showing fallback imagery.","Retry",
                           "Download nearest square","Download visible squares","Map imagery","Map cache","Stop download","Measuring cache…",
+                          "Automatic POF16 downloads","Nearest missing file: {0}","Import POF16 files","Stop import","CLSS denied access (HTTP 403).","Next attempt from {0}.",
                           "Clear cache","Clearing map cache…","Map cache cleared."}
                         .All(k=>Lang.T(k)!=k),"localized loading messages "+language);
                 }

@@ -267,7 +267,6 @@ UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	Odpri PDF Praktični
 -	Preparing map…	Pripravljam zemljevid …
 -	POF unavailable. Showing fallback imagery.	POF ni na voljo. Prikazana je rezervna podlaga.
 -	Loading CLSS POF RGB…	Nalagam CLSS POF RGB…
--	CLSS download limit reached. Using fallback where available.	Dosežena je omejitev prenosov CLSS. Kjer je mogoče, bo prikazana rezervna podlaga.
 -	Auto · GURS DOF025 · Slovenia	Samodejno · GURS DOF025 · Slovenija
 -	Auto · basemap.at · Austria	Samodejno · basemap.at · Avstrija
 -	Auto · SWISSIMAGE · Switzerland	Samodejno · SWISSIMAGE · Švica
@@ -562,14 +561,33 @@ UiClearPlantingDate	Clear planting date	Počisti datum sajenja
 UiClearRipeningPeriod	Clear ripening period	Počisti obdobje zorenja
 UiImagery	Imagery	Posnetki
 UiMapImagery	Map imagery	Posnetki zemljevida
-UiPofAllowance	Local attempts remaining in a rolling 24-hour window. CLSS limits also apply.	Preostali poskusi prenosa v aplikaciji v zadnjih 24 urah. Veljajo tudi omejitve CLSS.
+UiPofAllowance	Local attempts remaining in a rolling 24-hour window. CLSS limits also apply.	Preostali poskusi prenosa v 24-urnem obdobju. Veljajo tudi omejitve CLSS.
+UiAutoPof	Automatic POF16 downloads	Samodejni prenos POF16
+UiAutoPofHelp	At zoom 17+ in Slovenia, send visible square centers to CLSS. Each file may exceed 80 MB. Downloads resume after pauses.	Pri povečavi 17 ali več v Sloveniji aplikacija pošlje središča vidnih kvadratov na CLSS. Posnetek lahko preseže 80 MB. Prenos se po premoru nadaljuje.
+-	Could not save the POF16 setting.	Nastavitve POF16 ni bilo mogoče shraniti.
+UiPofImport	Import POF16 files	Uvozi datoteke POF16
+UiPofImportHelp	Select one or more POF RGB GeoTIFFs with their original names. Import works offline. Clearing the cache preserves the originals.	Izberi eno ali več datotek POF RGB GeoTIFF z izvirnimi imeni. Uvoz deluje brez povezave. Če počistiš predpomnilnik, izvirniki ostanejo.
+UiPofStopImport	Stop import	Ustavi uvoz
+-	Importing POF16 file {0} of {1}…	Uvažam datoteko POF16 {0} od {1} …
+-	Import stopped.	Uvoz ustavljen.
+-	Imported: {0} · Already saved: {1} · Failed: {2}	Uvoženo: {0} · Že shranjeno: {1} · Neuspešno: {2}
+-	Import failed. Check the files and folder permissions.	Uvoz ni uspel. Preveri datoteke in dovoljenja za mapo.
+-	No local POF16 attempts left.	Porabljeni so vsi lokalni poskusi prenosa POF16.
+-	CLSS rate limit (HTTP 429).	CLSS omejuje prenose (HTTP 429).
+-	CLSS denied access (HTTP 403).	CLSS je zavrnil dostop (HTTP 403).
+-	CLSS temporarily unavailable (HTTP 503).	CLSS trenutno ni na voljo (HTTP 503).
+-	POF16 paused by a previous version. Reason unknown.	Prejšnja različica ni shranila razloga za premor POF16.
+-	CLSS asked to wait before retrying.	CLSS zahteva premor med prenosi.
+-	Next attempt from {0}.	Znova lahko poskusiš od {0} dalje.
 UiStopTransfer	Stop download	Ustavi prenos
 -	Waiting for the map…	Čakam na zemljevid …
 -	Zoom level {0}	Povečava {0}
 UiMapCache	Map cache	Predpomnilnik zemljevida
 UiCachePolicy	Reducing keeps visible images. Clearing removes all downloaded images.	Zmanjšanje ohrani vidne posnetke. Čiščenje odstrani vse prenesene posnetke.
 UiClearMapCache	Clear cache	Počisti predpomnilnik
--	Delete all downloaded map images, including visible images and POF16? Download limits will not reset. To use the images offline again, download them again.	Želite izbrisati vse prenesene posnetke zemljevida, tudi vidne posnetke in POF16? Omejitev prenosov se ne ponastavi. Za uporabo brez povezave bo potreben ponoven prenos.
+-	Nearest missing file: {0}	Najbližji manjkajoči posnetek: {0}
+-	Check the original POF name, RGB format and square coordinates.	Preveri izvirno ime datoteke POF, zapis RGB in koordinate kvadrata.
+-	Delete all cached map images, including visible images and imported POF16 copies? Original files and download limits will be kept.	Želite izbrisati vse posnetke iz predpomnilnika, tudi vidne posnetke in uvožene kopije POF16? Izvirne datoteke in omejitve prenosov ostanejo nespremenjene.
 -	Clearing map cache…	Čistim predpomnilnik …
 -	Map cache cleared.	Predpomnilnik je počiščen.
 -	Some images could not be deleted. Check permissions or try again later.	Nekaterih posnetkov ni bilo mogoče izbrisati. Preverite dovoljenja ali poskusite pozneje.
@@ -578,9 +596,7 @@ UiTrimCache	Reduce to selected size	Zmanjšaj na izbrano velikost
 -	Downloading the selected area. Moving the map cancels the request.	Prenašam izbrano območje. Če premaknete zemljevid, se prenos prekliče.
 -	Zoom in on Slovenia to level 17 or closer, with at most ten visible squares.	Povečajte zemljevid Slovenije na stopnjo 17 ali več, tako da bo vidnih največ deset kvadratov.
 -	All visible squares are available offline.	Vsi vidni kvadrati so na voljo brez povezave.
--	CLSS has paused downloads. Saved images remain available.	CLSS je začasno ustavil prenose. Shranjeni posnetki so še vedno na voljo.
 -	Cannot read the download allowance. Check folder permissions.	Kvote prenosov ni mogoče prebrati. Preverite dovoljenja za mapo.
--	No local attempts left. The allowance renews gradually over 24 hours.	Porabili ste vse lokalne poskuse. Kvota se postopoma obnavlja v 24 urah.
 -	Some squares are unavailable. Wait 15 minutes before trying those again.	Nekateri kvadrati niso na voljo. Zanje poskusite znova čez 15 minut.
 -	Each square covers 1 km² and may exceed 80 MB. Start with the missing square nearest the center.	Vsak kvadrat pokriva 1 km² in lahko preseže 80 MB. Najprej prenesite manjkajoči kvadrat, ki je najbližje sredini pogleda.
 -	Download nearest square	Prenesi najbližji kvadrat

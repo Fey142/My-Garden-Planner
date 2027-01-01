@@ -25,17 +25,70 @@ namespace Orchard
         readonly List<string> missing=new List<string>();
         readonly HashSet<string> approvedSheets=new HashSet<string>();
         int viewCount;
-        string currentSheet;
+        string currentSheet,nearestUncached;
         CancellationTokenSource sheetRequest;
         Point[] footprint;
         Rect viewBounds;
 
+        readonly System.Windows.Threading.DispatcherTimer autoPofTimer=new System.Windows.Threading.DispatcherTimer {
+            Interval=TimeSpan.FromMilliseconds(1200)
+        };
+        bool autoPof,autoBatch,autoStopped;
+        DateTime autoRetry;
+        void SetupAutoPof() {
+            var toggle=UI<CheckBox>("AutoPof");
+            toggle.IsChecked=autoPof=db.LoadAutoPof();
+            toggle.Click+=(s,e)=>{
+                bool on=toggle.IsChecked==true;
+                if(!db.SaveAutoPof(on)) {
+                    toggle.IsChecked=autoPof;
+                    Message(Lang.T("Could not save the POF16 setting."),true);
+                    return;
+                }
+                AnimatePlannedSwitch(toggle);
+                autoPof=on;
+                if(!on) {
+                    autoStopped=false;
+                    autoPofTimer.Stop();
+                    if(autoBatch) {CancelPofPlan();RenderTiles();}
+                } else QueueAutoPof();
+            };
+            autoPofTimer.Tick+=(s,e)=>StartAutoPof();
+            mapView.LostMouseCapture+=(s,e)=>QueueAutoPof();
+            win.Closed+=(s,e)=>autoPofTimer.Stop();
+        }
+        bool CanAutoPof() {
+            return autoPof && !autoStopped && mainMap && online && automatic && requests!=null &&
+                detail==Detail.Slovenia && LocalView(level,viewCount) && missing.Count>0 &&
+                CanStartTransfer && !holdMapDownloads && !mapView.IsMouseCaptured && !settle.IsEnabled &&
+                !NeedsLoad() && DateTime.UtcNow>=autoRetry && win.WindowState!=WindowState.Minimized &&
+                UI<Grid>("ImageryPanel").Visibility!=Visibility.Visible &&
+                UI<Grid>("SettingsPanel").Visibility!=Visibility.Visible;
+        }
+        void QueueAutoPof() {
+            if(CanAutoPof() && !autoPofTimer.IsEnabled) autoPofTimer.Start();
+        }
+        void StartAutoPof() {
+            autoPofTimer.Stop();
+            if(!CanAutoPof()) return;
+            // Re-evaluate the current viewport after settling, never a stored list of coordinates.
+            ReadPofLimit();
+            if(pofLimited) { FinishTiles();return; }
+            autoBatch=true;
+            approvedSheets.UnionWith(missing.Take(remainingSheets));
+            RenderTiles();
+        }
+        void StopPofForView() {
+            CancelPofPlan();
+            autoStopped=true;
+        }
         void ClearSheets() {
             CancelPofPlan();
-            missing.Clear();gaps.Clear();viewCount=0;
+            missing.Clear();gaps.Clear();viewCount=0;nearestUncached=null;
             hasPof=pofLimited=sheetUnavailable=false;
         }
         void CancelPofPlan() {
+            autoPofTimer.Stop();autoBatch=autoStopped=false;
             approvedSheets.Clear();
             wanted.Clear();
             if(sheetRequest!=null) sheetRequest.Cancel();
@@ -52,7 +105,7 @@ namespace Orchard
             var view=Pof.Sheets(footprint);
             var center=MapProjection.Ground(FromScreen(Mid));
             wanted.Clear();missing.Clear();gaps.Clear();hasPof=sheetUnavailable=false;
-            viewCount=view.Count;
+            viewCount=view.Count;nearestUncached=null;
             bool fetch=LocalView(level,viewCount);
             var now=DateTime.UtcNow;
             IEnumerable<KeyValuePair<string,Rect>> ordered=view;
@@ -66,6 +119,7 @@ namespace Orchard
                     gaps.Add(pair.Value);
                     DateTime retry;
                     if(!fetch) continue;
+                    if(nearestUncached==null) nearestUncached=pair.Key;
                     if(unavailable.TryGetValue(pair.Key,out retry)) {
                         if(now<retry) {sheetUnavailable=true;continue;}
                         unavailable.Remove(pair.Key);
@@ -83,11 +137,12 @@ namespace Orchard
                 (gaps.Count==0?"":Lang.T("Service as accessed ")+DateTime.Today.ToString("yyyy-MM-dd",Inv)+" · ");
         }
         void DownloadArea(bool all) {
-            if(!online || detail!=Detail.Slovenia || pofBusy || wanted.Count>0 || !LocalView(level,viewCount)) return;
+            if(!online || detail!=Detail.Slovenia || !CanStartTransfer || !LocalView(level,viewCount)) return;
             UpdateImagery();
             if(pofLimited || missing.Count==0 || trimming) return;
             // Freeze the approved IDs. A resize can remove sheets but never
             // adds a new one to the user's selection.
+            autoPofTimer.Stop();autoStopped=true;autoBatch=false;
             approvedSheets.UnionWith(missing.Take(all?remainingSheets:1));
             fitted=false;
             CloseImagery();
@@ -169,7 +224,10 @@ namespace Orchard
             } catch(Exception ex) {
                 if(!cancel.IsCancellationRequested) {
                     System.Diagnostics.Trace.WriteLine(ex);
-                    unavailable[id]=DateTime.UtcNow.AddMinutes(15);
+                    if(!pof.Paused) {
+                        unavailable[id]=DateTime.UtcNow.AddMinutes(15);
+                        if(autoBatch) autoRetry=unavailable[id];
+                    }
                     approvedSheets.Clear();
                 }
             } finally {
@@ -183,6 +241,7 @@ namespace Orchard
                         UpdateImagery();
                         RenderTiles();
                     } else if(wanted.Count>0) UpdateLoad();
+                    else QueueAutoPof();
                     if(UI<Grid>("ImageryPanel").IsVisible) {
                         if(!trimming) CheckCache(false);
                         else UpdateImagery();

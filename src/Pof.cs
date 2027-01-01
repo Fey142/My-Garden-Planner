@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -101,13 +102,19 @@ namespace Orchard
         // Reserve before the request. The shared log counts failures and
         // interrupted transfers too, including across simultaneous launches.
         internal const int Limit=20;
-        public bool Reserve(DateTime now,bool spend) { return Budget(now,spend)>0; }
+        public bool Reserve(DateTime now,bool spend) { DateTime next; return Budget(now,spend,out next)>0; }
         internal int Remaining(DateTime now) {
-            try { return Budget(now,false); }
+            DateTime next;
+            return Remaining(now,out next);
+        }
+        internal int Remaining(DateTime now,out DateTime next) {
+            next=DateTime.MinValue;
+            try { return Budget(now,false,out next); }
             catch(IOException) { return -1; }
             catch(UnauthorizedAccessException) { return -1; }
         }
-        int Budget(DateTime now,bool spend) {
+        int Budget(DateTime now,bool spend,out DateTime next) {
+            next=DateTime.MinValue;
             string path=Path.Combine(Root,"requests.txt");
             if(!spend && !File.Exists(path)) return Limit;
             if(spend) Directory.CreateDirectory(Root);
@@ -123,7 +130,13 @@ namespace Orchard
                     if(ticks>now.AddDays(-1).Ticks) times.Add(ticks);
                 }
                 int remaining=Math.Max(0,Limit-times.Count);
-                if(remaining==0) return 0;
+                if(remaining==0) {
+                    times.Sort();
+                    long oldest=times[times.Count-Limit];
+                    if(oldest>DateTime.MaxValue.Ticks-TimeSpan.TicksPerDay) return -1;
+                    next=new DateTime(oldest,DateTimeKind.Utc).AddDays(1);
+                    return 0;
+                }
                 if(spend) {
                     times.Add(now.Ticks);
                     bytes=System.Text.Encoding.ASCII.GetBytes(String.Join("\n",times)+"\n");
@@ -132,13 +145,47 @@ namespace Orchard
                 return remaining;
             }
         }
+        // 0.9.8 reads the deadline as marker mtime + 24 h. Keep that
+        // representation, including for previously created empty markers.
+        internal DateTime PauseUntil(DateTime now,out int status) {
+            status=0;
+            var path=Path.Combine(Root,"pause");
+            try {
+                var info=new FileInfo(path);
+                if(!info.Exists || info.LastWriteTimeUtc<=now.AddDays(-1)) return DateTime.MinValue;
+                var until=info.LastWriteTimeUtc.AddDays(1);
+                if(info.Length==3) Int32.TryParse(File.ReadAllText(path),out status);
+                return until;
+            } catch(IOException) {} catch(UnauthorizedAccessException) {} catch(ArgumentOutOfRangeException) {}
+            status=-1;
+            return DateTime.MaxValue;
+        }
         public bool Paused {
-            get {
-                var path=Path.Combine(Root,"pause");
-                try {return File.Exists(path) && File.GetLastWriteTimeUtc(path)>DateTime.UtcNow.AddDays(-1);}
-                catch(IOException) {return true;}
-                catch(UnauthorizedAccessException) {return true;}
+            get { int status; return PauseUntil(DateTime.UtcNow,out status)!=DateTime.MinValue; }
+        }
+        void RecordPause(HttpResponseMessage reply) {
+            int status=(int)reply.StatusCode;
+            var retry=reply.Headers.RetryAfter;
+            if(status!=429 && status!=403 && status!=503 && retry==null) return;
+            var now=DateTime.UtcNow;
+            // Do not turn access errors or service downtime into quota exhaustion.
+            // A retry is always manual. Respect the server's actual wait, even beyond one day.
+            var until=status==429?now.AddDays(1):now.AddMinutes(15);
+            if(retry!=null) {
+                if(retry.Delta.HasValue) until=now+retry.Delta.Value;
+                else if(retry.Date.HasValue) {
+                    until=retry.Date.Value.UtcDateTime;
+                    if(reply.Headers.Date.HasValue && reply.Headers.Date.Value.UtcDateTime<now) {
+                        var wait=retry.Date.Value-reply.Headers.Date.Value;
+                        if(wait>TimeSpan.Zero && wait<=DateTime.MaxValue-now) until=now+wait;
+                    }
+                }
+                if(until<now.AddSeconds(1)) until=now.AddSeconds(1);
             }
+            string path=Path.Combine(Root,"pause");
+            if(File.Exists(path) && File.GetLastWriteTimeUtc(path)>=until.AddDays(-1)) return;
+            File.WriteAllText(path,status.ToString(Inv),System.Text.Encoding.ASCII);
+            File.SetLastWriteTimeUtc(path,until.AddDays(-1));
         }
         static readonly HttpClient client=new HttpClient(new HttpClientHandler{UseCookies=false,AllowAutoRedirect=false});
 #if TEST
@@ -167,22 +214,11 @@ namespace Orchard
                     using(var req=new HttpRequestMessage(HttpMethod.Get,url)) {
                         req.Headers.UserAgent.ParseAdd("MyGardenPlanner/"+App.ReleaseVersion+" (Windows desktop)");
                         using(var reply=await OpenSheet(req,token).ConfigureAwait(false)) {
-                            if((int)reply.StatusCode==429 || reply.StatusCode==HttpStatusCode.Forbidden || reply.Headers.RetryAfter!=null) {
-                                var pause=Path.Combine(Root,"pause");
-                                var retry=reply.Headers.RetryAfter;
-                                var now=DateTime.UtcNow;
-                                var until=now.AddDays(1);
-                                if(retry!=null) {
-                                    DateTime after=retry.Date.HasValue?retry.Date.Value.UtcDateTime:now+retry.Delta.Value;
-                                    if(after>until) until=after;
-                                }
-                                // The marker is also shared with earlier installations.
-                                using(var marker=new FileStream(pause,FileMode.OpenOrCreate,FileAccess.Write,FileShare.None)) {}
-                                if(File.GetLastWriteTimeUtc(pause)<until.AddDays(-1)) File.SetLastWriteTimeUtc(pause,until.AddDays(-1));
-                                throw new IOException();
+                            if(reply.StatusCode!=HttpStatusCode.OK) {
+                                RecordPause(reply);
+                                throw new IOException("CLSS HTTP "+(int)reply.StatusCode);
                             }
-                            if(reply.StatusCode!=HttpStatusCode.OK) throw new InvalidDataException();
-                            const long max=192*1024*1024;
+                            const long max=MaxSheetBytes;
                             long? size=reply.Content.Headers.ContentLength;
                             if(size>max) throw new InvalidDataException();
                             if(report!=null) report(false,0,size);
@@ -206,6 +242,45 @@ namespace Orchard
                     }
                     if(report!=null) report(true,0,null);
                     await Task.Run(()=>Install(id,part,token,report),token).ConfigureAwait(false);
+                } finally { if(File.Exists(part)) File.Delete(part); }
+            }
+        }
+
+        const long MaxSheetBytes=192L*1024*1024;
+        static readonly Regex SheetFile=new Regex(@"\APOF_([0-9]{3}_[0-9]{1,3})(?: \([0-9]+\))?\.tiff?\z",
+            RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+
+        // Only a private working copy goes through Install, which consumes its input.
+        // Never move, rename or delete the selected file, even on failure.
+        internal bool Import(string source,CancellationToken cancel) {
+            cancel.ThrowIfCancellationRequested();
+            var match=SheetFile.Match(Path.GetFileName(source));
+            if(!match.Success) throw new InvalidDataException();
+            var xy=match.Groups[1].Value.Split('_');
+            int e=Int32.Parse(xy[0],Inv),n=Int32.Parse(xy[1],Inv);
+            string id=Id(e,n);
+            if(!MapProjection.InRegion(MapProjection.Geographic(new Point(e*1000+500,n*1000+500)))) throw new InvalidDataException();
+            Directory.CreateDirectory(Root);
+            using(var guard=new FileStream(Path.Combine(Root,id+".lock"),FileMode.CreateNew,
+                FileAccess.Write,FileShare.None,1,FileOptions.DeleteOnClose)) {
+                if(File.Exists(Path.Combine(Folder(id),"POF_"+id+".tif")) &&
+                    File.Exists(Path.Combine(Folder(id),"250.png")) && File.Exists(Path.Combine(Folder(id),"1250.png"))) return false;
+                if(Directory.Exists(Folder(id))) throw new IOException("Incomplete sheet in cache.");
+                var part=Path.Combine(Root,Guid.NewGuid().ToString("N")+".part");
+                try {
+                    using(var input=File.OpenRead(source))
+                    using(var output=new FileStream(part,FileMode.CreateNew,FileAccess.Write,FileShare.None)) {
+                        if(input.Length==0 || input.Length>MaxSheetBytes) throw new InvalidDataException();
+                        var block=new byte[81920];
+                        int count;
+                        while((count=input.Read(block,0,block.Length))>0) {
+                            cancel.ThrowIfCancellationRequested();
+                            if(output.Length+count>MaxSheetBytes) throw new InvalidDataException();
+                            output.Write(block,0,count);
+                        }
+                    }
+                    Install(id,part,cancel);
+                    return true;
                 } finally { if(File.Exists(part)) File.Delete(part); }
             }
         }

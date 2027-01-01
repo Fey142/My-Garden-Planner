@@ -2,6 +2,30 @@
  Title="My Garden Planner" Background="{DynamicResource CanvasBase}" Foreground="{DynamicResource Text}" FontFamily="Segoe UI" FontSize="14" Width="1150" Height="820" MinWidth="830" MinHeight="570"
  WindowStartupLocation="CenterScreen" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
  <Window.Resources>
+  <ControlTemplate x:Key="MapAndHarvestSwitch" TargetType="CheckBox">
+         <Border x:Name="SwitchFrame" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="7" Padding="5,6">
+          <StackPanel Orientation="Horizontal">
+           <Grid Width="52" Height="28" UseLayoutRounding="False">
+            <Border x:Name="Track" Background="{DynamicResource HarvestSwitchOff}" CornerRadius="14"/>
+            <Border x:Name="ActiveTrack" Background="{DynamicResource HarvestSwitchOn}" CornerRadius="14" Opacity="0"/>
+            <Ellipse x:Name="Knob" Fill="White" Width="22" Height="22" Margin="3" HorizontalAlignment="Left" RenderTransformOrigin=".5,.5"/>
+           </Grid>
+           <ContentPresenter VerticalAlignment="Center" Margin="8,0,0,0"/>
+          </StackPanel>
+         </Border>
+         <ControlTemplate.Triggers>
+          <Trigger Property="IsChecked" Value="True">
+           <Setter TargetName="ActiveTrack" Property="Opacity" Value="1"/>
+           <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/>
+          </Trigger>
+          <Trigger Property="IsMouseOver" Value="True">
+           <Setter TargetName="SwitchFrame" Property="Background" Value="{DynamicResource HoverRow}"/>
+          </Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True">
+           <Setter TargetName="SwitchFrame" Property="BorderBrush" Value="{DynamicResource FocusEdge}"/>
+          </Trigger>
+         </ControlTemplate.Triggers>
+        </ControlTemplate>
   <Style x:Key="VarietyFilter" TargetType="ComboBox">
     <Setter Property="Template"><Setter.Value>
      <ControlTemplate TargetType="ComboBox">
@@ -663,34 +687,9 @@
         </Grid>
        </StackPanel>
       </Border>
-      <CheckBox x:Name="ShowPlannedHarvest" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,16,0"
+      <CheckBox x:Name="ShowPlannedHarvest" Template="{StaticResource MapAndHarvestSwitch}" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,16,0"
                 Content="{DynamicResource UiShowPlannedHarvest}" FontSize="13" Foreground="{DynamicResource Text}" Cursor="Hand">
-       <CheckBox.Template>
-        <ControlTemplate TargetType="CheckBox">
-         <Border x:Name="SwitchFrame" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="7" Padding="5,6">
-          <StackPanel Orientation="Horizontal">
-           <Grid Width="52" Height="28" UseLayoutRounding="False">
-            <Border x:Name="Track" Background="{DynamicResource HarvestSwitchOff}" CornerRadius="14"/>
-            <Border x:Name="ActiveTrack" Background="{DynamicResource HarvestSwitchOn}" CornerRadius="14" Opacity="0"/>
-            <Ellipse x:Name="Knob" Fill="White" Width="22" Height="22" Margin="3" HorizontalAlignment="Left" RenderTransformOrigin=".5,.5"/>
-           </Grid>
-           <ContentPresenter VerticalAlignment="Center" Margin="8,0,0,0"/>
-          </StackPanel>
-         </Border>
-         <ControlTemplate.Triggers>
-          <Trigger Property="IsChecked" Value="True">
-           <Setter TargetName="ActiveTrack" Property="Opacity" Value="1"/>
-           <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/>
-          </Trigger>
-          <Trigger Property="IsMouseOver" Value="True">
-           <Setter TargetName="SwitchFrame" Property="Background" Value="{DynamicResource HoverRow}"/>
-          </Trigger>
-          <Trigger Property="IsKeyboardFocused" Value="True">
-           <Setter TargetName="SwitchFrame" Property="BorderBrush" Value="{DynamicResource FocusEdge}"/>
-          </Trigger>
-         </ControlTemplate.Triggers>
-        </ControlTemplate>
-       </CheckBox.Template>
+
       </CheckBox>
       <TextBlock Text="{DynamicResource UiHarvestOverview}" FontFamily="Georgia" FontSize="26" Foreground="{DynamicResource Green}"/>
      </DockPanel>
@@ -854,12 +853,22 @@
           <TextBlock Text="GURS · POF16 · 16 cm" FontWeight="SemiBold" FontSize="16" VerticalAlignment="Center"/>
          </DockPanel>
          <TextBlock Text="{DynamicResource UiPofAllowance}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" FontSize="13" Margin="0,7,0,0"/>
+         <CheckBox x:Name="AutoPof" Template="{StaticResource MapAndHarvestSwitch}" Margin="0,6,0,0"
+                   Content="{DynamicResource UiAutoPof}" Foreground="{DynamicResource Text}" Cursor="Hand" FontWeight="SemiBold"/>
+         <TextBlock Text="{DynamicResource UiAutoPofHelp}" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" FontSize="13" Margin="6,0,4,0"/>
          <TextBlock x:Name="PofHint" TextWrapping="Wrap" Margin="0,9,0,10" AutomationProperties.LiveSetting="Polite"/>
          <WrapPanel>
           <Button x:Name="PofNearest" Style="{StaticResource Primary}" Margin="0,0,8,4"/>
           <Button x:Name="PofArea" Margin="0,0,0,4"/>
           <Button x:Name="PofStop" Content="{DynamicResource UiStopTransfer}" Margin="0,0,0,4"/>
          </WrapPanel>
+         <TextBlock x:Name="PofImportName" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,10,0,0"/>
+         <TextBlock Text="{DynamicResource UiPofImportHelp}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" FontSize="13" Margin="0,10,0,6"/>
+         <WrapPanel>
+          <Button x:Name="ImportPof" Content="{DynamicResource UiPofImport}"/>
+          <Button x:Name="StopImportPof" Content="{DynamicResource UiPofStopImport}" Visibility="Collapsed"/>
+         </WrapPanel>
+         <TextBlock x:Name="PofImportResult" TextWrapping="Wrap" Margin="0,6,0,0" AutomationProperties.LiveSetting="Polite"/>
          <Border Height="1" Background="{DynamicResource ChipEdge}" Margin="0,14,0,14"/>
          <TextBlock Text="{DynamicResource UiMapCache}" FontWeight="SemiBold" FontSize="16"/>
          <TextBlock x:Name="CacheSize" Foreground="{DynamicResource AccentText}" Margin="0,6,0,5" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
@@ -1460,12 +1469,14 @@
   </Grid>
   <Grid x:Name="SettingsPanel" Focusable="True" FocusVisualStyle="{x:Null}" Background="{DynamicResource Shade}" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">
    <Border Style="{StaticResource Card}" Width="436" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="22,18">
-    <StackPanel>
-     <DockPanel Margin="0,0,0,16">
+    <DockPanel>
+     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
       <Button x:Name="CloseSettings" DockPanel.Dock="Right" Style="{StaticResource ClosePanel}" AutomationProperties.Name="{DynamicResource UiCloseSettings}"/>
       <TextBlock Text="{DynamicResource UiSettings}" FontFamily="Georgia" FontSize="24" VerticalAlignment="Center"/>
      </DockPanel>
-     <Border Style="{StaticResource Rule}"/>
+     <Border DockPanel.Dock="Top" Style="{StaticResource Rule}"/>
+     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+     <StackPanel>
      <DockPanel Margin="0,12">
       <Grid DockPanel.Dock="Right" Background="{DynamicResource PanelStrip}">
       <Canvas IsHitTestVisible="False"><Border x:Name="LanguageGlide" Style="{StaticResource GlidePill}"/></Canvas>
@@ -1514,7 +1525,9 @@
       <TextBlock x:Name="UpdateStatus" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/>
      </DockPanel>
      <ProgressBar x:Name="UpdateProgress" Height="7" Margin="0,7,0,0" Minimum="0" Maximum="100" Foreground="{DynamicResource Planted}" Visibility="Collapsed"/>
-    </StackPanel>
+     </StackPanel>
+     </ScrollViewer>
+    </DockPanel>
    </Border>
   </Grid>
   <Grid x:Name="LibraryPanel" Background="{DynamicResource Shade}" Visibility="Collapsed" Focusable="True" FocusVisualStyle="{x:Null}" KeyboardNavigation.TabNavigation="Cycle">

@@ -1,4 +1,4 @@
-My Garden Planner 0.9.8 for Windows 11
+My Garden Planner 0.9.9 for Windows 11
 
 Personal use from version 0.9.6
 Read LICENSE before installing or upgrading. You may use My Garden Planner
@@ -236,7 +236,7 @@ release in a separate writable folder.
 Location
 The map remembers the center, zoom and layer across tabs and restarts.
 Choosing a plant position leaves that view unchanged. Use Fit to view
-to see the whole garden. Returning never resumes a POF16 download.
+to see the whole garden. Leaving Location stops manual POF16 transfers.
 
 The map shows progress while downloading and preparing imagery. Wide views use lower-resolution imagery. If loading fails, the last usable layer stays aligned with your markers. Select Retry when the connection is available again.
 Open Bookmarks beside location search and choose New bookmark to save
@@ -265,7 +265,7 @@ Near borders, center the map on your tree.
 In Slovenia, saved GURS CLSS 2023–2025 POF RGB images (POF16, 16 cm per
 pixel) appear automatically. DOF025 (25 cm) fills gaps where available.
 For new detail, center the orchard at zoom 17 or closer with at most ten
-1 km² squares in view. Open Location > Imagery. Choose Download nearest
+1 km² squares in view. Open Location > Map imagery. Choose Download nearest
 square or Download visible squares. The number shows how many missing
 squares will be requested. Each can exceed 80 MB. The app uses WebView2
 to find the sheets on clss.si and downloads one at a time, center first.
@@ -274,16 +274,33 @@ remaining work. Retry reloads ordinary imagery only. Imagery shows the
 remaining local allowance of 20 attempts in a rolling 24-hour window.
 Started transfers count even if canceled. Provider limits also apply.
 
-Imagery > Map cache shows the size of completed images. Select 500 MB,
+Location > Map imagery > Automatic POF16 downloads is off by default.
+Turn it on to
+send visible square centers to CLSS and load missing squares, nearest
+first, when the main Location map settles. The same limits apply.
+Close Map imagery to let automatic transfers start.
+After a pause, only the current view resumes. Stop download or Clear
+cache prevents automatic transfers until you change the view.
+
+During a pause, Map imagery shows the earliest time for a manual retry.
+Older versions kept the deadline without the reason for the pause.
+
+To use original POF16 RGB GeoTIFFs from CLSS or GURS, choose Location >
+Map imagery > Import POF16 files. Keep the original file names, such as
+POF_461_101.tif. At close zoom, look for the nearest missing filename.
+Select one or more files. Import works offline, even during a pause,
+and skips squares already saved. Store originals outside the cache.
+
+Map imagery > Map cache shows the size of saved images. Select 500 MB,
 2 GB or 5 GB and confirm Reduce to selected size for a one-time cleanup.
 Reducing removes the oldest downloads first and keeps visible and busy images.
-Choose Clear cache and confirm to remove all downloaded images including
-visible tiles and POF16. Stop active POF16 downloads first. The download
+Choose Clear cache and confirm to remove all cached images including
+POF16 copies. Stop active downloads and imports first. The download
 allowance stays unchanged. Ordinary tiles can reload when you close Imagery.
-Removing images can require a new download to use them offline.
+To restore POF16, repeat the import or download the images again.
 
 The cache under %LOCALAPPDATA%\My Orchard Public\CLSS-2023-2025
-keeps previously downloaded sheets available offline on this computer.
+keeps downloaded and imported sheets available offline on this computer.
 It is separate from the backup ZIP. Source: Geodetska uprava Republike
 Slovenije (GURS), CLSS 2023–2025, POF RGB, https://clss.si/.
 

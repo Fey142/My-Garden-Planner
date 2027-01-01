@@ -328,6 +328,15 @@ namespace Orchard
             } catch(IOException) { return "en"; } catch(UnauthorizedAccessException) { return "en"; }
         }
         internal bool SaveLanguage(string code) { return SavePreference(Path.Combine(root,"language.txt"),code); }
+        string AutoPofPath {get{return Path.Combine(root,"auto-pof16.txt");}}
+        internal bool LoadAutoPof() {
+            try {
+                var file=new FileInfo(AutoPofPath);
+                return file.Exists && file.Length<=8 && File.ReadAllText(file.FullName)=="on";
+            } catch(IOException) {} catch(UnauthorizedAccessException) {}
+            return false;
+        }
+        internal bool SaveAutoPof(bool on) {return SavePreference(AutoPofPath,on?"on":"off");}
         string MapViewPath {get{return Path.Combine(root,"map-view.txt");}}
         internal string ReadMapView() {
             try {

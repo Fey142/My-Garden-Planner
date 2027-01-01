@@ -1,5 +1,6 @@
 * -text
 # Research tables retain empty trailing columns.
+src/Research*.tsv whitespace=cr-at-eol,-blank-at-eol
 Catalog/cultivar-review.tsv whitespace=-blank-at-eol
 Catalog/cultivar-duplicates.tsv whitespace=-blank-at-eol
 *.jpg binary

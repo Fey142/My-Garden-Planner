@@ -76,12 +76,20 @@ namespace Orchard
         internal string[] CultivarNames;
         internal Suggestion SameCultivar;
         internal readonly List<string> RelatedNames=new List<string>();
+        internal readonly List<string> VerifiedIdentityAliases=new List<string>();
         internal void LinkDisplay(Suggestion primary)
         {
             SameCultivar=primary;
             if(primary.Name!=Name)primary.RelatedNames.Add(Name);
             primary.Add(Name);
             foreach(string alias in aliases)primary.Add(alias);
+            foreach(string token in keys)if(!primary.keys.Contains(token))primary.keys.Add(token);
+            primary.Selection |= Selection; primary.Priority = Math.Min(primary.Priority,Priority);
+            if(!String.IsNullOrEmpty(SexSource)) primary.RecordSex(Sex,SexSource);
+            if(Parthenocarpic) primary.RecordParthenocarpy(ParthenocarpySource);
+            primary.MalePollinator |= MalePollinator;
+            if(primary.Shape=="") primary.Shape=Shape;
+            if(primary.GrapeUse=="") { primary.GrapeUse=GrapeUse; primary.GrapeUseSource=GrapeUseSource; }
             foreach(string citation in citations)if(!primary.citations.Contains(citation))primary.citations.Add(citation);
             foreach(string source in sources)if(!primary.sources.Contains(source))primary.sources.Add(source);
         }
@@ -104,7 +112,11 @@ namespace Orchard
         public string DisplayAliases { get {
             if(UserAdded) return Lang.T("User added");
             string labels;
-            return localizedAliases!=null && localizedAliases.TryGetValue(Lang.Code,out labels)?labels:"";
+            if(localizedAliases==null || !localizedAliases.TryGetValue(Lang.Code,out labels)) labels="";
+            var seen=new HashSet<string>{Catalog.Fold(DisplayName)};
+            return String.Join(" · ",labels.Split(new[]{" · "},StringSplitOptions.RemoveEmptyEntries)
+                .Concat(RelatedNames).Concat(VerifiedIdentityAliases)
+                .Where(a=>!String.IsNullOrWhiteSpace(a) && seen.Add(Catalog.Fold(a))));
         } }
         public void SetDisplayAliases(string language,string names)
         {
@@ -818,6 +830,145 @@ namespace Orchard
                 new[]{"Apple","Grafenštajnc","Gravenstein"},
                 new[]{"Apple","Koksova oranžna reneta","Cox's Orange Pippin"},
                 new[]{"Pear","Boskova steklenka","Beurre Bosc"},
+                // Verified final cultivar-identity audit, 2027-01-02; source keys retained.
+                new[]{"Pear","Avranška","avranška"},
+                new[]{"Pear","Rjavka","rjavka"},
+                new[]{"Pear","Vinska moštnica","vinska moštnica"},
+                new[]{"Pear","Zimska dekanka","zimska dekanka"},
+                new[]{"Apple","Carjevič","Rdeči mašancgar"},
+                new[]{"Apple","Jonatan","Jonathan"},
+                new[]{"Apple","Kanadska reneta","Kanadka"},
+                new[]{"Apple","Renoirciv","Rene"},
+                new[]{"Apple","UEB 32642","Opal"},
+                new[]{"Pear","Kleržo","clairgeau"},
+                new[]{"Pear","Hardijeva","Gellertovka"},
+                new[]{"Pear","Hardijeva","Hardyjeva maslenka"},
+                new[]{"Pear","Hardijeva","gellertova maslenka"},
+                new[]{"Pear","Klapova","Klappovka"},
+                new[]{"Pear","Klapova","klapovka"},
+                new[]{"Pear","Pastorjeva","Pastorjevka"},
+                new[]{"Pear","Pastorjeva","pastorovka"},
+                new[]{"Pear","Boskova steklenka","Boskovka"},
+                new[]{"Pear","Lukasova","Alexander Lucas"},
+                new[]{"Pear","Lukasova","Aleksander Lukas"},
+                new[]{"Pear","Viljamovka","williamovka"},
+                new[]{"Pomegranate","Barski Slatki","Slatki barski"},
+                new[]{"Pomegranate","Sladun","Crveni sladun"},
+                new[]{"Pomegranate","Sladun","Hercegovački sladun"},
+                new[]{"Pomegranate","Karaderviš","Crni zuban"},
+                new[]{"Pomegranate","Afganski","Russian 26"},
+                new[]{"Date","Sayer","Shamran"},
+                new[]{"Cherry","Napoleonova","Napoleon"},
+                new[]{"Cherry","Napoleonova","Royal Ann"},
+                new[]{"Lime","Key Lime","West Indian"},
+                new[]{"Lime","Persian","Persian Lime"},
+                new[]{"Hazelnut","Gunslebener Zellernuss","Gunslebenska"},
+                new[]{"Hazelnut","Gunslebener Zellernuss","Gunslebenski zellerski"},
+                new[]{"Hazelnut","Fercoril-Corabel","Fercoril"},
+                new[]{"Hazelnut","Unito 119","Križanec št. 119"},
+                new[]{"Cherry","Kordia","Techlovicka II"},
+                new[]{"Cherry","Denisenova rumena","Donissens Gelbe Knorpelkirsche"},
+                new[]{"Plum","Zelena renkloda","Reine Claude Dorée"},
+                new[]{"Plum","Zelena renkloda","Reine Claude Verte"},
+                new[]{"Plum","Wangenheims Fruhzwetsche","Wangenheims Frühzwetschge"},
+                new[]{"Plum","Kirke","Kirke's Blue"},
+                new[]{"Plum","Bühlska rana češplja","Bühler Frühzwetschge"},
+                new[]{"Plum","Bühlska rana češplja","Quetsche de Buhl"},
+                new[]{"Plum","Victoria","Viktorija"},
+                new[]{"Apple","Ananasova reneta","Ananasrenette"},
+                new[]{"Apple","Londonski peping","London Pippin"},
+                new[]{"Apple","Polka","Trajan"},
+                new[]{"Apple","Telamon","Waltz"},
+                new[]{"Apple","Boskopski kosmač","Belle de Boskoop"},
+                new[]{"Apple","Boskopski kosmač","Schone van Boskoop"},
+                new[]{"Pear","Beurré d'Anjou","Anjou"},
+                new[]{"Apple","Cellini","Čellini"},
+                new[]{"Apple","Ribston Pippin","ribstonov peping"},
+                new[]{"Pear","Beurré d'Hardenpont","Hardenpontova maslenka"},
+                new[]{"Pear","Josephine de Malines","Josephine von Mecheln"},
+                new[]{"Pear","Josephine de Malines","Josipina Mechelnska"},
+                new[]{"Pear","Nouveau Poiteau","poiteau"},
+                new[]{"Pear","Winter Nelis","zimska nelisovka"},
+                new[]{"Pear","Winter Nelis","nelisovka"},
+                new[]{"Pear","Magdalenka","zelena Magdalenka"},
+                new[]{"Pear","komtesa pariška","parižanka"},
+                new[]{"Pear","Le Lectier","Lektierovka"},
+                new[]{"Pear","Napoleonova maslenka","napoleonovka"},
+                new[]{"Pear","Dielova maslenka","dielovka"},
+                new[]{"Pear","Salzburška","Salcburška"},
+                new[]{"Pear","Salzburška","solnograška"},
+                new[]{"Apple","Baumanova reneta","Baumannova reneta"},
+                new[]{"Apple","Blenheim Orange","Blenheimska reneta"},
+                new[]{"Apple","Blenheim Orange","Blenheimska zlata reneta"},
+                new[]{"Apple","Blenheim Orange","Goldrenette von Blenheim"},
+                new[]{"Apple","Aderslebenski kalvil","Adersleberski kalvil"},
+                new[]{"Apple","Transparente de Croncels","Krončelsko jabolko"},
+                new[]{"Apple","Grafenštajnc","Grafensteinc"},
+                new[]{"Apple","Grafenštajnc","Grafenšteinc"},
+                new[]{"Apple","Grafenštajnc","grafenšteinec"},
+                new[]{"Apple","Grafenštajnc","gravensteinsko jabolko"},
+                new[]{"Apple","Koksova oranžna reneta","Coxova oranževka"},
+                new[]{"Apple","Koksova oranžna reneta","Koksova oranževka"},
+                new[]{"Fig","Panachée","Panasce"},
+                new[]{"Apple","Rosa del Caldaro","Rosa Mantovana"},
+                new[]{"Apple","Zuccalmaglio reneta","Von Zuccalmaglios Renette"},
+                new[]{"Apple","Landsberger Renette","Landsberška reneta"},
+                new[]{"Peach","bela Magdalena","Madeleine Blanche"},
+                new[]{"Orange","Macetera","Blanca Macetera"},
+                new[]{"Apple","Jakob lebel","Jakob Lebel"},
+                new[]{"Apple","Prinčevo jabolko","prinčevo jabolko"},
+                new[]{"Pear","Anžulemka","angoulemka"},
+                new[]{"Pear","Anžulemka","anžulemka"},
+                new[]{"Pear","Olivier de Serres","olivier des serres"},
+                new[]{"Apple","Rumeni Richard","Rumeni Rihard"},
+                new[]{"Apple","Štajerski mošancelj","štajerski mašancgar"},
+                new[]{"Pear","Društvenka","društvena dekanka"},
+                new[]{"Pear","Društvenka","društvenka"},
+                new[]{"Pear","Merodova maslenka","Doppelte Philippsbirne"},
+                new[]{"Apple","Angleška špitalska reneta","angleška bolniška reneta"},
+                new[]{"Lemon","Continella","Continella L.A.C."},
+                new[]{"Gooseberry","Bela triumf","Bela triumph"},
+                new[]{"Red currant","Honghton castle","Houghton Castle"},
+                new[]{"Red currant","Fayov rodovitni","Faysov novi rdeči"},
+                new[]{"Red currant","Rdeči versaillski ribez","Versaillaise rouge"},
+                new[]{"Apple","koks pomona","Cox pomona"},
+                new[]{"Apple","Kludijevo jesensko jabolko","Kludijev jesenski kalvil"},
+                new[]{"Apple","kraljevo jabolko","Queen"},
+                new[]{"Apple","Mankovo jabolko","Manks Codlin"},
+                new[]{"Apple","škrlatasti kuzinot","škrlatni kuzinot"},
+                new[]{"Pear","Blumenbachova maslenka","blumenbachovka"},
+                new[]{"Pear","olivierka","Olivijerka"},
+                new[]{"Pear","charneuska","Köstliche von Charneux"},
+                new[]{"Pear","charneuska","šarnajska"},
+                new[]{"Apple","Charlamovsky","Charlamowsky"},
+                new[]{"Apple","Charlamovsky","Charlomovsky"},
+                new[]{"Apple","Charlamovsky","Duchess of Oldenburg"},
+                new[]{"White currant","Beli hollandski ribez","Holandski beli"},
+                new[]{"Red currant","Rdeči hollandski ribez","Veliki rdeči holandski"},
+                new[]{"Gooseberry","Rdeča triumf","Rdeča triumph"},
+                new[]{"Gooseberry","Rdeča triumf","Whinham’s Industry"},
+                new[]{"Apple","Lanes princ Albert","Lane's Prince Albert"},
+                new[]{"Cherry","Waterloo","Seabright"},
+                new[]{"Cornelian cherry","Łukianowskij","Lukyanovsky"},
+                new[]{"Blueberry","Elliott","Elliot"},
+                new[]{"Apple","Pisani kardinal","Kardinal"},
+                new[]{"Apple","Kaselska reneta","Große Kasseler Renette"},
+                new[]{"Apple","Kaselska reneta","kaselska reneta"},
+                new[]{"Apple","Kaselska reneta","Velika kaselska reneta"},
+                new[]{"Apple","Bojkovo jabolko","Boikovo jabolko"},
+                new[]{"Apple","Damasonski kosmač","Damasonov kosmač"},
+                new[]{"Apple","Zeleni štetinec","Grüner Stettiner"},
+                new[]{"Apple","beli astrahan","Beli astrakan"},
+                new[]{"Apple","beli astrahan","Vit Astrakan"},
+                new[]{"Apple","Rdeči astrahan","rdeči astrahan"},
+                new[]{"Apple","Rdeči astrahan","Rdeči astrakan"},
+                new[]{"Apple","Rdeči astrahan","Red Astrachan"},
+                new[]{"Apple","Beli zimski kalvil","beli zimski kalvil"},
+                new[]{"Apple","Beli zimski kalvil","Calvilla Bianca"},
+                new[]{"Apple","Beli zimski kalvil","Calville Blanc d'Hiver"},
+                new[]{"Apple","Zlata parmena","zimska zlata parmena"},
+                new[]{"Apple","Zlata parmena","zlata parmena"},
+                new[]{"Walnut","Parisienne","Pariški oreh"},
                 // Ochmian et al. (2016): full cultivar in methods, abbreviated name in tables.
                 new[]{"Cornelian cherry","Schönbrunner Gourmet Dirndl","Schönbrunner"}}) {
                 List<Suggestion> rows;
@@ -836,25 +987,194 @@ namespace Orchard
                         old.LinkDisplay(primary.SameCultivar??primary);
                 }
             }
+            // Evidence-backed names from the final identity audit. Never treat a comparator
+            // in a patent as its denomination, and never remap a competing catalog identity.
+            foreach(var alias in new[]{
+                new[]{"Raspberry","Clarita","BT RASTWO","RASP_CLARITA_PAT","Diego Ioriatti, Plant named BT RASTWO, USPP33447 (2021) · https://patents.justia.com/patent/PP33447"},
+                new[]{"Raspberry","Amira","BP1","RASP_BP1_PAT","Maria Maddalena Grisenti, Variety of Rubus plant named BP1, USPP22459 (2012) · https://patents.google.com/patent/USPP22459P3/en"},
+                new[]{"Raspberry","Himbo Top","Rafzaqu","RAFZAQU-USPP19512","Peter Hauenstein, US plant patent, Raspberry plant named Rafzaqu · https://patents.google.com/patent/USPP19512P3/en"},
+                new[]{"Blueberry","Megas Blue","OBF0604","BB175_MEG","Canadian Food Inspection Agency, Canadian plant breeders rights report OBF0604 (MegasBlue) (2019/2023) · https://active.inspection.gc.ca/english/plaveg/pbrpov/cropreport/bl/app00009564e.shtml"},
+                new[]{"Lemon","Lemox","C3869","LEMOX_PP17520","Reforgiato Recupero, Russo, Recupero; USPTO, Yellow Star Seedless, USPP17520 (2007) · https://patents.justia.com/patent/PP17520"},
+                new[]{"Lemon","Lemox","Yellow Star Seedless","LEMOX_PP17520","Reforgiato Recupero, Russo, Recupero; USPTO, Yellow Star Seedless, USPP17520 (2007) · https://patents.justia.com/patent/PP17520"},
+                new[]{"Mulberry","Bal Dut","Arapgir Beyazı","M097-TTSM-2023-DUT","Türkiye Tarım ve Orman Bakanlığı, TTSM, 2023 fruit registration committee report: Arapgir Beyazı and İstanbul Dutu (2023) · https://www.tarimorman.gov.tr/BUGEM/TTSM/Belgeler/Yay%C4%B1nlar/Tescil%20Raporlar%C4%B1/2023/Meyve%20ve%20Asma%20T%C3%BCrleri/Meyve%20%20Tescil%20Raporu%202023%202.pdf#page=20"},
+                new[]{"Mulberry","KAEM Beyazı","İstanbul Dutu","M097-TTSM-2023-DUT","Türkiye Tarım ve Orman Bakanlığı, TTSM, 2023 fruit registration committee report: Arapgir Beyazı and İstanbul Dutu (2023) · https://www.tarimorman.gov.tr/BUGEM/TTSM/Belgeler/Yay%C4%B1nlar/Tescil%20Raporlar%C4%B1/2023/Meyve%20ve%20Asma%20T%C3%BCrleri/Meyve%20%20Tescil%20Raporu%202023%202.pdf#page=20"},
+                new[]{"Apricot","Pišeška marelica","Pišečka","MKGP-PRP-PISESKA","MKGP / cultivar maintainers and research institutions, PRP Slovenia 2007–2013, Annex 9; local and traditional cultivars (PRP 2007–2013) · https://www.gov.si/assets/ministrstva/MKGP/PROJEKTI/SKUPNA-KMETIJSKA-POLITIKA/PRP-2007-2013/Programski-dokumenti-in-spremembe/3-sprememba/Priloga_9_PRP_2007_-_2013_K.pdf"},
+                new[]{"Sour cherry","Anglaise hâtive","May Duke","SOUR_HEDRICK","U. P. Hedrick, New York State Agricultural Experiment Station, The Cherries of New York (1915) · https://www.gutenberg.org/cache/epub/46327/pg46327-images.html"},
+                new[]{"Raspberry","Zeva","Zeva Remontante","RASP_ZEVA_GRIN","USDA-ARS NCGR, GRIN PI553472, Zeva Remontante (1963 introduction) · https://npgsweb.ars-grin.gov/gringlobal/accessiondetail?id=1448444"},
+                new[]{"Raspberry","Zeva","Zeva Herbsternte","RASP_ZEVA_GRIN","USDA-ARS NCGR, GRIN PI553472, Zeva Remontante (1963 introduction) · https://npgsweb.ars-grin.gov/gringlobal/accessiondetail?id=1448444"},
+                new[]{"Blackberry","Oregon Thornless","Evergreen Thornless","BLACK_OREGON_GRIN","USDA-ARS NCGR, Evergreen Thornless (Oregon) PI553651 () · https://npgsweb.ars-grin.gov/gringlobal/accessiondetail?id=1448623"},
+                new[]{"Blackberry","Oregon Thornless","Thornless Evergreen","BLACK_OREGON_GRIN","USDA-ARS NCGR, Evergreen Thornless (Oregon) PI553651 () · https://npgsweb.ars-grin.gov/gringlobal/accessiondetail?id=1448623"},
+                new[]{"Table grape","Ranina","Bouvier","M097-RUSJAN2013-SI-GRAPE","Denis Rusjan, University of Ljubljana, Genetic and Phenotypic Diversity and Relations Between Grapevine Varieties: Slovenian Germplasm (2013) · https://doi.org/10.5772/51773"},
+                new[]{"Apple","Rubinette","Rafzubin","M097-EU2023-2429-APPLE","European Commission, Official Journal of the European Union, Commission Delegated Regulation (EU) 2023/2429: marketing standards for apples, consolidated 4 October 2025 (2023/2025) · https://eur-lex.europa.eu/eli/reg_del/2023/2429/2025-10-04/eng"},
+                new[]{"Table grape","Zeleni sauvignon","Sauvignonasse","M097-SI-APPENDIX2","Republika Slovenija, Pravno-informacijski sistem Republike Slovenije (PISRS), Priloga 2: Sorte vinske trte, ki se smejo saditi v posameznih vinorodnih okoliših, in njihovi sinonimi (Appendix 2) · https://pisrs.si/api/datoteke/integracije/358406863"},
+                new[]{"Table grape","Bicane","Napoléon","M097-EU2789-1999-TABLE","European Commission, Commission Regulation (EC) No 2789/1999, marketing standard for table grapes, consolidated 1 June 2001 (1999/2001) · https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX%3A01999R2789-20010601#page=8"},
+                new[]{"Pear","Pera Spadona di Cesena","Scipiona","M097-ER2022-SCIPIONA","Regione Emilia-Romagna, Bollettino Ufficiale n337, determinazione 20459/2022, allegato24 SCIPIONA RER V057 (2022) · https://bur.regione.emilia-romagna.it/area-bollettini/bollettini-in-lavorazione/n-337-del-10-11-2022-parte-seconda.2022-11-09.6853529155/bollettino_view/%2B%2Bwidget%2B%2Bform.widgets.pdf_firmato/%40%40download#page=159"},
+                new[]{"Goji","Big Lifeberry","SMNDBL","M369_BIG_PP31084","Timothy D. Wood / USPTO / Spring Meadow Nursery, Lycium plant named SMNLBBB, USPP31084P2 (2019) · https://patents.google.com/patent/USPP31084P2/en"},
+                new[]{"Lime","Inerme","Sans épine","LIME_UNECE2024","United Nations Economic Commission for Europe, UNECE citrus fruit variety list ECE/CTCS/WP.7/2024/8 (official meeting document) (2024) · https://unece.org/sites/default/files/2024-09/ECE_CTCS_WP.7_2024_08R.pdf#page=6"},
+                new[]{"Lime","Newell","Newell’s Thornless Key","LIME_UNECE2024","United Nations Economic Commission for Europe, UNECE citrus fruit variety list ECE/CTCS/WP.7/2024/8 (official meeting document) (2024) · https://unece.org/sites/default/files/2024-09/ECE_CTCS_WP.7_2024_08R.pdf#page=6"},
+                new[]{"Lime","Yung","Mexican Thornless","LIME_UNECE2024","United Nations Economic Commission for Europe, UNECE citrus fruit variety list ECE/CTCS/WP.7/2024/8 (official meeting document) (2024) · https://unece.org/sites/default/files/2024-09/ECE_CTCS_WP.7_2024_08R.pdf#page=6"},
+                new[]{"Lime","Yung","Spineless Mexican","LIME_UNECE2024","United Nations Economic Commission for Europe, UNECE citrus fruit variety list ECE/CTCS/WP.7/2024/8 (official meeting document) (2024) · https://unece.org/sites/default/files/2024-09/ECE_CTCS_WP.7_2024_08R.pdf#page=6"},
+                new[]{"Lime","Yung","Thornless Mexican","LIME_UNECE2024","United Nations Economic Commission for Europe, UNECE citrus fruit variety list ECE/CTCS/WP.7/2024/8 (official meeting document) (2024) · https://unece.org/sites/default/files/2024-09/ECE_CTCS_WP.7_2024_08R.pdf#page=6"},
+                new[]{"Plum","Malling Elizabeth","p7-38","CPVO_MALLING2020_R405","CPVO, Official Gazette of the Community Plant Variety Office issue 3/2020 (2020-06-15) · https://cpvo.europa.eu/sites/default/files/documents/gazette202003.pdf#page=63"},
+                new[]{"Plum","Malling Elizabeth","Malling Early","CPVO_MALLING2020_R405","CPVO, Official Gazette of the Community Plant Variety Office issue 3/2020 (2020-06-15) · https://cpvo.europa.eu/sites/default/files/documents/gazette202003.pdf#page=63"},
+                new[]{"Cornelian cherry","Łukianowskij","Lukianivskyi","UKR_REGISTER2018_R438","Ukrainian competent authority, State Register of Plant Varieties Suitable for Dissemination in Ukraine, 2018 (2018) · https://www.rivneprod.gov.ua/wp-content/uploads/2019/05/Derzhavnyj-reyestr-sortiv-roslyn-prydatnyh-dlya-poshyrennya-v-Ukrayini-na-2018-rik.pdf#page=394"},
+                new[]{"Chestnut","Bouche rouge","Marron de Vesseaux","CAES_CHESTNUT2022_R455","Sandra L. Anagnostakis, Connecticut Agricultural Experiment Station, Named chestnut cultivars 2022 (2022) · https://portal.ct.gov/-/media/CAES/DOCUMENTS/Biographies/Anagnostakis/CULTIVARS-OF-CHESTNUT.pdf?la=en"},
+                new[]{"Chestnut","Marron de Lyon","Dorée de Lyon","CAES_CHESTNUT2022_R455","Sandra L. Anagnostakis, Connecticut Agricultural Experiment Station, Named chestnut cultivars 2022 (2022) · https://portal.ct.gov/-/media/CAES/DOCUMENTS/Biographies/Anagnostakis/CULTIVARS-OF-CHESTNUT.pdf?la=en"},
+                new[]{"Strawberry","Klodia","CIVH725","USPP35594_R470","Michelangelo Leis; USPTO, Strawberry plant named CIVH725, U.S. plant patent PP35594 (2024) · https://patents.justia.com/patent/PP35594"},
+                new[]{"Strawberry","Tardive de Léopold","Späte aus Leopoldshall","BSA_STRAW2020_R471","Bundessortenamt, Germany, Gesamtliste der Obstsorten Erdbeere, Oktober 2020 (2020) · https://www.bundessortenamt.de/bsa/media/Files/Obstliste/GLO_EDB_215.pdf"},
+                new[]{"Peach","Extreme 436","PRO436","EROCM2021_PRO436_R475","Regione Emilia-Romagna, OCM stone-fruit variety exceptions list 2021 (2021) · https://bur.regione.emilia-romagna.it/area-bollettini/bollettini-in-lavorazione/n-22-del-28-01-2021-parte-seconda.2021-01-27.0660767364/reg-ue-n-1308-2013-regolamenti-ue-nn-2017-891-e-2017-892-approvazione-ai-sensi-della-delibera-di-giunta-regionale-n-132-2019-degli-elenchi-annuali-delle-varieta-di-drupacee-e-pomacee-utilizzabili-in-deroga-alla-certificazione-nazionale-volontaria-per-la/elenco-varieta-drupacee-in-der.2021-01-27.1611752109#page=3"},
+                new[]{"Mandarin","IVIA TRI-703","Aitana","MAN_MAPA2019_APPROVED","Ministerio de Agricultura, Pesca y Alimentación, Boletín del Registro de Variedades Protegidas 4/2019 (2019) · https://www.mapa.gob.es/ministerio/pags/Biblioteca/Revistas/pdf_RVP/BOL-RVProtegidas-4-2019.pdf#page=10"},
+                new[]{"Mandarin","IVIA TRI-705","Altea","MAN_MAPA2019_APPROVED","Ministerio de Agricultura, Pesca y Alimentación, Boletín del Registro de Variedades Protegidas 4/2019 (2019) · https://www.mapa.gob.es/ministerio/pags/Biblioteca/Revistas/pdf_RVP/BOL-RVProtegidas-4-2019.pdf#page=10"},
+                new[]{"Mandarin","IVIA TRI-707","Vera","MAN_MAPA2019_APPROVED","Ministerio de Agricultura, Pesca y Alimentación, Boletín del Registro de Variedades Protegidas 4/2019 (2019) · https://www.mapa.gob.es/ministerio/pags/Biblioteca/Revistas/pdf_RVP/BOL-RVProtegidas-4-2019.pdf#page=10"},
+                new[]{"Mandarin","IVIA TRI-752","Tardana","MAN_MAPA2021_TARDANA","Ministerio de Agricultura, Pesca y Alimentación, Boletín del Registro de Variedades Protegidas 5/2021 (2021) · https://www.mapa.gob.es/ministerio/pags/Biblioteca/Revistas/pdf_RVP/RVP-5-2021.pdf#page=10"},
+                new[]{"Mandarin","Clemenrubí","PRI 23","MAN_UNECE2024","UNECE, UNECE citrus fruit variety list ECE/CTCS/WP.7/GE.1/2024/6 (2024) · https://unece.org/sites/default/files/2024-03/ECE_CTCS_WP.7_GE.1_2024_06E.pdf#page=16"},
+                new[]{"Mandarin","Clemenrubí","AVASA PRI 23","MAN_UNECE2024","UNECE, UNECE citrus fruit variety list ECE/CTCS/WP.7/GE.1/2024/6 (2024) · https://unece.org/sites/default/files/2024-03/ECE_CTCS_WP.7_GE.1_2024_06E.pdf#page=16"},
+                new[]{"Mandarin","Nules","Clemenules","MAN_UNECE2024","UNECE, UNECE citrus fruit variety list ECE/CTCS/WP.7/GE.1/2024/6 (2024) · https://unece.org/sites/default/files/2024-03/ECE_CTCS_WP.7_GE.1_2024_06E.pdf#page=16"},
+                new[]{"Mandarin","Algerian","Fina","MAN_UNECE2024","UNECE, UNECE citrus fruit variety list ECE/CTCS/WP.7/GE.1/2024/6 (2024) · https://unece.org/sites/default/files/2024-03/ECE_CTCS_WP.7_GE.1_2024_06E.pdf#page=16"},
+                new[]{"Mandarin","Ueno","Ueno Wase","M197_UENO","Japan MAFF, Ueno Wase registration 915 (上野早生) (1985 registration) · https://www.hinshu2.maff.go.jp/vips/cmm/apCMM112.aspx?LANGUAGE=Japanese&TOUROKU_NO=915"},
+                new[]{"Elderberry","Black Lace","Eva","ELD_EVA2005","Horticulture Research International, East Malling, Sambucus plant named Eva USPP15575 (2005) · https://patents.google.com/patent/USPP15575P2/en"},
+                new[]{"Elderberry","Black Lace","595-35","ELD_EVA2005","Horticulture Research International, East Malling, Sambucus plant named Eva USPP15575 (2005) · https://patents.google.com/patent/USPP15575P2/en"},
+                new[]{"Avocado","Carmen","Mendez No. 1","USPP11173_CARMEN","Carlos Mendez Vega, US patent, Avocado tree named Mendez No. 1 (2000) · https://patents.google.com/patent/USPP11173P/en"},
+                new[]{"Avocado","Carmen","Carmen Hass","USPP11173_CARMEN","Carlos Mendez Vega, US patent, Avocado tree named Mendez No. 1 (2000) · https://patents.google.com/patent/USPP11173P/en"},
+                new[]{"Pomegranate","Šerbetlija","Šerbetaš","FBIH_POM_REGISTER","Federal Institute of Agriculture, Consolidated approved fruit cultivar list, Federation of Bosnia and Herzegovina (Consolidated official list) · https://faz.ba/wp-content/uploads/2023/03/Sortna-lista-FBiH.pdf#page=149"},
+                new[]{"Guava","Cortibel Lisa Grande","LG","INCAPER2024GUAVA","Incaper; Espírito Santo, Brazil, Tecnologias para produção de goiaba, 2ª edição; capítulo 3: Melhoramento Genético, Botânica e Variedades de Goiabeira (2024) · https://biblioteca.incaper.es.gov.br/digital/bitstream/item/4971/1/Livro-tecnologias-producao-goiaba-2a-edicao-2024-Incaper.pdf"},
+                new[]{"Jambolan","CISH J-42","IC0587714","P602J","A.K. Singh, Anju Bajpai, H. Ravishankar, ICAR-CISH, Seedless jamun fruits (2014) · https://epubs.icar.org.in/index.php/IndHort/article/download/90098/36783/231207#page=1"},
+                new[]{"Jambolan","CISH J-42","INGR11024","P602J","A.K. Singh, Anju Bajpai, H. Ravishankar, ICAR-CISH, Seedless jamun fruits (2014) · https://epubs.icar.org.in/index.php/IndHort/article/download/90098/36783/231207#page=1"},
+                new[]{"Longan","Diamond River","Petch Sakorn","LONG_UF2026","University of Florida IFAS, Longan Growing in the Florida Home Landscape MG049 (2026) · https://ask.ifas.ufl.edu/publication/MG049/pdf#page=8"},
+                new[]{"Lychee","Wai Chee","Kim Cheng","LYC_FAO2002","C. M. Menzel / FAO, Lychee production in the Asia-Pacific region, Chapter 4 (2002) · https://www.fao.org/4/AC681E/ac681e06.htm"},
+                new[]{"Raspberry","Rubaca","Niniane","LOCAL-2010-P63","Strokovna skupina za sadjarstvo, Sadni izbor za Slovenijo 2010 (2010) · "},
+                new[]{"Strawberry tree","Bocarm","Mercurius","ARB_BOCARM_PBR","Plantipp, representative of breeder Wandrille de Thomassin, Mercurius ('Bocarm') EU 67455 (undated) · https://plantipp.eu/uk/varieties/arbutus-unedo-mercurius-bocarmpbr"},
+                new[]{"Avocado","Wurtz","Minicado","AV182_UCR","University of California Riverside, Avocado Variety Collection (n.d.) · https://avocado.ucr.edu/variety-list"},
+                new[]{"Avocado","Wurtz","Littlecado","AV182_UCR","University of California Riverside, Avocado Variety Collection (n.d.) · https://avocado.ucr.edu/variety-list"},
+                new[]{"Saskatoon","Greatberry Aroma","KOJUAAGA","SASK_GREAT_AROMA","Greatberry / Koju, clone propagator, Greatberry Aroma / KOJUAAGA (undated) · https://www.greatberry.de/en/varieties/greatberry-aroma/"},
+                new[]{"Pistachio","Napoletana","Bianca","IT72-528","CREA / Carlo Fideghelli (coord.), Atlante dei fruttiferi autoctoni italiani III – Napoletana (2017) · https://www.crea.gov.it/documents/70419/0/VOLUME_3%2B%281%29fruttiferi.pdf/bd035a9a-134b-358c-d579-f2f3325df216?download=true&t=1602505032824&version=1.0#page=528"},
+                new[]{"Peach","Royal Glory","Zaifer","PC128_ROY","Royal Horticultural Society, Royal Glory Zaifer (Online) · https://www.rhs.org.uk/plants/524675/prunus-persica-var-persica-royal-glory-zaifer-f/details"},
+                new[]{"Hazelnut","Merveille de Bollwiller","Hall's Giant","HZ102_SI115","National expert group, Sadni izbor za Slovenijo 2026 (2026) · "},
+                new[]{"Hazelnut","Merveille de Bollwiller","Hallesche Riesen","HZ102_SI115","National expert group, Sadni izbor za Slovenijo 2026 (2026) · "},
+                new[]{"Hazelnut","Merveille de Bollwiller","Wunder aus Bollwiller","HZ102_SI115","National expert group, Sadni izbor za Slovenijo 2026 (2026) · "},
+                new[]{"Hazelnut","Merveille de Bollwiller","Halska leska","HZ102_SI115","National expert group, Sadni izbor za Slovenijo 2026 (2026) · "},
+                new[]{"Strawberry","Onebor","Marmolada","LOCAL-2010-P59","Strokovna skupina za sadjarstvo, Slovenija, Sadni izbor za Slovenijo 2010 (2010) · https://sadjarstvo.javnesluzbe.si/wp-content/uploads/2018/12/Sadni-izbor-za-Slovenijo-2010.pdf#page=59"},
+                new[]{"Nectarine","Supercrimson","Zairupe","LOCAL-2010-P42","Strokovna skupina za sadjarstvo, Sadni izbor za Slovenijo 2010 (2010) · https://sadjarstvo.javnesluzbe.si/wp-content/uploads/2018/12/Sadni-izbor-za-Slovenijo-2010.pdf#page=42"},
+                new[]{"Cherry plum","Desertnaya","Nikitskaya Krasnaya 804","CP88_desertnaya_nikitskaya_krasnaya_804_konservnaya_804_desertnaya_konservnaya","VNIISPK; named originator profiles, Алыча — Десертная (undated) · https://vniispk.ru/varieties/desertnaya-nikitskaya-krasnaya-804-konservnaya-804-desertnaya-konservnaya"},
+                new[]{"Cherry plum","Desertnaya","Konservnaya 804","CP88_desertnaya_nikitskaya_krasnaya_804_konservnaya_804_desertnaya_konservnaya","VNIISPK; named originator profiles, Алыча — Десертная (undated) · https://vniispk.ru/varieties/desertnaya-nikitskaya-krasnaya-804-konservnaya-804-desertnaya-konservnaya"},
+                new[]{"Cherry plum","Desertnaya","Desertnaya Konservnaya","CP88_desertnaya_nikitskaya_krasnaya_804_konservnaya_804_desertnaya_konservnaya","VNIISPK; named originator profiles, Алыча — Десертная (undated) · https://vniispk.ru/varieties/desertnaya-nikitskaya-krasnaya-804-konservnaya-804-desertnaya-konservnaya"},
+                new[]{"Cherry plum","Iyulskaya Roza","Iyunskaia Roza","CP87_iulskaya_roza_iunskaya_roza_kometa_rannyaya","VNIISPK, Russian Research Institute of Fruit Crop Breeding; named originator profiles, Алыча — Июльская Роза (undated) · https://vniispk.ru/varieties/iulskaya-roza-iunskaya-roza-kometa-rannyaya"},
+                new[]{"Cherry plum","Iyulskaya Roza","Kometa Rannyaya","CP87_iulskaya_roza_iunskaya_roza_kometa_rannyaya","VNIISPK, Russian Research Institute of Fruit Crop Breeding; named originator profiles, Алыча — Июльская Роза (undated) · https://vniispk.ru/varieties/iulskaya-roza-iunskaya-roza-kometa-rannyaya"},
+                new[]{"Cherry","Ferprime","Primulat","LOCAL-2010-P45","Strokovna skupina za sadjarstvo, Sadni izbor za Slovenijo 2010 (2010) · "},
+                new[]{"Cherry","Kordia","Attika","CH80_BC","BC Fruit Growers Association, Cherry Varieties, BC Tree Fruit Production Guide (2026) · https://www.bctfpg.ca/varieties/cherry-varieties/"},
+                new[]{"Cherry","Kordia","Attica","CH80_BC","BC Fruit Growers Association, Cherry Varieties, BC Tree Fruit Production Guide (2026) · https://www.bctfpg.ca/varieties/cherry-varieties/"},
+                new[]{"Cherry","Magar","Garnet","LOCAL-2018-P74","Strokovna skupina za sadjarstvo, Sadni izbor za Slovenijo 2018 (2018) · "},
+                new[]{"Olive","Cipressino","Frangivento","OL92_CI","Perri, Zelasco et al., CREA Rende, Il germoplasma olivicolo del campo collezione del CREA – Frangivento, synonym Cipressino (2022) · https://www.crea.gov.it/documents/70419/0/Il%2Bgermoplasma%2Bolivicolo%2Bdel%2BCampo%2BCollezione%2Bdel%2BCREA%2B%281%29.pdf/6e9a7bb6-cc6d-a35a-e954-7272d1f3317c?download=true&t=1664883198882&version=1.0#page=155"},
+                new[]{"Table grape","Black Magic","Kodrjanka","VCR65-27","Vivai Cooperativi Rauscedo (Italian commercial cultivation guide), VCR Catalogue général des variétés et des clones à raisin de table – Black Magic (2021) · https://vivairauscedo.com/contributi/download/catalogo-fr-2021.pdf#page=27"},
+                new[]{"Table grape","Black Magic","Codreanca","VCR65-27","Vivai Cooperativi Rauscedo (Italian commercial cultivation guide), VCR Catalogue général des variétés et des clones à raisin de table – Black Magic (2021) · https://vivairauscedo.com/contributi/download/catalogo-fr-2021.pdf#page=27"},
+                new[]{"Table grape","Nero d'Avola","Calabrese","VCR67-61","Vivai Cooperativi Rauscedo, commercial cultivar and clonal technical profiles, VCR Catalogo generale 2020 – Nero d'Avola (2020) · https://vivairauscedo.com/contributi/download/catalogo-it-2020.pdf#page=61"},
+                new[]{"Table grape","Pikolit","Piculit","KGZ15-88","Andreja Škvarč, Darja Marc, Davor Mrzlić; KGZS KGZ Nova Gorica / STS Vrhpolje, Stare primorske sorte vinske trte – Pikolit (2015) · https://www.kmetijskizavod-ng.si/mma/stare_primorske_sorte_koncnapdf/2023051108380257/#page=88"},
+                new[]{"Table grape","Pikolit","Picolit","KGZ15-88","Andreja Škvarč, Darja Marc, Davor Mrzlić; KGZS KGZ Nova Gorica / STS Vrhpolje, Stare primorske sorte vinske trte – Pikolit (2015) · https://www.kmetijskizavod-ng.si/mma/stare_primorske_sorte_koncnapdf/2023051108380257/#page=88"},
+                new[]{"Table grape","Pikolit","Piccolit","KGZ15-88","Andreja Škvarč, Darja Marc, Davor Mrzlić; KGZS KGZ Nova Gorica / STS Vrhpolje, Stare primorske sorte vinske trte – Pikolit (2015) · https://www.kmetijskizavod-ng.si/mma/stare_primorske_sorte_koncnapdf/2023051108380257/#page=88"},
+                new[]{"Table grape","Primitivo","Zinfandel","VCR67-146","Vivai Cooperativi Rauscedo, commercial cultivar and clonal technical profiles, VCR Catalogo generale 2020 – Primitivo (2020) · https://vivairauscedo.com/contributi/download/catalogo-it-2020.pdf#page=146"},
+                new[]{"Table grape","Regina","Dattier de Beyrouth","VCR65-31","Vivai Cooperativi Rauscedo (Italian commercial cultivation guide), VCR Catalogue général des variétés et des clones à raisin de table – Regina (2021) · https://vivairauscedo.com/contributi/download/catalogo-fr-2021.pdf#page=31"},
+                new[]{"Table grape","Ribier","Alphonse Lavallée","VCR65-24","Vivai Cooperativi Rauscedo (Italian commercial cultivation guide), VCR Catalogue général des variétés et des clones à raisin de table – Ribier (2021) · https://vivairauscedo.com/contributi/download/catalogo-fr-2021.pdf#page=24"},
+                new[]{"Table grape","Sultanina","Thompson Seedless","VCR65-42","Vivai Cooperativi Rauscedo (Italian commercial cultivation guide), VCR Catalogue général des variétés et des clones à raisin de table – Sultanina (2021) · https://vivairauscedo.com/contributi/download/catalogo-fr-2021.pdf#page=42"},
+                new[]{"Table grape","Sultanina","Kishmish blanc","VCR65-42","Vivai Cooperativi Rauscedo (Italian commercial cultivation guide), VCR Catalogue général des variétés et des clones à raisin de table – Sultanina (2021) · https://vivairauscedo.com/contributi/download/catalogo-fr-2021.pdf#page=42"},
+                new[]{"Table grape","Vitovska grganja","Beli refošk","KGZ15-125","Andreja Škvarč, Darja Marc, Davor Mrzlić; KGZS KGZ Nova Gorica / STS Vrhpolje, Stare primorske sorte vinske trte – Vitovska grganja (2015) · https://www.kmetijskizavod-ng.si/mma/stare_primorske_sorte_koncnapdf/2023051108380257/#page=125"},
+                new[]{"Table grape","Vitovska grganja","Grganja","KGZ15-125","Andreja Škvarč, Darja Marc, Davor Mrzlić; KGZS KGZ Nova Gorica / STS Vrhpolje, Stare primorske sorte vinske trte – Vitovska grganja (2015) · https://www.kmetijskizavod-ng.si/mma/stare_primorske_sorte_koncnapdf/2023051108380257/#page=125"},
+                new[]{"Table grape","Vitovska grganja","Vitouska","KGZ15-125","Andreja Škvarč, Darja Marc, Davor Mrzlić; KGZS KGZ Nova Gorica / STS Vrhpolje, Stare primorske sorte vinske trte – Vitovska grganja (2015) · https://www.kmetijskizavod-ng.si/mma/stare_primorske_sorte_koncnapdf/2023051108380257/#page=125"},
+                new[]{"Apple","BAY 3484","Baya Marisa","AP111_BAY","Bayerisches Obstzentrum original breeder, Baya Marisa, Bay3484 (Online) · https://www.bayoz.de/en/obstsorten/apfel-baya-marisa/"},
+                new[]{"Goji","No. 1 Lifeberry","KOJULBN","koju-lifeberry-no1","Kordes Jungpflanzen, No. 1 Lifeberry (KOJULBN) · https://www.koju.de/en/LYCIUM-barbarum-No.1-Lifeberry-KOJULBN/2056.1"},
+                new[]{"Red currant","Fayov rodovitni","Fay's New Red","currant-fay-burpee1883","Burpee's farm annual (1883), historical catalogue · https://www.flickr.com/photos/internetarchivebookimages/20323322109/"},
+                new[]{"Red currant","Fayov rodovitni","Fay's Prolific","currant-fay-burpee1883","Burpee's farm annual (1883), historical catalogue · https://www.flickr.com/photos/internetarchivebookimages/20323322109/"},
+                new[]{"Cherry","Thurn Taxis","Schneiderova","UKZUZ2019-SCHNEIDEROVA","ÚKZÚZ Czech Central Institute for Supervising and Testing in Agriculture, Věstník 3/2019 · https://ukzuz.gov.cz/public/portal/ukzuz/en/-a14379---6orbyVWV/vestnik-3-2019"},
+                new[]{"Apple","Delorina","Harmonie","DELBARD-HARMONIE","Georges Delbard breeder/producer, Harmonie (Delorina) cultivar page; BSA 2020 confirms denomination · https://www.georgesdelbard.com/product/pommier-harmonie"},
+                new[]{"Nectarine","Boreal","T 333-31","IRTA2021-NECTARINE-LATE","IRTA Setmana Fructícola 2021, trial cultivar descriptions · https://transferencia.irta.cat/wp-content/uploads/2021/10/CAT_setmana-fructi%CC%81cola-2021_baix.pdf#page=30"},
+                new[]{"Nectarine","Kinolea","4052-15","IRTA2021-NECTARINE-LATE","IRTA Setmana Fructícola 2021, trial cultivar descriptions · https://transferencia.irta.cat/wp-content/uploads/2021/10/CAT_setmana-fructi%CC%81cola-2021_baix.pdf#page=30"},
+                new[]{"Nectarine","Esmeralda","NJ 1055-10","IRTA2021-NECTARINE-LATE","IRTA Setmana Fructícola 2021, trial cultivar descriptions · https://transferencia.irta.cat/wp-content/uploads/2021/10/CAT_setmana-fructi%CC%81cola-2021_baix.pdf#page=30"},
+                new[]{"Nectarine","Atanais","5661-26","PSB2025-CATALOG-NECTARINE","PSB Producción Vegetal 2025 English breeder catalog, named nectarine and flat nectarine cultivars · https://psbproduccionvegetal.com/wp-content/uploads/2025/11/PSB-catalogo-60P-IN-Digital.pdf"},
+                new[]{"Nectarine","Matiss","5661-56","PSB2025-CATALOG-NECTARINE","PSB Producción Vegetal 2025 English breeder catalog, named nectarine and flat nectarine cultivars · https://psbproduccionvegetal.com/wp-content/uploads/2025/11/PSB-catalogo-60P-IN-Digital.pdf"},
+                new[]{"Nectarine","Nefertiti","BN950-6","PSB2025-CATALOG-NECTARINE","PSB Producción Vegetal 2025 English breeder catalog, named nectarine and flat nectarine cultivars · https://psbproduccionvegetal.com/wp-content/uploads/2025/11/PSB-catalogo-60P-IN-Digital.pdf"},
+                new[]{"Nectarine","Clariss","4052-22","PSB2025-CATALOG-NECTARINE","PSB Producción Vegetal 2025 English breeder catalog, named nectarine and flat nectarine cultivars · https://psbproduccionvegetal.com/wp-content/uploads/2025/11/PSB-catalogo-60P-IN-Digital.pdf"},
+                new[]{"Nectarine","Canoppe","CN591-2","PSB2025-CATALOG-NECTARINE","PSB Producción Vegetal 2025 English breeder catalog, named nectarine and flat nectarine cultivars · https://psbproduccionvegetal.com/wp-content/uploads/2025/11/PSB-catalogo-60P-IN-Digital.pdf"},
+                new[]{"Nectarine","Cookie","CN592-12","PSB2025-CATALOG-NECTARINE","PSB Producción Vegetal 2025 English breeder catalog, named nectarine and flat nectarine cultivars · https://psbproduccionvegetal.com/wp-content/uploads/2025/11/PSB-catalogo-60P-IN-Digital.pdf"},
+                new[]{"Nectarine","Tintosa","CN239-49","PSB2025-CATALOG-NECTARINE","PSB Producción Vegetal 2025 English breeder catalog, named nectarine and flat nectarine cultivars · https://psbproduccionvegetal.com/wp-content/uploads/2025/11/PSB-catalogo-60P-IN-Digital.pdf"},
+                new[]{"Nectarine","Copacabana","5709-11","PSB2025-CATALOG-NECTARINE","PSB Producción Vegetal 2025 English breeder catalog, named nectarine and flat nectarine cultivars · https://psbproduccionvegetal.com/wp-content/uploads/2025/11/PSB-catalogo-60P-IN-Digital.pdf"},
+                new[]{"Nectarine","Garcima","N2-88","PSB2025-CATALOG-NECTARINE","PSB Producción Vegetal 2025 English breeder catalog, named nectarine and flat nectarine cultivars · https://psbproduccionvegetal.com/wp-content/uploads/2025/11/PSB-catalogo-60P-IN-Digital.pdf"},
+                new[]{"Nectarine","Origami","TN344-52","PSB2025-CATALOG-NECTARINE","PSB Producción Vegetal 2025 English breeder catalog, named nectarine and flat nectarine cultivars · https://psbproduccionvegetal.com/wp-content/uploads/2025/11/PSB-catalogo-60P-IN-Digital.pdf"},
+                new[]{"Nectarine","Tahiti","BN931-16","PSB2025-CATALOG-NECTARINE","PSB Producción Vegetal 2025 English breeder catalog, named nectarine and flat nectarine cultivars · https://psbproduccionvegetal.com/wp-content/uploads/2025/11/PSB-catalogo-60P-IN-Digital.pdf"},
+                new[]{"Nectarine","Patagonia","T64-36","PSB2025-CATALOG-NECTARINE","PSB Producción Vegetal 2025 English breeder catalog, named nectarine and flat nectarine cultivars · https://psbproduccionvegetal.com/wp-content/uploads/2025/11/PSB-catalogo-60P-IN-Digital.pdf"},
+                new[]{"Kousa dogwood","Galzam","Galilean","MT691-LCN","Lake County Nursery, LCN Selections, named cultivars. · https://www.lakecountynursery.com/our-plants/lcn-selections/"},
+                new[]{"Feijoa","INIA-Fagro Isleña","FAS RN3VIII5","MT704-INIA2025","Dini et al. (2025), Uruguayan feijoa cultivars, Agrociencia Uruguay 29:e1806. · https://ainfo.inia.uy/digital/bitstream/item/18491/1/AGRO.2025.29.NE3.1806.pdf"},
+                new[]{"Fig","Violette de Bordeaux","Negronne","MT730-BAUDP","Baud fig catalogue, cultivar list · https://www.fig-baud.com/figuiers.html"},
+                new[]{"Mandarin","Minneola","Honeybell","MT771-UCR3340","University of California Riverside Citrus Variety Collection, CRC 3340 (Minneola) · https://citrusvariety.ucr.edu/crc3340"},
+                new[]{"Apple","Renoirciv","Rene","MT793-SADNI2022","Renoirciv: SADNI2022 · https://www.gov.si/assets/ministrstva/MKGP/JAVNI-RAZPISI/2024/JR-mladi-kmeti-2024/Sadni_izbor_2022.pdf#page=28"},
+                new[]{"Apple","Renoirciv","Renoir","MT793-SADNI2022","Renoirciv: SADNI2022 · https://www.gov.si/assets/ministrstva/MKGP/JAVNI-RAZPISI/2024/JR-mladi-kmeti-2024/Sadni_izbor_2022.pdf#page=28"},
+                new[]{"Apple","Renoirciv","Civren","MT793-SADNI2022","Renoirciv: SADNI2022 · https://www.gov.si/assets/ministrstva/MKGP/JAVNI-RAZPISI/2024/JR-mladi-kmeti-2024/Sadni_izbor_2022.pdf#page=28"},
+                new[]{"Apple","Reinette de Flandre","Reinette d'Osnabrück","MT800-ENRX2024","ENRX2024: cultivar records · https://www.enrx.fr/wp-content/uploads/2024/08/ENRX_BRP_A4_40p_VarietesFruitieres_WEB.pdf#page=14"},
+                new[]{"Table grape","Cotton Candy","IFG Seven","PAT65-USPP23399P2","Original breeder patent disclosure, IFG Seven – US plant patent USPP23399P2 (2013) · https://patents.google.com/patent/USPP23399P2/en"},
+                new[]{"Table grape","Sweet Sapphire","IFG Six","PAT65-USPP23531P3","Original breeder patent disclosure, IFG Six – US plant patent USPP23531P3 (2013) · https://patents.google.com/patent/USPP23531P3/en"},
+                new[]{"Table grape","Sweet Globe","IFG Ten","PAT65-USPP24583P3","Original breeder patent disclosure, IFG Ten – US plant patent USPP24583P3 (2014) · https://patents.google.com/patent/USPP24583P3/en"},
+                new[]{"Table grape","Allison","Sheegene-20","PAT65-USPP23125P2","Original breeder patent disclosure, Sheegene-20 – US plant patent USPP23125P2 (2012) · https://patents.google.com/patent/USPP23125P2/en"},
+                new[]{"Table grape","Timpson","Sheegene-2","PAT65-USPP19912P2","Original breeder patent disclosure, Sheegene-2 – US plant patent USPP19912P2 (2009) · https://patents.google.com/patent/USPP19912P2/en"},
+                new[]{"Table grape","Autumn Crisp","Sugrathirtyfive","PAT65-USPP20491P2","Original breeder patent disclosure, Sugrathirtyfive – US plant patent USPP20491P2 (2009) · https://patents.google.com/patent/USPP20491P2/en"},
+                new[]{"Table grape","Sable Seedless","Sugrasixteen","PAT65-USPP11749P2","Original breeder patent disclosure, Sugrasixteen – US plant patent USPP11749P2 (2001) · https://patents.google.com/patent/USPP11749P2/en"},
+                new[]{"Table grape","Scarlotta Seedless","Sugranineteen","PAT65-USPP14088P3","Original breeder patent disclosure, Sugranineteen – US plant patent USPP14088P3 (2003) · https://patents.google.com/patent/USPP14088P3/en"},
+                new[]{"Table grape","Candy Snaps","IFG Twenty-one","GR178_CAND","David Cain / International Fruit Genetics, Grapevine IFG Twenty-one USPP26541P3 (2016) · https://patents.google.com/patent/USPP26541P3/en"},
+                new[]{"Orange","Powell Navel","Powell Late Navel","ORANGE_POWELL_PAT","Original Australian cultivar patent, USPP6733 Powell Late Navel (1989) · https://patentimages.storage.googleapis.com/92/b2/cd/42617f7ed2e606/USPP6733.pdf"},
+                new[]{"Mango","Calypso","B74","MANGOB74PATENT","Tony Whiley et al.; Queensland, Australia, Mango tree named ‘B74’ (2007) · https://patents.google.com/patent/USPP17770P3/en"},
+                new[]{"Cherry","Sonata","Sumleta","CH80_SO","US plant patent USPP11378, Summerland breeder, Cherry tree named Sumleta (2000) · https://patents.google.com/patent/USPP11378P/en"},
+                new[]{"Cherry","Sonata","13N-6-59","CH80_SO","US plant patent USPP11378, Summerland breeder, Cherry tree named Sumleta (2000) · https://patents.google.com/patent/USPP11378P/en"},
+                new[]{"Table grape","Sweet Celebration","IFG 68-175","M097-USPP21664","David Cain, International Fruit Genetics, Grapevine IFG 68-175, USPP21664P3 (2011) · https://patents.google.com/patent/USPP21664P3/en"},
+                new[]{"Table grape","ARRA Mystic Dream","ARRATHIRTYTWO","M097-USPP27533","Shachar Karniel, Agricultural Research and Development, Seedless table grape named ARRATHIRTYTWO, USPP27533P2 (2017) · https://patents.google.com/patent/USPP27533P2/en"},
+                new[]{"Cherry","Sweet Aryana","PA1UNIBO","USPP25996","Stefano Lugli, Riccardo Correale, Michelangelo Grandi; US patent grant, Cherry tree named PA1UNIBO (2015, 20 Oct 2015) · https://patents.justia.com/patent/PP25996"},
+                new[]{"Cherry","Sweet Lorenz","PA2UNIBO","USPP25982","Stefano Lugli, Riccardo Correale, Michelangelo Grandi; US patent grant, Cherry tree named PA2UNIBO (2015, 13 Oct 2015) · https://patents.justia.com/patent/PP25982"},
+                new[]{"Cherry","Marysa","PA6UNIBO","USPP29677","Stefano Lugli, Riccardo Correale, Michelangelo Grandi; US patent grant, Cherry tree named PA6UNIBO (2018) · https://patents.justia.com/patent/PP29677"},
+                new[]{"Cherry","Sweet Stephany","PA7UNIBO","USPP29765","Stefano Lugli, Riccardo Correale, Michelangelo Grandi; US patent grant, Cherry tree named PA7UNIBO (2018) · https://patentimages.storage.googleapis.com/c2/94/a2/9dece2051c9979/USPP29765.pdf#page=1"},
+                new[]{"Cherry","Sentennial","SPC103","USPP26645-SPC103","William David Lane and Richard MacDonald; US plant patent grant, Prunus tree named SPC103 (2016) · https://patents.justia.com/patent/PP26645"},
+                new[]{"Kiwi","Dorì","AC1536","USPTO_AC1536_R459","Guglielmo Costa, Raffaele Testolin, Guido Cipriani; US patent grant, US plant patent PP27060, Actinidia chinensis Planchon plant named AC1536 (2016) · https://patents.justia.com/patent/PP27060"},
+                new[]{"Cranberry","Crimson Queen","NJS98-23","USPP18252_R478","Nicholi Vorsa / Rutgers University / USPTO, Cranberry variety NJS98-23, USPP18252P3 (2007) · https://patents.google.com/patent/USPP18252P3/en"},
+                new[]{"Cranberry","Demoranville","NJS98-35","USPP18911_R478","Nicholi Vorsa / Rutgers University / USPTO, Cranberry variety NJS98-35, USPP18911P2 (2008) · https://patents.google.com/patent/USPP18911P2/en"},
+                new[]{"Cranberry","Ruby Star","WI02-A4G-X1","USPP35108_R478","Eric Zeldin / Wisconsin Alumni Research Foundation / USPTO, Cranberry plant WI02-A4G-X1, USPP35108P3 (2023) · https://patents.google.com/patent/USPP35108P3/en"},
+                new[]{"Tamarillo","Tango","Sweeten","USPP21299_TANGO_R483","Greg Pringle / Plant & Food Research / USPTO, Tamarillo plant named Sweeten, USPP21299P3 (2010) · https://patents.google.com/patent/USPP21299P3/en"},
+                new[]{"Mandarin","Shasta Gold","TDE2","PAT_MAN_TDE2_15461","Roose and Williams, US Patent and Trademark Office, Mandarin hybrid tree named 'TDE2', US Plant Patent PP15461 (2005) · https://patents.google.com/patent/USPP15461P3/en"},
+                new[]{"Mandarin","Tahoe Gold","TDE3","PAT_MAN_TDE3_15703","Roose and Williams, US Patent and Trademark Office, Mandarin hybrid tree named 'TDE3', US Plant Patent PP15703 (2005) · https://patents.google.com/patent/USPP15703P3/en"},
+                new[]{"Mandarin","Yosemite Gold","TDE4","PAT_MAN_TDE4_16289","Roose and Williams, US Patent and Trademark Office, Mandarin hybrid tree named 'TDE4', US Plant Patent PP16289 (2006) · https://patents.google.com/patent/USPP16289P3/en"},
+                new[]{"Avocado","GEM","3-29-5","AV182_GEM","University of California, Avocado tree 3-29-5 USPP14239 (2003) · https://patents.google.com/patent/USPP14239P3/en"},
+                new[]{"Apple","Bonita","UEBI 406/1","FRESH-PATBONITA","Černý et al. (2018), Apple tree named UEBI 406/1, USPP29959P3 · https://patents.google.com/patent/USPP29959P3/en"},
+                new[]{"Apple","Luna","UEB 3375/2","FRESH-PATLUNA","Tupý et al. (2005), Apple tree named UEB 3375/2, USPP16084P2 · https://patents.google.com/patent/USPP16084P2/en"},
+            }) {
+                List<Suggestion> options;
+                string prefix=alias[0]+"/V";
+                if(!groups.TryGetValue(prefix,out options))continue;
+                var entry=options.FirstOrDefault(x=>x.Name==alias[1] && x.SameCultivar==null);
+                if(entry==null)continue;
+                string token=Fold(alias[2]), key=prefix+"/"+token;
+                if(options.Any(x=>(x.SameCultivar??x)!=entry && x.Keys.Contains(token)))continue;
+                Suggestion prior;
+                if(index.TryGetValue(key,out prior) && (prior==null || (prior.SameCultivar??prior)!=entry))continue;
+                entry.Add(alias[2]);
+                entry.VerifiedIdentityAliases.Add(alias[2]);
+                index[key]=entry;
+                entry.Cite(alias[3],"Verified cultivar identity",alias[4]);
+            }
             // Bind curated names to existing species-specific identities only.
             foreach(var r in Rows("CultivarNames.tsv",6,true)) {
                 List<Suggestion> options;
                 string prefix=r[0]+"/V";
                 if(!groups.TryGetValue(prefix,out options))continue;
-                var entry=options.FirstOrDefault(x=>x.Name==r[1] && x.SameCultivar==null);
-                if(entry==null)continue;
+                var original=options.FirstOrDefault(x=>x.Name==r[1]);
+                if(original==null)continue;
+                var entry=original.SameCultivar??original;
                 for(int i=2;i<=4;i++) {
                     if(r[i]=="")continue;
                     string key=prefix+"/"+Fold(r[i]);
                     Suggestion prior;
-                    if(index.TryGetValue(key,out prior) && prior!=entry) {
-                        if(prior==null || prior.SameCultivar!=entry)r[i]="";
-                        continue;
+                    if(index.TryGetValue(key,out prior) && (prior==null || (prior.SameCultivar??prior)!=entry)) {
+                        r[i]="";continue;
                     }
                     entry.Add(r[i]);
                     index[key]=entry;
                 }
-                entry.CultivarNames=r;
+                // Prefer a curated primary label; an old linked name can supply a missing locale.
+                if(original==entry || entry.CultivarNames==null) entry.CultivarNames=r;
+                else for(int i=2;i<=4;i++)if(entry.CultivarNames[i]=="")entry.CultivarNames[i]=r[i];
             }
             // The language of an alias is independent of its searchability. Unmarked
             // aliases still resolve in all languages and never become new identities.
@@ -869,8 +1189,10 @@ namespace Orchard
                         Suggestion indexed;
                         if(option.SameCultivar==null && (!index.TryGetValue(pair.Key+"/"+Fold(option.Name),out indexed) || indexed!=option))
                             extraSearchNames[pair.Key+"/"+option.Name]=option;
-                        foreach(var alias in aliasRows[pair.Key+"/"+option.Name])
-                            option.SetDisplayAliases(alias[2],alias[3]);
+                        var labelRows=aliasRows[pair.Key+"/"+option.Name]
+                            .Concat(option.RelatedNames.SelectMany(n=>aliasRows[pair.Key+"/"+n]));
+                        foreach(var aliasesForLocale in labelRows.GroupBy(a=>a[2]))
+                            option.SetDisplayAliases(aliasesForLocale.Key,String.Join("|",aliasesForLocale.Select(a=>a[3])));
                     }
                 }
                 if(!variety) foreach(var item in pair.Value) {

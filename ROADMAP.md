@@ -48,17 +48,51 @@ Version 0.9.8 introduced the offline garden editor, bed shapes, measurements, au
 | E | Calculate plant and row spacing and the number of plants that fit in a bed. |
 | F | Highlight beneficial plant combinations and warn about incompatible neighbors. |
 | G | Plan crop rotation using each bed’s planting history by year. |
-| H | Show sowing, transplanting and harvest dates in the shared calendar. |
+| H | Show garden sowing, transplanting and harvest dates in its own calendar, reusing compatible calendar components. |
 | I | Schedule successive crops in the same bed during a single growing season. |
 | J | Plan watering using weather forecasts and expected rainfall when available. |
 | K | Record harvest quantities and notes for each planting. |
 | L | Link the garden plan to its location on the existing map. |
 | M | Print the garden layout or export it as a PDF. |
 | N | Extend garden backups to include planting history, harvests and notes as those features arrive. |
+| O | Add lunar phases (Lunine mene) to the garden calendar: new moon, first quarter, full moon and last quarter, with optional daily phase or illumination display and an on/off switch. Calculate astronomical dates locally using the garden time zone; keep them separate from agronomic sowing recommendations. |
+| P | Add a traditional biodynamic sowing calendar (Setveni koledar): classify days or time windows as favorable for root, leaf, flower or fruit crops according to the chosen calendar methodology. Display distinct category colors/icons and a legend, optionally alongside lunar phases, with local time-zone handling. Keep these traditional indications separate from location-based agronomic sowing windows and label them as calendar guidance, not scientifically established planting requirements. |
+
+### Orthophoto-assisted garden layout
+
+- Let the user select a garden area on the existing orthophoto/map or load an authorized local orthophoto. Use its georeferencing, projection and pixel resolution (or a user-specified known distance for an unreferenced image) to derive real-world metric dimensions and area. Never fabricate a scale if calibration is unavailable.
+- Detect or propose the garden boundary, visible beds and paths from the selected imagery, and convert these into editable polygons/bed shapes at real scale in the existing garden editor. Show an overlay and confidence/uncertainty; allow manual tracing, drag-to-correct vertices, dimensions, orientation and removal/addition of beds before importing.
+- Keep the existing plan intact until the user previews and confirms the generated layout. Preserve garden location, scale and orientation; allow manual layout if imagery is outdated, low-resolution, obscured or ambiguous. Test on calibrated sample imagery against known distances, rotated/non-rectangular plots and different map resolutions; respect imagery reuse rights and keep offline features available.
+
+### Main navigation and contextual calendars
+
+- Reorganize the top-level navigation into Orchard (Sadovnjak) and Garden (Vrt), with secondary navigation displayed directly underneath on pointer hover and when the group is clicked or keyboard-focused. Keep the active group and its selected page visible, support keyboard and touch/click access without relying on hover alone, and preserve the current view when switching groups.
+- Orchard submenu: existing plant overview/journal, ripening calendar and Harvest Overview (Pregled zorenja), orchard-specific locations/map and archive as appropriate. Move Harvest Overview out of the top-level menu.
+- Garden submenu: garden layout/bed editor, vegetable species and varieties, seed inventory and shopping list, and its own Calendar (Koledar). The garden calendar combines planned sowing/transplanting/harvest, optional astronomical lunar phases and the traditional root/leaf/flower/fruit sowing calendar; keep it separate from the orchard ripening calendar while reusing compatible calendar components.
+- Keep global Settings, updates, backup/restore and help reachable without duplicating them in each area. Confirm exact submenu names and placement with the project owner before implementation; validate SL, EN and DE, themes, small windows, keyboard navigation and existing user data.
+
+### Seed inventory and shopping list
+
+- Before implementing the seed inventory UI, prepare an interactive or visual mockup of the add/edit seed form, inventory list and crop/variety selection in the existing orchard/app visual style. Show it to the project owner for explicit approval; only proceed with UI implementation after approval, while independent data-model and test work may continue.
+
+- Add a personal, offline seed inventory linked to the garden species and variety catalog, with a season/year selector. Record owned seed packets/lots with crop species, cultivar, seed type (e.g. open-pollinated, F1 hybrid, organic, treated or pelleted as applicable), quantity and unit (packets, seeds or grams), seed harvest/production or packaging year, purchase or collection date, expiry/viability date, lot number, supplier, optional germination-test result and notes; support multiple lots of the same cultivar.
+- Offer a searchable seed brand/producer selector with recognizable logos shown when an authorized bundled logo or user-supplied image is available. Permit custom brands without a logo and a distinct home-saved seed (Domače seme) designation instead of a commercial brand; record the original seed source separately from the home-saved status: original brand or supplier, original cultivar/lot/packet, source person or place (if known), original purchase/seed year, parent plant or earlier inventory lot, and year/date of collection. Link successive home-saved lots across seasons to preserve ancestry; permit unknown origin and never imply exact genetic identity or purity when not established. Verify logo reuse/redistribution rights before including third-party brand assets in a public release; use brand names or a neutral icon when no authorized logo is available.
+- Track stock status (in stock, reserved for planned sowing, used, expired or missing); show carry-over stock when starting a new season without losing history. Allow manual stock adjustments and adding seeds for user-defined varieties.
+- Compare the planned garden plantings with the selected season's inventory, using known or user-entered sowing quantities where available. Highlight missing or insufficient stock and generate an editable shopping checklist of varieties and amounts to purchase; never assume quantities from missing inventory data or automatically buy seeds.
+- Include seed inventory, shopping lists and season history in existing offline backups and make the UI available in SL, EN and DE.
 
 ### Vegetable catalog
 
 Make this the next major project once the current review of fruit cultivar descriptions is complete.
+
+Initial scope: propose a shortlist of vegetable species traditionally or commonly grown in Slovenia, including Slovenian and botanical names, for the project owner to approve before bulk catalog entry. For each approved species, research at most ten starter cultivars, prioritizing traditional Slovenian, local and widely grown Slovenian varieties with verified Slovenian sources and registers. Keep the catalog extensible; develop the seed inventory model/UI with fictional tests independently while awaiting approval.
+After the initial catalogue is approved and integrated, expand it iteratively in batches of 10 additional vegetable species: propose the next 10, obtain the project owner's confirmation, then add their verified starter cultivars and species data. Repeat in successive groups of 10 until the project owner explicitly says the catalogue is sufficient. Keep the starter limit of up to 10 varieties per species unless the project owner changes the scope; do not duplicate existing species or cultivars.
+
+For every vegetable species, generate an original AI botanical reference image and a matching species icon in the same visual style, scale, background, layout and icon language as the existing orchard species. Depict the actual edible plant/part recognizably and botanically accurately, rather than a generic crop or an individual cultivar. Show both previews to the project owner for approval before integration; retain existing themes, asset conventions, image/icon lookup and SL/EN/DE names. Integrate only approved assets and test their display in the species selector, cards and relevant inventory views.
+
+- Build a searchable, offline two-level garden catalog analogous to the orchard catalog: plant species/crop types (with botanical identity and verified local names) and distinct cultivars/varieties linked to their species. Keep stable IDs, verified aliases, and user-added species and varieties; preserve existing garden plantings when the reference catalog is updated.
+- Provide SL/EN/DE names, descriptions and structured, source-linked properties; distinguish species-wide advice from cultivar-specific evidence (e.g. growth and habit, sowing and harvest windows, spacing, frost and disease tolerance, yield and intended use). Leave unverified traits unknown rather than copying generic advice onto individual cultivars.
+- In the garden editor, select a crop species first, then its cultivar, with search, synonyms and a custom entry option; reuse compatible catalog, source, localization and validation infrastructure from fruit trees.
 
 - Start with the [Harvestino data directory at revision `c57ee3b62da0942299b3289d134c699dc56a516b`](https://github.com/dominiquedecaluwe2328/moestuin-ha/tree/c57ee3b62da0942299b3289d134c699dc56a516b/custom_components/moestuin/data) (27 December 2026, MIT). Exclude direct imports from the later AGPL-3.0 revision.
 - Review `crops.json`, `varieties.json`, `guide.json`, `guide_varieties.json`, `companions.json` and `crop_tips.json`. The source covers about 110 basic vegetable crops. The wider encyclopedia contains nearly 3,500 plants and varieties across multiple categories. Select only vegetables, distinguish species from cultivars and remove duplicates.
@@ -68,11 +102,7 @@ Make this the next major project once the current review of fruit cultivar descr
 
 ### UI visual reference
 
-Review these ideas with Miha before any redesign. Keep the interface minimalist and consistent with the Charcoal Grove theme.
-
-![CSS border-radius examples for plant cards, status labels and garden illustrations](docs/roadmap-references/css-border-radius-shapes.png)
-
-*Third-party image for local review only. Verify permission before committing the image or including it in any public distribution.*
+Review these ideas with the project owner before any redesign. Keep the interface minimalist and consistent with the Charcoal Grove theme.
 
 - **Rounded** — Give plant cards gently rounded corners.
 - **Pill** — Use for status badges and filters.

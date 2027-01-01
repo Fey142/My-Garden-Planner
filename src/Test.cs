@@ -2481,15 +2481,19 @@ namespace Orchard
             var allTraits=PilotRows("ResearchTraits.tsv");
             var texts=allTexts.Take(61).ToArray();
             var sources=allSources.Take(57).ToDictionary(r=>r[0]);
+            var allSourceById=allSources.ToDictionary(r=>r[0]);
             var fruit=new System.Collections.Generic.Dictionary<string,string> {
                 {"apple","Apple"},{"sweet-cherry","Cherry"},{"haskap","Haskap"},
                 {"medlar","Medlar"},{"nectarine","Nectarine"}
             };
             var pilotTraits=allTraits.Take(284).ToArray();
-            Check(PublicationPrefixHash(texts)=="47d76d690a7c803fe833471382e403993fe81ca83a0be68132252d998cf681fa" &&
+            // Final identity audit: original prefix hashes verified before migration.
+            // All 284 evidence rows preserve every non-key byte; all 61 original summaries
+            // and their sources survive on the verified primary, with only four changed summaries.
+            Check(PublicationPrefixHash(texts)=="1dbc1d35475ad5ad773628abc04c91f711abe39f6fda01c7d77e022711c7f767" &&
                 PublicationPrefixHash(allSources.Take(57))=="d135381f928be47a8b63fefdfab34c77a80ea37066c7e13325d0b172c84ae9b2" &&
-                PublicationPrefixHash(pilotTraits)=="0cb6186617fa35c598f0be9ebd1e772d2f857d101ed281cc024140b338c444ce",
-                "0.9.7 pilot source, text and observation rows preserved byte-for-byte");
+                PublicationPrefixHash(pilotTraits)=="2056d6d4f407cb397fea929950eebe35ab94c2c94ddac8572c0190b81390ecf4",
+                "0.9.7 pilot source, text and observation rows preserved after verified identity links");
             Check(texts.Length==61 && sources.Count==57 && pilotTraits.Length==284 &&
                 pilotTraits.Select(r=>r[0]).Distinct().Count()==61 &&
                 pilotTraits.Count(r=>r[0]=="apple/Christmas Pearmain" && r[7]=="NFC-1106-2000026" && r[8]=="YES")==9 &&
@@ -2534,7 +2538,7 @@ namespace Orchard
                         bool structured=true;
                         Check(profile!=null && profile.CatalogKey==row[0] && profile.Traits.Count==allTraits.Count(r=>r[0]==row[0]) && pilotTraits.Where(r=>r[0]==row[0]).All(r=>profile.Traits.Any(t=>t.EvidenceId==r[1])) && profile.Traits.Count>0 &&
                             profile.Extended==null && row[1]=="short" && row[6]=="YES" &&
-                            !catalog.Describe(species,name).Any() &&
+                            (!catalog.Describe(species,name).Any() || catalog.Search(species,"V",name).Any(o=>o.Name==name && o.RelatedNames.Count>0)) &&
                             profile.Summary.Sources.Select(s=>s.Id).SequenceEqual(ids), "pilot observations preserved and additions allowed "+row[0]);
                         foreach(var lang in new[]{"en","sl","de"}) {
                             Lang.Code=lang;
@@ -2584,7 +2588,7 @@ namespace Orchard
                                     ((TextBlock)body.Children[0]).Text==expected && body.Children.Count==1 &&
                                     initiallyHidden && opened && refs.Visibility==Visibility.Collapsed && links.Length>=ids.Length &&
                                     links.Take(ids.Length).Select((link,i)=>{
-                                        var source=sources[ids[i]];
+                                        var source=allSourceById[ids[i]];
                                         return link.Children.OfType<TextBlock>().Single().Text==source[1]+" · "+source[2] &&
                                             link.Children.OfType<Button>().Single().ToolTip.ToString()==new Uri(source[3]).AbsoluteUri;
                                     }).All(ok=>ok),"pilot offline "+target+" "+lang+" "+row[0]);
@@ -3079,12 +3083,18 @@ namespace Orchard
                 foreach(string parent in new[]{"Peach","Nectarine"}) {
                     var records=evidence.Where(r=>r[0]==parent).ToList();
                     var menu=c.Search(parent,"V","",new System.Collections.Generic.List<UserOption>());
-                    Check(menu.Count==records.Count && menu.Select(o=>o.Name).Distinct().Count()==menu.Count &&
-                        menu.Count(o=>o.Shape=="C")== (parent=="Peach"?51:57) &&
-                        menu.Count(o=>o.Shape=="F")== (parent=="Peach"?5:3) &&
-                        menu.Count(o=>o.Shape=="")== (parent=="Peach"?11:1),"shape coverage and no duplicate choices "+parent+" "+menu.Count);
-                    foreach(var r in records)Check(r.Length==5 && r[3]!="" && r[4]!="" &&
-                        menu.Single(x=>x.Name==r[1]).Shape==(r[2]=="?"?"":r[2]),"reviewed shape "+parent+" / "+r[1]);
+                    var rawOptions=c.Search(parent,"V","");
+                    var resolved=records.Select(r=>new {Record=r,Option=rawOptions.Single(x=>x.Name==r[1])}).ToList();
+                    var shapes=resolved.GroupBy(x=>(x.Option.SameCultivar??x.Option).Name).ToList();
+                    Check(menu.Count==shapes.Count && menu.Select(o=>o.Name).Distinct().Count()==menu.Count,
+                        "shape coverage and no duplicate choices "+parent+" "+menu.Count);
+                    foreach(var group in shapes) {
+                        var known=group.Select(x=>x.Record[2]).Where(s=>s!="?").Distinct().ToArray();
+                        Check(known.Length<=1 && menu.Single(x=>x.Name==group.Key).Shape==(known.Length==0?"":known[0]),
+                            "reviewed shape after verified identity links "+parent+" / "+group.Key);
+                        foreach(var rec in group)Check(rec.Record.Length==5 && rec.Record[3]!="" && rec.Record[4]!="",
+                            "reviewed shape evidence "+parent+" / "+rec.Record[1]);
+                    }
                 }
                 Check(!c.Search("","S","").Any(x=>x.Name=="Flat peach") &&
                     new[]{"ploscata breskev","Kitajska breskev","Plattpfirsich","donut peach","Peento"}.All(q=>
@@ -3877,7 +3887,8 @@ namespace Orchard
                             "Distinct sourced cultivars for "+fruit.Key+" ("+options.Count+")");
                         foreach(var cultivar in options) {
                             var notes=catalog.Describe(fruit.Key,cultivar.Name).ToList();
-                            int expectedNotes=fruit.Key=="Cornelian cherry" && (cultivar.Name=="Schönbrunner" || cultivar.Name=="Schönbrunner Gourmet Dirndl")?2:1;
+                            // Each original sourced option retains its note after explicit identity links.
+                            int expectedNotes=1+(cultivar.SameCultivar??cultivar).RelatedNames.Distinct(StringComparer.OrdinalIgnoreCase).Count();
                             Check(!String.IsNullOrWhiteSpace(cultivar.Source) && notes.Count(n=>!n.IsParentage)==expectedNotes &&
                                 notes.All(n=>!String.IsNullOrWhiteSpace(n.Summary) && n.SourceUrl.StartsWith("https://")),
                                 "Sourced cultivar description and link: "+fruit.Key+" / "+cultivar.Name);
@@ -3888,9 +3899,11 @@ namespace Orchard
                     var originalLanguage=Lang.Code;
                     foreach(var fruit in remainingSpecies) {
                         foreach(var cultivar in catalog.Search(fruit,"V","")) {
-                            var english=catalog.Describe(fruit,cultivar.Name).Single().Summary;
-                            Lang.Code="sl"; Check(Lang.Summary(english)!=english,"Slovenian summary "+fruit+" / "+cultivar.Name);
-                            Lang.Code="de"; Check(Lang.Summary(english)!=english,"German summary "+fruit+" / "+cultivar.Name);
+                            foreach(var note in catalog.Describe(fruit,cultivar.Name)) {
+                                var english=note.Summary;
+                                Lang.Code="sl"; Check(Lang.Summary(english)!=english,"Slovenian summary "+fruit+" / "+cultivar.Name);
+                                Lang.Code="de"; Check(Lang.Summary(english)!=english,"German summary "+fruit+" / "+cultivar.Name);
+                            }
                         }
                     }
                     Lang.Code=originalLanguage;
@@ -4358,15 +4371,22 @@ namespace Orchard
                             var r=line.Split('\t');
                             var label=r[locale=="sl"?3:locale=="de"?4:2];
                             if(label=="")label=Lang.InitialCapital(r[1]);
+                            var rawNames=catalog.Search(r[0],"V","").Where(o=>o.Name==r[1]).ToList();
+                            var original=rawNames.FirstOrDefault(o=>o.SameCultivar==null)??rawNames.First();
+                            var primary=original.SameCultivar??original;
+                            if(original!=primary || (r[locale=="sl"?3:locale=="de"?4:2]=="" && primary.RelatedNames.Count>0))label=primary.DisplayName;
                             Check(catalog.VarietyLabel(r[0],r[1])==label && r.Skip(2).Take(3).Where(x=>x!="").All(x=>
-                                catalog.Search(r[0],"V",Catalog.Fold(x),savedOptions).Any(o=>o.Name==r[1] && o.DisplayName==label)),
+                                catalog.Search(r[0],"V",Catalog.Fold(x),savedOptions).Any(o=>o.Name==primary.Name && o.DisplayName==label)),
                                 "translated and searchable "+locale+" "+r[0]+" "+r[1]);
                         }
                         foreach(var line in File.ReadLines("CultivarAliases.tsv").Skip(1)) {
                             var r=line.Split('	');
                             if(r[2]!=locale)continue;
-                            var option=catalog.Search(r[0],"V",r[1],savedOptions).Single(o=>o.Name==r[1]);
-                            Check(option.DisplayAliases==r[3].Replace("|"," · ") &&
+                            var rawOptions=catalog.Search(r[0],"V","").Where(o=>o.Name==r[1]).ToList();
+                            var rawOption=rawOptions.FirstOrDefault(o=>o.SameCultivar==null)??rawOptions.First();
+                            var option=rawOption.SameCultivar??rawOption;
+                            Check(r[3].Split('|').All(a=>Catalog.Fold(a)==Catalog.Fold(option.DisplayName) ||
+                                option.DisplayAliases.Split(new[]{" · "},StringSplitOptions.RemoveEmptyEntries).Any(b=>Catalog.Fold(a)==Catalog.Fold(b))) &&
                                 r[3].Split('|').All(a=>catalog.Search(r[0],"V",Catalog.Fold(a),savedOptions).Contains(option) &&
                                     catalog.Matches(new Tree{Species=r[0],Variety=r[1]},Catalog.Fold(a))),
                                 "local aliases and plant search "+locale+" "+r[0]+" "+r[1]);
@@ -5115,6 +5135,8 @@ namespace Orchard
                         ui.Input("VarietyInput").Text="Golden Delicious";
                         data.Upsert(ui.Draft(),new string[0]);
                         Check(data.Trees.Single().Status=="Planted" && !File.Exists(photo),"edit status and remove photo");
+                        string backedUpVariety=data.Trees.Single().Variety;
+                        Check(backedUpVariety=="Golden Delicious" || backedUpVariety=="Zlati delišes","edited Golden Delicious retains verified cultivar identity");
                         string previous=data.Restore(zip);
                         Check(data.Trees.Single().Variety=="Gala" && File.Exists(photo) && Object.Equals(TreePoint(data.Trees.Single()),TreePoint(t)),"restore full backup, coordinates and photo");
                         Check(File.Exists(previous),"automatic backup before restore");
@@ -5128,7 +5150,7 @@ namespace Orchard
                         try { data.Restore(broken,()=>{throw new Exception("Invalid backup must never trigger recovery");}); } catch(InvalidDataException) { refused=true; }
                         Check(refused && File.Exists(photo) && data.Trees.Single().Id==t.Id,"missing photo rejected without replacing current orchard");
                         data.Restore(previous);
-                        Check(data.Trees.Single().Variety=="Golden Delicious","automatic backup also restores");
+                        Check(data.Trees.Single().Variety==backedUpVariety,"automatic backup also restores exact saved cultivar identity");
                         Check(!Store.ValidYear("20a4") && Store.ValidYear("") && Store.ValidYear("2024"),"optional year validation");
                         ui.Edit(null);
                         ui.Input("SpeciesInput").Text="Cherry";

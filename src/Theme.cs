@@ -237,6 +237,7 @@ namespace Orchard
             Show("SettingsPanel",false);
             UI<Grid>("Workspace").IsEnabled=true;
             Btn("Settings").Focus();
+            QueueAutoPof();
         }
     }
 }

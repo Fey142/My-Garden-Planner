@@ -167,6 +167,7 @@ namespace Orchard
             if(!failed && !sheetFailed && !LimitApplies && visibleTiles.Count>0)
                 message=Lang.T("Map ready")+" · "+message;
             MapStatus(message,failed,false);
+            if(!pofLimited) QueueAutoPof();
         }
         async Task FetchTile(string path,Image image,CancellationTokenSource target,Task previous,MapTiles.Batch services) {
             var token=target.Token;

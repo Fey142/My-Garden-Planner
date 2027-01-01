@@ -267,7 +267,6 @@ UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	PDF Praktični sadja
 -	Preparing map…	Karte wird vorbereitet…
 -	POF unavailable. Showing fallback imagery.	POF nicht verfügbar. Ersatzkarte wird angezeigt.
 -	Loading CLSS POF RGB…	CLSS POF RGB wird geladen…
--	CLSS download limit reached. Using fallback where available.	CLSS-Downloadlimit erreicht. Wo verfügbar, wird die Ersatzkarte angezeigt.
 -	Auto · GURS DOF025 · Slovenia	Automatisch · GURS DOF025 · Slowenien
 -	Auto · basemap.at · Austria	Automatisch · basemap.at · Österreich
 -	Auto · SWISSIMAGE · Switzerland	Automatisch · SWISSIMAGE · Schweiz
@@ -559,13 +558,32 @@ UiClearRipeningPeriod	Clear ripening period	Reifezeitraum löschen
 UiImagery	Imagery	Luftbilder
 UiMapImagery	Map imagery	Kartenbilder
 UiPofAllowance	Local attempts remaining in a rolling 24-hour window. CLSS limits also apply.	Verbleibende lokale Versuche innerhalb von 24 Stunden. Auch die CLSS-Limits gelten.
+UiAutoPof	Automatic POF16 downloads	Automatischer POF16-Download
+UiAutoPofHelp	At zoom 17+ in Slovenia, send visible square centers to CLSS. Each file may exceed 80 MB. Downloads resume after pauses.	Ab Zoom 17 in Slowenien werden die Mittelpunkte sichtbarer Quadrate an CLSS gesendet. Dateien können über 80 MB groß sein. Nach einer Pause geht es automatisch weiter.
+-	Could not save the POF16 setting.	Die POF16-Einstellung konnte nicht gespeichert werden.
+UiPofImport	Import POF16 files	POF16-Dateien importieren
+UiPofImportHelp	Select one or more POF RGB GeoTIFFs with their original names. Import works offline. Clearing the cache preserves the originals.	Eine oder mehrere POF-RGB-GeoTIFFs mit Originalnamen auswählen. Der Import funktioniert offline. Beim Leeren des Caches bleiben die Originale erhalten.
+UiPofStopImport	Stop import	Import stoppen
+-	Importing POF16 file {0} of {1}…	POF16-Datei {0} von {1} wird importiert …
+-	Import stopped.	Import gestoppt.
+-	Imported: {0} · Already saved: {1} · Failed: {2}	Importiert: {0} · Bereits gespeichert: {1} · Fehlgeschlagen: {2}
+-	Import failed. Check the files and folder permissions.	Import fehlgeschlagen. Dateien und Ordnerberechtigungen prüfen.
+-	No local POF16 attempts left.	Alle lokalen POF16-Versuche sind aufgebraucht.
+-	CLSS rate limit (HTTP 429).	CLSS begrenzt die Anfragen (HTTP 429).
+-	CLSS denied access (HTTP 403).	CLSS hat den Zugriff verweigert (HTTP 403).
+-	CLSS temporarily unavailable (HTTP 503).	CLSS ist vorübergehend nicht verfügbar (HTTP 503).
+-	POF16 paused by a previous version. Reason unknown.	POF16-Pause aus einer früheren Version. Grund unbekannt.
+-	CLSS asked to wait before retrying.	CLSS verlangt eine Wartezeit.
+-	Next attempt from {0}.	Nächster Versuch ab {0}.
 UiStopTransfer	Stop download	Download stoppen
 -	Waiting for the map…	Warten auf Karte …
 -	Zoom level {0}	Zoomstufe {0}
 UiMapCache	Map cache	Kartenspeicher
 UiCachePolicy	Reducing keeps visible images. Clearing removes all downloaded images.	Beim Verkleinern bleiben sichtbare Bilder erhalten. Beim Leeren werden alle heruntergeladenen Bilder entfernt.
 UiClearMapCache	Clear cache	Cache leeren
--	Delete all downloaded map images, including visible images and POF16? Download limits will not reset. To use the images offline again, download them again.	Alle heruntergeladenen Kartenbilder einschließlich sichtbarer Bilder und POF16 löschen? Das Downloadlimit bleibt bestehen. Für die Offline-Nutzung ist ein erneuter Download erforderlich.
+-	Nearest missing file: {0}	Nächste fehlende Datei: {0}
+-	Check the original POF name, RGB format and square coordinates.	Originalnamen der POF-Datei, RGB-Format und Koordinaten des Quadrats prüfen.
+-	Delete all cached map images, including visible images and imported POF16 copies? Original files and download limits will be kept.	Alle Kartenbilder im Cache löschen, auch sichtbare Bilder und importierte POF16-Kopien? Originaldateien und Downloadlimits bleiben erhalten.
 -	Clearing map cache…	Kartenspeicher wird geleert …
 -	Map cache cleared.	Kartenspeicher geleert.
 -	Some images could not be deleted. Check permissions or try again later.	Einige Bilder konnten nicht gelöscht werden. Prüfen Sie die Berechtigungen oder versuchen Sie es später erneut.
@@ -574,9 +592,7 @@ UiTrimCache	Reduce to selected size	Auf Zielgröße reduzieren
 -	Downloading the selected area. Moving the map cancels the request.	Der gewählte Ausschnitt wird geladen. Beim Verschieben der Karte wird der Download abgebrochen.
 -	Zoom in on Slovenia to level 17 or closer, with at most ten visible squares.	Vergrößern Sie die Karte in Slowenien auf Stufe 17 oder höher, bis höchstens zehn Quadrate sichtbar sind.
 -	All visible squares are available offline.	Alle sichtbaren Quadrate sind offline verfügbar.
--	CLSS has paused downloads. Saved images remain available.	CLSS hat Downloads vorübergehend gesperrt. Gespeicherte Bilder bleiben verfügbar.
 -	Cannot read the download allowance. Check folder permissions.	Das Downloadkontingent konnte nicht gelesen werden. Prüfen Sie die Ordnerberechtigungen.
--	No local attempts left. The allowance renews gradually over 24 hours.	Keine lokalen Versuche übrig. Das Kontingent erneuert sich schrittweise innerhalb von 24 Stunden.
 -	Some squares are unavailable. Wait 15 minutes before trying those again.	Einige Quadrate sind nicht verfügbar. Versuchen Sie es in 15 Minuten erneut.
 -	Each square covers 1 km² and may exceed 80 MB. Start with the missing square nearest the center.	Jedes Quadrat umfasst 1 km² und kann über 80 MB groß sein. Beginnen Sie mit dem fehlenden Quadrat, das der Mitte am nächsten liegt.
 -	Download nearest square	Nächstes Quadrat laden

@@ -148,6 +148,7 @@ namespace Orchard
         static IEnumerable<string> ResearchAliases(Suggestion option)
         {
             foreach(string alias in option.Aliases) yield return alias;
+            foreach(string related in option.RelatedNames) yield return related;
             if(option.CultivarNames!=null)
                 foreach(string label in option.CultivarNames.Skip(2).Take(3))
                     if(label!="") yield return label;

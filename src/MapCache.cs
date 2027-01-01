@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -93,16 +94,113 @@ namespace Orchard
         int cacheScan;
         readonly DispatcherTimer quotaTimer=new DispatcherTimer{Interval=TimeSpan.FromSeconds(30)};
 
+        string pofBlock="";
+        void ReadPofLimit() {
+            DateTime next;
+            var now=DateTime.UtcNow;
+            int status;
+            remainingSheets=pof.Remaining(now,out next);
+            var pause=pof.PauseUntil(now,out status);
+            pofLimited=remainingSheets<=0 || pause>now;
+            pofBlock="";
+            if(!pofLimited) return;
+            if(remainingSheets<0 || status<0) {
+                pofBlock=Lang.T("Cannot read the download allowance. Check folder permissions.");
+                return;
+            }
+            string reason=pause<=now?"No local POF16 attempts left.":
+                status==429?"CLSS rate limit (HTTP 429).":
+                status==403?"CLSS denied access (HTTP 403).":
+                status==503?"CLSS temporarily unavailable (HTTP 503).":
+                status==0?"POF16 paused by a previous version. Reason unknown.":
+                "CLSS asked to wait before retrying.";
+            var until=pause>next?pause:next;
+            // Do not display a time earlier than the actual deadline.
+            if(until.Ticks%TimeSpan.TicksPerSecond!=0 && until<DateTime.MaxValue.AddSeconds(-1))
+                until=until.AddTicks(TimeSpan.TicksPerSecond-until.Ticks%TimeSpan.TicksPerSecond);
+            pofBlock=Lang.T(reason)+" "+String.Format(Lang.Culture,Lang.T("Next attempt from {0}."),
+                until.ToLocalTime().ToString("G",Lang.Culture));
+        }
+        void RefreshPofStatus() {
+            if(!online || requests==null || importing!=null || pofBusy || trimming) return;
+            string previous=pofBlock;
+            if(sheetUnavailable) {
+                var now=DateTime.UtcNow;
+                var expired=unavailable.Where(p=>p.Value<=now).Select(p=>p.Key).ToArray();
+                foreach(string id in expired) unavailable.Remove(id);
+                if(expired.Length>0) RenderTiles();
+            }
+            if(UI<Grid>("ImageryPanel").Visibility==Visibility.Visible) UpdateImagery();
+            else if(pofLimited) ReadPofLimit();
+            if(!pofLimited) QueueAutoPof();
+            if(previous!=pofBlock && detail==Detail.Slovenia && !settle.IsEnabled && !NeedsLoad()) FinishTiles();
+        }
+        CancellationTokenSource importing;
+        async void ChoosePofFiles() {
+            if(!CanStartTransfer) return;
+            var picker=new Microsoft.Win32.OpenFileDialog{
+                Title=Lang.T("Import POF16 files"),Multiselect=true,CheckFileExists=true,
+                Filter="POF16 RGB GeoTIFF (*.tif, *.tiff)|*.tif;*.tiff"
+            };
+            try {
+                if(picker.ShowDialog(win)==true) await ImportPofFiles(picker.FileNames);
+            } catch(Exception ex) {
+                System.Diagnostics.Trace.WriteLine(ex);
+                Text("PofImportResult").Text=Lang.T("Import failed. Check the files and folder permissions.");
+            }
+        }
+        bool CanStartTransfer { get {return importing==null && !pofBusy && wanted.Count==0 && !trimming;} }
+        async Task ImportPofFiles(string[] files) {
+            if(!CanStartTransfer || files.Length==0) return;
+            int added=0,existing=0,failed=0;
+            string firstError=null;
+            importing=new CancellationTokenSource();
+            var token=importing.Token;
+            var result=Text("PofImportResult");
+            try {
+                UpdateImagery();
+                for(int i=0;i<files.Length && !token.IsCancellationRequested;i++) {
+                    string path=files[i];
+                    result.Text=String.Format(Lang.Culture,Lang.T("Importing POF16 file {0} of {1}…"),i+1,files.Length);
+                    try {
+                        if(await Task.Run(()=>pof.Import(path,token),token)) added++;
+                        else existing++;
+                    } catch(OperationCanceledException) {break;}
+                    catch(Exception ex) {
+                        System.Diagnostics.Trace.WriteLine(ex);
+                        if(firstError==null) firstError=Path.GetFileName(path)+" — "+Lang.T(
+                            ex is InvalidDataException || ex is FileFormatException || ex is NotSupportedException?
+                            "Check the original POF name, RGB format and square coordinates.":
+                            "Import failed. Check the files and folder permissions.");
+                        failed++;
+                    }
+                }
+            } finally {
+                importing.Dispose();importing=null;
+                result.Text=(token.IsCancellationRequested?Lang.T("Import stopped.")+" ":"")+
+                    String.Format(Lang.Culture,Lang.T("Imported: {0} · Already saved: {1} · Failed: {2}"),added,existing,failed);
+                if(failed>0) result.Text+="\n"+firstError;
+                if(added>0 || existing>0) {
+                    pof.Invalidate();
+                    if(online && requests!=null && detail==Detail.Slovenia) RenderTiles();
+                    CheckCache(false);
+                }
+                UpdateImagery();
+            }
+        }
         void SetupImagery() {
-            quotaTimer.Tick+=(s,e)=>{
-                if(sheetUnavailable && unavailable.Values.Any(t=>t<=DateTime.UtcNow)) RenderTiles();
-                else UpdateImagery();
-            };
-            win.Closed+=(s,e)=>quotaTimer.Stop();
-            UI<Grid>("ImageryPanel").IsVisibleChanged+=(s,e)=>{
+            SetupAutoPof();
+            quotaTimer.Tick+=(s,e)=>RefreshPofStatus();
+            win.Closed+=(s,e)=>{quotaTimer.Stop();if(importing!=null) importing.Cancel();};
+            UI<Border>("MapPage").IsVisibleChanged+=(s,e)=>{
                 if((bool)e.NewValue) quotaTimer.Start();
-                else { quotaTimer.Stop(); ResumeMapDownloads(); }
+                else quotaTimer.Stop();
             };
+            UI<Grid>("ImageryPanel").IsVisibleChanged+=(s,e)=>{
+                if(!(bool)e.NewValue) ResumeMapDownloads();
+            };
+            Click("ImportPof",ChoosePofFiles);
+            Click("StopImportPof",()=>{if(importing!=null) importing.Cancel();});
             Click("OpenImagery",()=>{
                 ClosePlaces(true);
                 Show("ImageryPanel",true);
@@ -115,17 +213,17 @@ namespace Orchard
             Click("CloseImagery",CloseImagery);
             Click("PofNearest",()=>DownloadArea(false));
             Click("PofArea",()=>DownloadArea(true));
-            Click("PofStop",()=>{CancelPofPlan();CloseImagery();RenderTiles();});
-            Click("StopPof",()=>{CancelPofPlan();RenderTiles();});
+            Click("PofStop",()=>{StopPofForView();CloseImagery();RenderTiles();});
+            Click("StopPof",()=>{StopPofForView();RenderTiles();});
             foreach(int mb in new[]{500,2000,5000}) {
                 int size=mb;
                 Click("Target"+size,()=>{cacheTarget=size;UpdateCacheControls();});
             }
             Click("TrimCache",()=>{
-                if(!trimming && Ask(Lang.T("Remove older map images to reach the selected size? Downloading them again may use your allowance."))) CheckCache(true);
+                if(!trimming && importing==null && Ask(Lang.T("Remove older map images to reach the selected size? Downloading them again may use your allowance."))) CheckCache(true);
             });
             Click("ClearMapCache",()=>{
-                if(Btn("ClearMapCache").IsEnabled && Ask(Lang.T("Delete all downloaded map images, including visible images and POF16? Download limits will not reset. To use the images offline again, download them again.")))
+                if(Btn("ClearMapCache").IsEnabled && Ask(Lang.T("Delete all cached map images, including visible images and imported POF16 copies? Original files and download limits will be kept.")))
                     CheckCache(true,true);
             });
         }
@@ -138,26 +236,29 @@ namespace Orchard
             Show("ImageryPanel",false);
             ResumeMapDownloads();
             Btn("OpenImagery").Focus();
+            QueueAutoPof();
         }
         void UpdateImagery() {
-            remainingSheets=pof.Remaining(DateTime.UtcNow);
-            bool paused=pof.Paused;
-            pofLimited=remainingSheets<=0 || paused;
+            ReadPofLimit();
             bool running=wanted.Count>0;
             int count=Math.Max(0,Math.Min(remainingSheets,missing.Count));
             Text("PofQuota").Text=(remainingSheets<0?"—":remainingSheets.ToString())+" / "+Pof.Limit;
             string hint=running?"Downloading the selected area. Moving the map cancels the request.":
                 detail!=Detail.Slovenia || !LocalView(level,viewCount)?"Zoom in on Slovenia to level 17 or closer, with at most ten visible squares.":
                 missing.Count==0 && !sheetUnavailable?"All visible squares are available offline.":
-                paused?"CLSS has paused downloads. Saved images remain available.":
-                remainingSheets<0?"Cannot read the download allowance. Check folder permissions.":
-                remainingSheets==0?"No local attempts left. The allowance renews gradually over 24 hours.":
+                pofLimited?null:
                 sheetUnavailable?"Some squares are unavailable. Wait 15 minutes before trying those again.":
                 "Each square covers 1 km² and may exceed 80 MB. Start with the missing square nearest the center.";
-            Text("PofHint").Text=String.Format(Lang.Culture,Lang.T("Zoom level {0}"),level)+" · "+Lang.T(hint);
+            Text("PofHint").Text=String.Format(Lang.Culture,Lang.T("Zoom level {0}"),level)+" · "+(hint==null?pofBlock:Lang.T(hint));
             Btn("PofNearest").Content=Lang.T("Download nearest square");
             Btn("PofArea").Content=Lang.T("Download visible squares")+" ("+count+")";
-            bool ready=detail==Detail.Slovenia && !running && count>0 && !pofLimited && !pofBusy && !trimming;
+            bool showName=detail==Detail.Slovenia && nearestUncached!=null;
+            Text("PofImportName").Text=showName?String.Format(Lang.Culture,Lang.T("Nearest missing file: {0}"),"POF_"+nearestUncached+".tif"):"";
+            Show("PofImportName",showName);
+            Btn("ImportPof").IsEnabled=CanStartTransfer;
+            Show("ImportPof",importing==null);
+            Show("StopImportPof",importing!=null);
+            bool ready=detail==Detail.Slovenia && CanStartTransfer && count>0 && !pofLimited && LocalView(level,viewCount);
             Show("PofNearest",!running && detail==Detail.Slovenia && LocalView(level,viewCount));
             Show("PofArea",!running && detail==Detail.Slovenia && count>1);
             Show("PofStop",running);
@@ -170,12 +271,13 @@ namespace Orchard
                 button.Tag=mb==cacheTarget?"active":null;
                 button.IsEnabled=!trimming;
             }
-            Btn("TrimCache").IsEnabled=!trimming && !pofBusy && wanted.Count==0 && cacheBytes>cacheTarget*1000000L;
-            Btn("ClearMapCache").IsEnabled=!trimming && !pofBusy && wanted.Count==0 && cacheBytes>0;
+            Btn("TrimCache").IsEnabled=CanStartTransfer && cacheBytes>cacheTarget*1000000L;
+            Btn("ClearMapCache").IsEnabled=CanStartTransfer && cacheBytes>0;
         }
         async void CheckCache(bool shrink,bool clear=false) {
-            if(trimming || (clear && (pofBusy || wanted.Count!=0))) return;
+            if(trimming || (shrink && importing!=null) || (clear && (pofBusy || wanted.Count!=0))) return;
             int scan=++cacheScan;
+            if(clear) StopPofForView();
             trimming=shrink;
             clearingMapCache=clear;
             cacheBytes=-1;

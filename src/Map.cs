@@ -206,6 +206,7 @@ namespace Orchard
             Btn("HarvestTab").Tag=null;
             Show("TreePage",!active);
             Show("MapPage",active);
+            if(active) QueueAutoPof();
             Btn("MapTab").Tag=active?"active":null;
             Btn("TreesTab").Tag=active?null:"active";
         }
