@@ -30,6 +30,9 @@
 !/docs/screenshots/add-tree.png
 !/docs/screenshots/orchard-map.png
 !/docs/screenshots/harvest-overview.png
+!/docs/screenshots/home.png
+!/docs/screenshots/seed-inventory.png
+!/docs/screenshots/seed-detail.png
 !/src/
 /src/*
 !/src/ResearchDescriptions.cs

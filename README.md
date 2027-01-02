@@ -14,9 +14,9 @@
 >
 > Extract the ZIP to a writable folder and open **My Garden Planner.exe**. See [License](#license) for the terms of 0.9.6 onward and the earlier MIT grant. [Third-party material](THIRD_PARTY_NOTICES.md) has separate terms. The [reference books](#reference-books) are included in the repository as separate PDFs.
 
-[![Garden with six vegetable beds, a greenhouse and a selected tomato bed measuring 300 by 125 cm](docs/screenshots/garden.png?v=0.9.8)](docs/screenshots/garden.png)
+[![Garden with six vegetable beds, a greenhouse and a selected tomato bed measuring 300 by 125 cm](docs/screenshots/garden.png?v=1.0.0)](docs/screenshots/garden.png)
 
-*The sample garden in My Garden Planner 0.9.8, shown in Charcoal Grove. All screenshots use the English interface and fictional records.*
+*The sample garden in My Garden Planner 1.0.0, shown in Charcoal Grove. All screenshots use the English interface and fictional records.*
 
 **New in 1.0.0** · Open Home for harvest reminders and optional weather. Track seasonal [seed inventory](docs/Seed-inventory.md) and shopping lists. The fruit catalog includes 6,230 distinct cultivars and 6,036 research profiles. Use **HD** to request POF16 imagery manually. See the [complete changes](CHANGELOG.md#100).
 
@@ -108,7 +108,7 @@ The latest catalog review added 165 combinations across 20 previously covered sp
 
 ## Orchard planning and visualization
 
-[![Gala apple in Orchard with a yellow-red header, M9 rootstock and fruit characteristics](docs/screenshots/tree-details.png?v=0.9.8)](docs/screenshots/tree-details.png)
+[![Gala apple in Orchard with a yellow-red header, M9 rootstock and fruit characteristics](docs/screenshots/tree-details.png?v=1.0.0)](docs/screenshots/tree-details.png)
 
 Start with **Planned** plants and a written location such as “North fence”. If there are no planned plants, the shortcut in **Planned** opens the form with this status selected. You can use the tree list and location descriptions without setting up a map.
 
@@ -119,6 +119,8 @@ Open **Location** and search for a place or coordinates. The background loads au
 To position a tree, use the pin beside **Location**, click the trunk position, and choose **Confirm location**. The pin shows a red center when coordinates are set. The coordinates remain in the draft until you save the tree. **Cancel** returns to the form without changing the prior position. Coordinates and written descriptions are stored separately.
 
 ## Home and weather
+
+[![Home dashboard with upcoming ripening, orchard counts and garden seed stock](docs/screenshots/home.png?v=1.0.0)](docs/screenshots/home.png)
 
 Open **Home** for varieties ripening now or starting in the next 14 days, planted beds, harvests this month and seed lots expiring this year. The dashboard uses dates from your journal.
 
@@ -132,13 +134,17 @@ Open **Garden** to try the sample or choose **+** to start with an empty plan. T
 
 Select a shape to draw a bed, path or greenhouse. Click a dimension to edit it or use the A–B tape to check distances. Lock beds before previewing an automatic layout with **Arrange**. Drag one of six starter vegetables onto a bed or use **Crop and variety** to select from 42 crops, five maize subtypes and 97 varieties. Set the planting status and harvest months. In **Seed inventory**, track lots and their origins, carry stock between seasons and prepare a shopping list. Back up the journal before upgrading. Earlier versions can lose seed data if they save the journal. See the [Garden walkthrough](https://github.com/Fey142/My-Garden-Planner/wiki#vegetable-garden) for measurements and layout controls.
 
+[![Seasonal seed inventory with a selected Begunec tomato seed lot](docs/screenshots/seed-inventory.png?v=1.0.0)](docs/screenshots/seed-inventory.png)
+
+[![Home-saved lettuce seed showing original source and harvest year](docs/screenshots/seed-detail.png?v=1.0.0)](docs/screenshots/seed-detail.png)
+
 **Work in progress** · The starter vegetable catalog is incomplete. You can add custom names. The orchard calendar tracks fruit ripening. An integrated vegetable sowing calendar and automatic climate adjustments are planned.
 
 ## Calendar
 
 Want to know what ripens together in September, or where the gaps are in summer? Open **Add plant** or **Edit plant** and set **Ripening period** from your own observations. Select **13 Jul** to mark **13–19 Jul**, then choose **26 Jul** to extend the range. Confirm and save the plant. The three-month picker centers the selected month. For ranges longer than 100 days it tries swapping the dates once, then asks for a correction if needed. This optional period repeats annually, can cross New Year and is independent of **Planting Date**.
 
-[![Individual plants in Calendar, with twelve ripening periods for planted and planned fruit](docs/screenshots/harvest-overview.png?v=0.9.8)](docs/screenshots/harvest-overview.png)
+[![Individual plants in Calendar, with twelve ripening periods for planted and planned fruit](docs/screenshots/harvest-overview.png?v=1.0.0)](docs/screenshots/harvest-overview.png)
 
 *The twelve sample plants are sorted by ripening date. Green bars mark planted fruit and amber bars mark planned fruit. Switch off **Show planned plants** to compare only the planted rows.*
 
@@ -182,7 +188,7 @@ If a plant dies, moves to another garden or is no longer part of your plans, you
 2. Select **Orchard → Archived** to find the full record, including its previous status, location, notes and photos. **All**, **Planted** and **Planned** show active plants only. Archived records stay off the map, harvest calendar and active counts.
 3. Choose the **circular arrows** to restore the previous Planted or Planned status.
 
-[![Archived Bluecrop blueberry with the archive date, reason, restore button and shredder](docs/screenshots/archived.png?v=0.9.8)](docs/screenshots/archived.png)
+[![Archived Bluecrop blueberry with the archive date, reason, restore button and shredder](docs/screenshots/archived.png?v=1.0.0)](docs/screenshots/archived.png)
 
 **Permanent deletion** is a separate action. Click the shredder in **Archived** or the trash icon on an active card or in **Edit plant**. Click **Confirm deletion** on the same button to delete the record permanently. Press **Esc** or click elsewhere to cancel.
 
@@ -204,11 +210,15 @@ Select any screenshot to open it at full size. The example map uses a synthetic 
 
 | [Orchard](docs/screenshots/tree-details.png) | [Garden](docs/screenshots/garden.png) |
 | --- | --- |
-| [![Gala apple in Orchard with a yellow-red header, M9 rootstock and fruit characteristics](docs/screenshots/tree-details.png?v=0.9.8)](docs/screenshots/tree-details.png) | [![Garden with six vegetable beds, a greenhouse and a selected tomato bed measuring 300 by 125 cm](docs/screenshots/garden.png?v=0.9.8)](docs/screenshots/garden.png) |
+| [![Gala apple in Orchard with a yellow-red header, M9 rootstock and fruit characteristics](docs/screenshots/tree-details.png?v=1.0.0)](docs/screenshots/tree-details.png) | [![Garden with six vegetable beds, a greenhouse and a selected tomato bed measuring 300 by 125 cm](docs/screenshots/garden.png?v=1.0.0)](docs/screenshots/garden.png) |
 | **Add plant** | **Archive** |
-| [![Add plant with a planned Crimson Seedless grapevine, the grape use filter and variety details](docs/screenshots/add-tree.png?v=0.9.8)](docs/screenshots/add-tree.png) | [![Archived Bluecrop blueberry with the archive date, reason, restore button and shredder](docs/screenshots/archived.png?v=0.9.8)](docs/screenshots/archived.png) |
+| [![Add plant with a planned Crimson Seedless grapevine, the grape use filter and variety details](docs/screenshots/add-tree.png?v=1.0.0)](docs/screenshots/add-tree.png) | [![Archived Bluecrop blueberry with the archive date, reason, restore button and shredder](docs/screenshots/archived.png?v=1.0.0)](docs/screenshots/archived.png) |
 | **Calendar** | **Location** |
-| [![Individual plants in Calendar, with twelve ripening periods for planted and planned fruit](docs/screenshots/harvest-overview.png?v=0.9.8)](docs/screenshots/harvest-overview.png) | [![Location with twelve fruit markers on an illustrative orchard plan](docs/screenshots/orchard-map.png?v=0.9.8)](docs/screenshots/orchard-map.png) |
+| [![Individual plants in Calendar, with twelve ripening periods for planted and planned fruit](docs/screenshots/harvest-overview.png?v=1.0.0)](docs/screenshots/harvest-overview.png) | [![Location with twelve fictional fruit markers on a synthetic orchard map (not a GURS image)](docs/screenshots/orchard-map.png?v=1.0.0)](docs/screenshots/orchard-map.png) |
+| **Home** | **Seed inventory** |
+| [![Home dashboard](docs/screenshots/home.png?v=1.0.0)](docs/screenshots/home.png) | [![Seasonal seed inventory](docs/screenshots/seed-inventory.png?v=1.0.0)](docs/screenshots/seed-inventory.png) |
+| **Home-saved seed** | |
+| [![Home-saved seed origin details](docs/screenshots/seed-detail.png?v=1.0.0)](docs/screenshots/seed-detail.png) | |
 
 ## Installation
 
