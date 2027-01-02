@@ -161,6 +161,8 @@ namespace Orchard
             return db.Seeds.Filter(season,seedQuery,cropFilter,varietyFilter,brandFilter,statusFilter).OrderBy(l=>db.Seeds.Name(l.Crop)).ThenBy(l=>db.Seeds.Name(l.Variety));
         }
         FrameworkElement SeedIcon(string id,int size){
+            var approved=VegetableArtwork.Icon(id);
+            if(approved!=null)return new Image{Source=approved,Width=size,Height=size,Stretch=Stretch.Uniform};
             int index=Array.IndexOf(GardenPlan.Kinds,id);
             if(index>=0&&index<6)return new Image{Source=GardenCanvas.Art[index],Width=size,Height=size};
             return new System.Windows.Shapes.Path{Width=size*.7,Height=size*.7,Stretch=Stretch.Uniform,
@@ -212,7 +214,7 @@ namespace Orchard
         }
         Suggestion SeedSuggestion(Vegetable v){
             var s=new Suggestion(v.Name){Category=L("Vegetables","Zelenjadnice","Gemüse"),
-                CultivarNames=new[]{"","",v.En,v.Sl,v.De}};
+                CultivarNames=new[]{"","",v.En,v.Sl,v.De},VegetableIcon=VegetableArtwork.Icon(v.Id)};
             foreach(string alias in (v.Aliases??"").Split(';'))if(alias!="")s.Add(alias);
             if(v.IsCrop)s.SetSpeciesLabels(v.Botanical);
             else s.ParentSpecies=SeedSuggestion(db.Seeds.Get(v.Parent));
@@ -280,7 +282,16 @@ namespace Orchard
                 return;
             }
             var cat=VegetableCatalog.Reference;
-            var header=new WrapPanel();host.Children.Add(header);
+            var header=new WrapPanel();
+            var banner=new DockPanel{LastChildFill=true,Margin=new Thickness(0,0,0,8)};
+            var picture=VegetableArtwork.Photo(crop.Id);
+            if(picture!=null){
+                var art=new Border{Name="SeedCropPhoto",Width=240,Height=160,Margin=new Thickness(8,0,0,0),CornerRadius=new CornerRadius(8),
+                    VerticalAlignment=VerticalAlignment.Top,Background=new ImageBrush(picture){Stretch=Stretch.UniformToFill},
+                    ToolTip=L("Illustrative crop image (AI)","Ilustrativna slika zelenjadnice (AI)","Illustratives Gemüsebild (KI)")};
+                Put(banner,art,Dock.Right);
+            }
+            banner.Children.Add(header);host.Children.Add(banner);
             header.Children.Add(Text(crop.FullName+"  "+crop.Botanical+(v==null?"":"  ·  "+v.Name),16));
             var sources=new StackPanel{Visibility=Visibility.Collapsed};host.Children.Add(sources);
             var ids=new List<string>();
@@ -295,9 +306,9 @@ namespace Orchard
                 line(L("Registration (Slovenia)","Registrska št. (Slovenija)","Registernummer (Slowenien)"),entry.Registration);
                 line(L("Date of addition","Datum vpisa","Eintragungsdatum"),entry.Listed);
                 foreach(var f in cat.Facts[entry.Id]){
-                    int k=Array.IndexOf(new[]{"growth","fruit","use","storage","harvest","sowing","group","maintenance"},f[1]);
-                    string label=L("Growth|Characteristics|Use|Storage|Harvest|Sowing|Group|Maintenance breeding",
-                        "Rast|Lastnosti|Uporaba|Skladiščenje|Spravilo|Setev|Skupina|Vzdrževalna selekcija","Wuchs|Merkmale|Verwendung|Lagerung|Ernte|Aussaat|Gruppe|Erhaltungszüchtung");
+                    int k=Array.IndexOf(new[]{"growth","fruit","use","storage","harvest","sowing","group","maintenance","origin"},f[1]);
+                    string label=L("Growth|Characteristics|Use|Storage|Harvest|Sowing|Group|Maintenance breeding|Origin",
+                        "Rast|Lastnosti|Uporaba|Skladiščenje|Spravilo|Setev|Skupina|Vzdrževalna selekcija|Izvor","Wuchs|Merkmale|Verwendung|Lagerung|Ernte|Aussaat|Gruppe|Erhaltungszüchtung|Herkunft");
                     line(k<0?f[1]:label.Split('|')[k],L(f[2],f[3],f[4]));ids.Add(f[5]);
                 }
             }

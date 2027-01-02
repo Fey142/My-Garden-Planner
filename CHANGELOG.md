@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.0.1
+
+- Show radar sources on separate lines. Show 1a-vreme.si only when requested, mark the displayed source in green and unavailable sources in red, and keep the map size fixed during a switch.
+
+- Verify each vegetable photo and icon in the application asset pack and include them in the expected file count.
+
+- Expand the vegetable catalogue to 52 crop choices and 186 cultivars, including 89 newly researched cultivars with linked sources. Add approved original AI-generated illustrative crop photographs and icons to the garden and seed inventory. Rename Redkev to Črna redkev while preserving the original ID and search aliases.
+
+- Automatically use 1a-vreme.si for the precipitation layer if ARSO times out, returns an unreadable image or falls more than 20 minutes behind. Keep the same map, zoom and location marker, adapt the timeline to available observations and return to ARSO when it catches up. Keep the last good image with its actual timestamp if neither source updates.
+
+- Review fruit-colour artwork for 2,239 cultivars across 14 species; correct 314 paired icons and illustrative species images where supported by evidence. Keep uncertain cultivars and pollinator artwork unchanged.
+
+- Show the complete fruit species and cultivar name in the Add plant and Edit plant header, wrapping longer names instead of truncating them.
+
 ## 1.0.0
 
 ### Home and weather

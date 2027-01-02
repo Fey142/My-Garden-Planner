@@ -75,6 +75,7 @@
 !/src/Rootstocks.tsv
 !/src/CultivarNames.tsv
 !/src/CultivarArtwork.tsv
+!/src/ColourReview101.tsv
 !/src/CultivarOrigins.tsv
 !/src/CultivarAliases.tsv
 !/src/SpeciesAliases.tsv
@@ -1492,3 +1493,13 @@ Backups/
 !/src/MapPreviewSlovenia.png
 !/src/MapPreviewSatellite.png
 !/src/MapPreviewStreets.png
+
+# Approved vegetable artwork
+!/src/VegetableArtwork.cs
+!/Catalog/vegetable-artwork.tsv
+!/Catalog/vegetable-photos/
+/Catalog/vegetable-photos/*
+!/Catalog/vegetable-photos/*.jpg
+!/references/vegetable-icons/
+/references/vegetable-icons/*
+!/references/vegetable-icons/*.png

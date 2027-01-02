@@ -139,7 +139,7 @@ namespace Orchard
                     row.Padding=new Thickness(4);
                     if(add!=i && !(add<0 && bed!=null && bed.Kind==GardenPlan.Kinds[i]))row.BorderBrush=Brushes.Transparent;
                     var cell=new StackPanel{Orientation=Orientation.Horizontal};
-                    cell.Children.Add(new Image{Source=GardenCanvas.Art[i],Width=30,Height=30});
+                    cell.Children.Add(new Image{Source=(ImageSource)VegetableArtwork.Icon(GardenPlan.Kinds[i])??GardenCanvas.Art[i],Width=30,Height=30});
                     if(!foldLeft)cell.Children.Add(Text(name,13));
                     row.Content=cell;
                     Point? press=null;
@@ -177,7 +177,9 @@ namespace Orchard
                 }
                 right.Children.Add(Text(BedTitle(plan,bed),20));
                 if(i<6){
-                    right.Children.Add(Text(BedCrop(bed),17));
+                    var cropLine=new DockPanel();
+                    Put(cropLine,SeedIcon(bed.CropId??bed.Kind,36),Dock.Left);
+                    cropLine.Children.Add(Text(BedCrop(bed),17));right.Children.Add(cropLine);
                     ButtonIn(right,L("Crop and variety","Vrsta in sorta","Art und Sorte"),()=>ChooseBedCrop(bed.Copy())).IsEnabled=!bed.Locked;
                 }
                 Dimensions();

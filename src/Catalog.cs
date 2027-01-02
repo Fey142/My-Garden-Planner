@@ -51,6 +51,7 @@ namespace Orchard
     internal sealed class Suggestion
     {
         public string Name { get; private set; }
+        public System.Windows.Media.ImageSource VegetableIcon { get; set; }
         internal string Shape=""; // C, F or empty when the form is not documented
         internal string Artwork;
         internal string GrapeUse="";

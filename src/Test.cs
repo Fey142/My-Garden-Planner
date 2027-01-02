@@ -186,6 +186,70 @@ namespace Orchard
             if(!ok) throw new Exception("FAILED: "+description);
             Console.WriteLine("PASS  "+description);
         }
+        static void CheckRadarBackup(App ui){
+            var now=new DateTime(2027,1,2,15,0,0,DateTimeKind.Utc);
+            const string sample=@"mapOverlay[12] = ""https://www.1a-vreme.si/uploads/radar/02January2027/0123456789abcdef0123456789abcdef.png"";
+                mapOverlayTime[12] = ""15:50"";";
+            var data=BackupRadarTimes(sample,now);
+            Check(data.Length==1 && data[0].Backup && data[0].Time==now.AddMinutes(-10) &&
+                data[0].path.StartsWith("/uploads/radar/"),"1A radar pairs indexed local winter times and paths");
+            Check(BackupRadarTimes(sample.Replace("January","July"),now.AddMonths(6)).Single().Time==now.AddMonths(6).AddMinutes(-70),
+                "1A radar uses Slovenian summer time even on computers in another zone");
+            Check(BackupRadarTimes(sample.Replace("www.","fake.")+sample.Replace("Time[12]","Time[11]")+
+                sample.Replace("15:50","16:55")+sample.Replace("January","Fake")+sample.Replace("radar/","radar/../"),now).Length==0,
+                "1A radar rejects unrelated hosts, mismatches, future times and invalid paths");
+            var midnight=BackupRadarTimes(sample.Replace("02January","01January").Replace("15:50","23:50")+
+                sample.Replace("15:50","00:00"),now);
+            Check(midnight.Length==2 && (midnight[1].Time-midnight[0].Time).TotalMinutes==10,"1A radar dates across midnight");
+            var empty=new RadarFrame[0];
+            var token=System.Threading.CancellationToken.None;
+            var picture=new DrawingImage();picture.Freeze();
+            int calls=0;
+            Func<bool,int,RadarFrame[]> feed=(backup,age)=>new[]{new RadarFrame{Backup=backup,Time=now.AddMinutes(-age),path=backup?"b":"a"}};
+            var sources=new RadarSources(ui);
+            var primary=sources.Dots[0];
+            var backupDot=sources.Dots[1];
+            var backupRow=(StackPanel)backupDot.Parent;
+            Check(primary.Visibility==Visibility.Hidden && backupRow.Visibility==Visibility.Collapsed,
+                "Radar shows no dots or backup label before requests");
+            var result=LoadRadarWindow(now,empty,b=>{calls++;return feed(b,5);},f=>picture,token,sources.Report);
+            Check(calls==1 && !result.Last().Backup,"Fresh ARSO radar never requests 1A");
+            Check(primary.Fill==ui.theme["Muted"],"Radar success is not green until image is displayed");
+            sources.Display(result.Last().Backup);
+            sources.Measure(new Size(400,100));
+            double sourceHeight=sources.DesiredSize.Height;
+            Check(primary.Fill==ui.theme["HarvestSwitchOn"] && backupRow.Visibility==Visibility.Collapsed,
+                "Fresh ARSO shows a single green source");
+            bool attempted=false;
+            result=LoadRadarWindow(now,empty,b=>{
+                if(!b)throw new TimeoutException();
+                attempted=backupRow.Visibility==Visibility.Visible && primary.Fill==ui.theme["Trash"] && backupDot.Fill==ui.theme["Muted"];
+                return feed(true,10);
+            },f=>picture,token,sources.Report);
+            Check(result.Last().Backup && result.Last().Picture==picture,"1A radar serves a primary index outage");
+            sources.Display(result.Last().Backup);
+            sources.Measure(new Size(400,100));
+            Check(attempted && primary.Fill==ui.theme["Trash"] && backupDot.Fill==ui.theme["HarvestSwitchOn"] &&
+                sourceHeight==sources.DesiredSize.Height,"1A appears on request and turns green without resizing the radar");
+            try{LoadRadarWindow(now,result,b=>empty,f=>picture,token,sources.Report);}catch(InvalidDataException){}
+            Check(primary.Fill==ui.theme["Trash"] && backupDot.Fill==ui.theme["Trash"],"Both failed radar feeds are red even with cached imagery");
+            result=LoadRadarWindow(now,empty,b=>feed(b,5),f=>{if(!f.Backup)throw new InvalidDataException();return picture;},token);
+            Check(result.Last().Backup,"1A radar takes over when only the ARSO image fails");
+            result=LoadRadarWindow(now,result,b=>feed(b,4),f=>picture,token,sources.Report);
+            sources.Display(result.Last().Backup);
+            Check(primary.Fill==ui.theme["HarvestSwitchOn"] && backupRow.Visibility==Visibility.Collapsed,
+                "Radar hides the backup row when ARSO resumes");
+            Check(!result.Last().Backup,"Recovered ARSO radar resumes without reopening");
+            result=LoadRadarWindow(now,empty,b=>feed(b,b?10:30),f=>picture,token);
+            Check(result.Last().Backup,"Stale ARSO radar replaced by fresher 1A");
+            result=LoadRadarWindow(now,result,b=>feed(b,b?10:30),f=>{throw new Exception();},token);
+            Check(result.Last().Picture==picture,"Reuse decoded 1A radar without downloading it again");
+            bool kept=false;
+            try{LoadRadarWindow(now,result,b=>feed(b,35),f=>picture,token);}catch(InvalidDataException){kept=true;}
+            Check(kept && result.Last().Picture==picture,"Older feeds cannot replace newer cached radar");
+            result=LoadRadarWindow(now,empty,b=>feed(b,b?50:30),f=>picture,token);
+            Check(!result.Last().Backup && OldRadar(result.Last().Time,now),"Newest stale radar remains marked as old");
+        }
         static void CheckCultivarCapitalization(string root)
         {
             string originalLanguage=Lang.Code;
@@ -1553,6 +1617,7 @@ namespace Orchard
                     Check(RadarWorld(14.51,46.06).X<RadarWorld(15.65,46.56).X &&
                         RadarWorld(14.51,46.06).Y>RadarWorld(15.65,46.56).Y,"Radar aligns with street map axes");
                     RadarMap.CheckExtent(Check);
+                    CheckRadarBackup(ui);
                     click("TreesTab");
                     check("Tab","TreesTab");
                     click("GardenTab");
@@ -3627,6 +3692,26 @@ namespace Orchard
                             heading.IsAncestorOf(ui.Input("VarietyInput")) && heading.IsAncestorOf(ui.Input("SpeciesInput")),
                             "pickers remain fixed when scrolling "+width);
                     }
+                    // Full draft captions must be visible at ordinary desktop sizes, even
+                    // when a long cultivar needs more than one line.
+                    ui.Input("SpeciesInput").Text="Grapevine";
+                    foreach(int width in new[]{1900,1540,1250,970}) {
+                        ui.win.Width=width; ui.win.Height=900;
+                        foreach(string cultivarName in new[]{"Crimson Seedless",new string('x',105)}) {
+                            ui.Input("VarietyInput").Text=cultivarName; pump();
+                            var c=ui.Text("DraftCaption");
+                            var measure=new FormattedText(c.Text,Lang.Culture,FlowDirection.LeftToRight,
+                                new Typeface(c.FontFamily,c.FontStyle,c.FontWeight,c.FontStretch),c.FontSize,Brushes.Black,
+                                VisualTreeHelper.GetDpi(c).PixelsPerDip){MaxTextWidth=Math.Max(1,c.ActualWidth)};
+                            Check(c.IsVisible && c.Text.EndsWith(cultivarName) && c.TextTrimming==TextTrimming.None &&
+                                c.TextWrapping==TextWrapping.Wrap && c.ActualHeight+1>=measure.Height &&
+                                bounds("DraftCaption").Right<=bounds("DraftImage").Left+1 &&
+                                bounds("DraftCaption").Bottom<=bounds("DraftStatusSection").Top+1 &&
+                                bounds("DraftStatusSection").Bottom<=heading.ActualHeight+1,
+                                "full draft cultivar caption fits "+width+" / "+cultivarName.Length);
+                        }
+                    }
+                    ui.Input("SpeciesInput").Text="Apple";ui.Input("VarietyInput").Text="Gala";
                     ui.win.Width=ui.win.MinWidth; ui.win.Height=ui.win.MinHeight; pump();
                     Check(ReferenceEquals(headerFields.Parent,headerHost) && headerHost.IsVisible &&
                         Grid.GetRow(headerHost)==1 && ui.Input("RootInput").Text=="M9" &&
@@ -4178,25 +4263,33 @@ namespace Orchard
                     Check(catalog.Icon("Apple","Amber")=="apple" && catalog.Icon("Japanese quince","Fortunella")=="japanese-quince",
                         "yellow artwork stays within autumn olive");
                     var artworkRows=File.ReadLines("CultivarArtwork.tsv").Skip(1).Select(line=>line.Split('\t')).ToArray();
-                    Check(artworkRows.Length==1338 && artworkRows.Select(r=>r[0]+"/"+r[1]).Distinct().Count()==artworkRows.Length &&
-                        artworkRows.Count(r=>r[0]=="Apple")==709 &&
-                        artworkRows.Count(r=>r[2]=="sweet-cherry-dark")==109 &&
-                        artworkRows.Count(r=>r[2]=="sweet-cherry-bicolor")==24 &&
-                        artworkRows.Count(r=>r[2]=="kiwi-gold")==6 && artworkRows.Count(r=>r[2]=="kiwi-red")==1 &&
+                    Check(artworkRows.Length==1503 && artworkRows.Select(r=>r[0]+"/"+r[1]).Distinct().Count()==artworkRows.Length &&
+                        artworkRows.Count(r=>r[0]=="Apple")==769 &&
+                        artworkRows.Count(r=>r[2]=="sweet-cherry-dark")==119 &&
+                        artworkRows.Count(r=>r[2]=="sweet-cherry-bicolor")==28 &&
+                        artworkRows.Count(r=>r[2]=="kiwi-gold")==7 && artworkRows.Count(r=>r[2]=="kiwi-red")==1 &&
                         artworkRows.Count(r=>r[2]=="kiwiberry-blush")==6 && artworkRows.Count(r=>r[2]=="kiwiberry-red")==3 &&
-                        artworkRows.Count(r=>r[2]=="cherry-plum-gold")==5 &&
+                        artworkRows.Count(r=>r[2]=="cherry-plum-gold")==8 &&
                         artworkRows.Count(r=>r[2]=="cherry-plum-purple")==21 &&
                         artworkRows.Count(r=>r[2]=="cherry-plum-red")==12 &&
-                        artworkRows.Count(r=>r[2]=="fig-brown")==14 &&
-                        artworkRows.Count(r=>r[2]=="fig-gold")==34 &&
-                        artworkRows.Count(r=>r[2]=="fig-green")==106 &&
-                        artworkRows.Count(r=>r[2]=="gooseberry-gold")==2 &&
-                        artworkRows.Count(r=>r[2]=="gooseberry-red")==5 &&
+                        artworkRows.Count(r=>r[2]=="fig-brown")==29 &&
+                        artworkRows.Count(r=>r[2]=="fig-gold")==54 &&
+                        artworkRows.Count(r=>r[2]=="fig-green")==157 &&
+                        artworkRows.Count(r=>r[2]=="gooseberry-gold")==3 &&
+                        artworkRows.Count(r=>r[2]=="gooseberry-red")==6 &&
                         artworkRows.Count(r=>r[2]=="blueberry-pink")==1 && artworkRows.Count(r=>r[2]=="raspberry-gold")==2 &&
                         artworkRows.Count(r=>r[2]=="nanking-cherry-white")==3 &&
                         artworkRows.Count(r=>r[2]=="grape-white")==99 && artworkRows.Count(r=>r[2]=="grape-pink")==17 &&
-                        artworkRows.Count(r=>r[2]=="grape-blue")==70 && artworkRows.Count(r=>r[2]=="cornelian-cherry-yellow")==5,
+                        artworkRows.Count(r=>r[2]=="grape-blue")==70 && artworkRows.Count(r=>r[2]=="cornelian-cherry-yellow")==4,
                         "one artwork per mapped cultivar");
+                    var colourReview101=File.ReadLines("ColourReview101.tsv").Skip(1).Select(line=>line.Split('\t')).ToArray();
+                    Check(colourReview101.Length==314 && colourReview101.Select(r=>r[0]+"/"+r[1]).Distinct().Count()==314,
+                        "314 evidence-backed artwork adjustments");
+                    foreach(var colour in colourReview101)
+                        Check(catalog.Icon(colour[0],colour[1])==colour[2] &&
+                              catalog.SpeciesPhotoFor(colour[0],colour[1])[3]==colour[2] &&
+                              Art.Fruit(colour[2]) is BitmapImage,
+                              "reviewed 1.0.1 icon and header "+colour[0]+" / "+colour[1]);
                     foreach(var alias in new[]{"Sumtare","PA1UNIBO","PA2UNIBO","PA7UNIBO"})
                         Check(catalog.Icon("Cherry",alias)=="sweet-cherry-dark" &&
                               catalog.SpeciesPhotoFor("Cherry",alias)[2]=="sweet-cherry-dark.jpg",
@@ -4287,8 +4380,8 @@ namespace Orchard
                         new[]{"Red Ninja","Damanka","Unknown",""}.All(n=>catalog.Icon("Nanking cherry",n)=="nanking-cherry"),
                         "fruit color aliases, accents and species boundaries");
                     foreach(string fruit in new[]{"Cornelian cherry","Rumeni dren","Kornelkirsche"})
-                        Check(new[]{"Alesha","Yantarny","nieznyj","Pervenets","Flava","Amber","Gelbe Kornelkirsche"}.All(n=>catalog.Icon(fruit,n)=="cornelian-cherry-yellow") &&
-                            new[]{"Flav","Jolico","Fortunella","Flava seedling",""}.All(n=>catalog.Icon(fruit,n)=="cornelian-cherry"),
+                        Check(new[]{"Alesha","Yantarny","nieznyj","Flava","Amber","Gelbe Kornelkirsche"}.All(n=>catalog.Icon(fruit,n)=="cornelian-cherry-yellow") &&
+                            new[]{"Pervenets","Flav","Jolico","Fortunella","Flava seedling",""}.All(n=>catalog.Icon(fruit,n)=="cornelian-cherry"),
                             "exact yellow cornelian cherry cultivar aliases "+fruit);
                     foreach(string fruit in new[]{"Grapevine","Vinska trta","Weinrebe"})
                         Check(catalog.Icon(fruit,"Ribolla Gialla")=="grape-white" && catalog.Icon(fruit,"Roter Gutedel")=="grape-pink" &&
@@ -4521,7 +4614,10 @@ namespace Orchard
                     Check(!heavyNames.Any(n=>n.StartsWith("Variety.")||n.StartsWith("Species.")||n.StartsWith("Fruit.")||n.StartsWith("pdf-search-")||n=="places.tsv.gz"||n=="OrchardPanorama.png"),"large assets removed from executable");
                     string packPath=AssetResources.InstalledPackPath(AppDomain.CurrentDomain.BaseDirectory);
                     using(var packFile=File.OpenRead(packPath))using(var packZip=new ZipArchive(packFile,ZipArchiveMode.Read)){
-                        Check(packZip.Entries.Count==2*artworkPairCount+File.ReadAllLines(@"..\Catalog\variety-photos.tsv").Skip(1).Select(line=>line.Split('\t')[2]).Distinct().Count()+8+3,"pack contains every species, cultivar, icon, panorama, appendix and search index");
+                        var cropIds=File.ReadAllLines(@"..\Catalog\vegetable-artwork.tsv").Skip(1).Select(line=>line.Split('\t')[0]).ToArray();
+                        Check(cropIds.All(id=>packZip.GetEntry("Vegetable.Photo."+id+".jpg")!=null &&
+                            packZip.GetEntry("Vegetable.Icon."+id+".png")!=null),"pack contains each registered vegetable photo and icon");
+                        Check(packZip.Entries.Count==2*(artworkPairCount+cropIds.Length)+File.ReadAllLines(@"..\Catalog\variety-photos.tsv").Skip(1).Select(line=>line.Split('\t')[2]).Distinct().Count()+8+3,"pack contains every species, cultivar, icon, panorama, appendix and search index");
                         Check(packZip.Entries.All(e=>e.Length>0)&&packZip.Entries.Select(e=>e.FullName).Distinct().Count()==packZip.Entries.Count,"pack has unique populated asset entries");
                     }
                     bool missingAssetPack=false;

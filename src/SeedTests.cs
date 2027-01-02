@@ -18,7 +18,12 @@ namespace Orchard
             win.UpdateLayout();
             check(seedPanel.IsVisible&&!dock.IsVisible&&seedBoxes.Count==3,"Garden opens seed inventory");
             seedBoxes[0].ToggleBrowse();
-            check(seedBoxes[0].VisibleResultCount>=42,"seed editor species dropdown");
+            check(seedBoxes[0].VisibleResultCount>=52,"seed editor species dropdown");
+            var vegetableChoice=seedBoxes[0].Suggestions("rhubarb").Single();
+            check(vegetableChoice.VegetableIcon!=null,"vegetable art in crop picker");
+            seedBoxes[0].Accept(vegetableChoice);win.UpdateLayout();
+            check(SeedChildren<System.Windows.Controls.Border>(seedEditor).Any(b=>b.Name=="SeedCropPhoto"&&b.Background is System.Windows.Media.ImageBrush),"approved crop photo in seed details");
+            check(seedBoxes[1].Suggestions("Victoria").Single().VegetableIcon!=null,"vegetable variety picker artwork");
             seedBoxes[0].Accept(seedBoxes[0].Suggestions("Zea mays").Single());
             var subtype=SeedChildren<System.Windows.Controls.ComboBox>(seedEditor).Single(box=>box.Name=="SeedSubtype");
             var variety=SeedChildren<System.Windows.Controls.TextBox>(seedEditor).Single(t=>t.Name=="SeedVariety");
@@ -89,7 +94,16 @@ namespace Orchard
             var varieties=reference.Entries.Values.Where(e=>!e.IsCrop).ToList();
             Check(crops.Select(c=>c.Botanical).Distinct().Count()>=33&&reference.Entries.Values.Where(c=>c.IsCrop)
                 .All(c=>reference.Subtypes.Contains(c.Id)||varieties.Any(v=>v.Parent==c.Id)),"vegetable coverage");
-            Check(varieties.GroupBy(v=>reference.Entries[v.Parent].Botanical).All(g=>g.Count()<=10),"starter limit by taxon");
+            Check(crops.Count==52&&varieties.Count==186,"expanded vegetable catalogue totals");
+            Check(varieties.GroupBy(v=>v.Parent).All(g=>g.Count()<=10),"starter limit per crop or subtype");
+            foreach(var crop in crops){
+                var image=VegetableArtwork.Photo(crop.Id);var icon=VegetableArtwork.Icon(crop.Id);
+                Check(image!=null&&image.PixelWidth==1536&&image.PixelHeight==1024,"vegetable photo "+crop.Id);
+                Check(icon!=null&&icon.PixelWidth==256&&icon.PixelHeight==256,"vegetable icon "+crop.Id);
+            }
+            Check(Object.ReferenceEquals(VegetableArtwork.Icon("maize"),VegetableArtwork.Icon("maize-pop")),"subtype root artwork");
+            Check(VegetableArtwork.Icon("unknown-custom-crop")==null,"custom crop retains fallback");
+            Check(reference.Search(new List<Vegetable>(),"","redkev").Any(v=>v.Id=="radish"&&v.Sl=="Črna redkev"),"black radish legacy alias");
             if(create){
                 Directory.CreateDirectory(folder);
                 File.WriteAllText(Path.Combine(folder,"orchard.json"),"{\"Version\":1,\"Trees\":[]}");

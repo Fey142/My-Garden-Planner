@@ -6,21 +6,21 @@
 
 **My Garden Planner** is a Windows 11 app for keeping an orchard journal and planning a vegetable garden. It is free for personal, noncommercial use. Keep plant records, compare cultivars, draw beds to scale and track ripening dates offline. Online maps, weather updates and external source links need an internet connection. No account is required.
 
-[Wiki](https://github.com/Fey142/My-Garden-Planner/wiki) · [Home and weather](#home-and-weather) · [Seed inventory](docs/Seed-inventory.md) · [Vegetable garden](#vegetable-garden) · [Plant archive](#plant-archive) · [Calendar](#calendar) · [Screenshots](#screenshots) · [Installation](#installation) · [Getting started](#getting-started) · [User guide](Instructions.txt) · [Catalog guide](Catalog/Instructions.txt) · [Catalog](#supported-fruit-species-and-cultivar-database) · [Contributing](#contributing)
+[Wiki](https://github.com/Fey142/My-Garden-Planner/wiki) · [Orchard and fruit plants](#orchard-and-fruit-plants) · [Home and weather](#home-and-weather) · [Vegetable garden (WIP)](#vegetable-garden) · [Seed inventory](docs/Seed-inventory.md) · [Screenshots](#screenshots) · [Installation](#installation) · [Getting started](#getting-started) · [User guide](Instructions.txt) · [Catalog guide](Catalog/Instructions.txt) · [Contributing](#contributing)
 
-> **Latest release: [My Garden Planner 1.0.0](https://github.com/Fey142/My-Garden-Planner/releases/tag/1.0.0)** · [Changelog](CHANGELOG.md) · [Build from source](#build-and-run-from-source)
+> **Latest release: [My Garden Planner 1.0.1](https://github.com/Fey142/My-Garden-Planner/releases/tag/1.0.1)** · [Changelog](CHANGELOG.md) · [Build from source](#build-and-run-from-source)
 >
-> [Download the Windows ZIP](https://github.com/Fey142/My-Garden-Planner/releases/download/1.0.0/My-Garden-Planner-1.0.0-Windows.zip) · [SHA-256 checksum](https://github.com/Fey142/My-Garden-Planner/releases/download/1.0.0/SHA256SUMS.txt) · [Upgrade instructions](#windows-11-portable-app)
+> [Download the Windows ZIP](https://github.com/Fey142/My-Garden-Planner/releases/download/1.0.1/My-Garden-Planner-1.0.1-Windows.zip) · [SHA-256 checksum](https://github.com/Fey142/My-Garden-Planner/releases/download/1.0.1/SHA256SUMS.txt) · [Upgrade instructions](#windows-11-portable-app)
 >
 > Extract the ZIP to a writable folder and open **My Garden Planner.exe**. See [License](#license) for the terms of 0.9.6 onward and the earlier MIT grant. [Third-party material](THIRD_PARTY_NOTICES.md) has separate terms. The [reference books](#reference-books) are included in the repository as separate PDFs.
 
-[![Garden with six vegetable beds, a greenhouse and a selected tomato bed measuring 300 by 125 cm](docs/screenshots/garden.png?v=1.0.0)](docs/screenshots/garden.png)
+[![Gala apple in Orchard with a yellow-red header and source-linked fruit characteristics](docs/screenshots/tree-details.png?v=1.0.1)](docs/screenshots/tree-details.png)
 
-*The sample garden in My Garden Planner 1.0.0, shown in Charcoal Grove. All screenshots use the English interface and fictional records.*
+*The sample orchard in My Garden Planner 1.0.1, shown in Charcoal Grove. All plant and seed records are fictional; the weather example uses an actual forecast for Celje, Slovenia (46.24° N, 15.27° E), captured on 2 January 2027.*
 
-**New in 1.0.0** · Open Home for harvest reminders and optional weather. Track seasonal [seed inventory](docs/Seed-inventory.md) and shopping lists. The fruit catalog includes 6,230 distinct cultivars and 6,036 research profiles. Use **HD** to request POF16 imagery manually. See the [complete changes](CHANGELOG.md#100).
+**New in 1.0.1** · Corrected 314 fruit-colour illustration and icon assignments and improved long cultivar headings. Precipitation radar now falls back to 1a-vreme.si when ARSO is unavailable or delayed. The WIP garden includes 52 crop choices, 186 cultivars and 104 crop images and icons. See the [complete changes](CHANGELOG.md#101).
 
-**Updating from 0.9.8?** Back up your journal first. Open **Settings → Updates**. The app checks for a smaller update containing only changed files and falls back to the full ZIP when needed. For a fresh installation or manual upgrade, use the Windows ZIP above. The Update ZIP is for the in-app updater only.
+**Updating from 1.0.0?** Back up your journal first. Open **Settings → Updates**. The app checks for a smaller update containing only changed files and falls back to the full ZIP when needed. For a fresh installation or manual upgrade, use the Windows ZIP above. The Update ZIP is for the in-app updater only.
 
 ## About My Garden Planner
 
@@ -31,9 +31,8 @@ The project has a particular interest in Slovenian and Central European fruit gr
 ## Key features
 
 - Switch between **English**, **Slovenščina** and **Deutsch** in **Settings → Language**. The interface and all 107 fruit choices work offline. See [catalog counts](#reading-the-catalog-counts) for the two collections of cultivar descriptions.
-- Draw a [vegetable garden](#vegetable-garden) to scale, arrange beds around fixed paths and measure distances on the plan.
 - Plan the harvest with a [ripening calendar](#calendar) for individual plants, each species or the whole orchard.
-- The 107 fruit choices use 141 header illustrations and matching icons. Male kiwi, kiwiberry and Arctic kiwi pollinizers show flowers. For 1,338 entries across 14 fruit choices, the [artwork register](src/CultivarArtwork.tsv) selects the color variant for the cultivar. Apples use red, green, yellow, yellow-red or dark red artwork. Unidentified apples keep the original red illustration.
+- The 107 fruit choices use 141 header illustrations and matching icons. Male kiwi, kiwiberry and Arctic kiwi pollinizers show flowers. For 1,503 entries across 14 fruit choices, the [artwork register](src/CultivarArtwork.tsv) selects the color variant for the cultivar. Apples use red, green, yellow, yellow-red or dark red artwork. Unidentified apples keep the original red illustration.
 - Choose a species, then click the magnifying glass or press **Ctrl+F**. Search by cultivar, name or notes within the selected species and status. Press **Esc** once to clear the text and again to return to the species list. **All fruit species** lists species from active records, or from the archive when **Archived** is selected. **Add plant** and **Edit plant** still offer the full catalog.
 - Sort by species and variety, planting year or ripening time. The app remembers the last sort order.
 - Choose **Daylight Blaze**, **Mossy Midnight** or **Charcoal Grove** under **Settings → Color Palette**. These names stay in English in all three languages.
@@ -46,7 +45,11 @@ The project has a particular interest in Slovenian and Central European fruit gr
 - Export and restore plants, photos, bookmarks, gardens, seed lots and shopping lists in a ZIP backup.
 - Check GitHub Releases in **Settings → Updates**. The document icon beside the refresh arrow opens **Last update changelog** for the installed version, even offline. A red dot on **Settings** and beside **Updates** indicates a new stable release. Choose **Update now** to review the changes and install it. Compatible smaller update packages download only changed files; otherwise the full ZIP is used.
 
-## Supported fruit species and cultivar database
+## Orchard and fruit plants
+
+Manage fruit plants, browse the cultivar catalog and plan your harvest.
+
+### Supported fruit species and cultivar database
 
 The [species catalog](Catalog/species.tsv) offers **107 choices in ten groups**. These are practical categories for growers. Peach and Nectarine have separate cultivar lists. Each includes both classic and flat fruit.
 
@@ -67,7 +70,7 @@ In Add plant and Edit plant, open the species list to see the number of choices 
 
 Browse the [catalog entries](Catalog/entries.tsv) and [sources](Catalog/sources.tsv). Coverage varies by species. Image-backed suggestions cite their individual source records. The catalog is incomplete; the [Pomology overlay](Catalog/pomology.tsv) adds a separately attributed CC BY-SA 4.0 comparison of 2,670 public fruit profiles across existing and 30 newly added species (1,992 additional cultivar choices, including two individually documented avocado cultivars). Trifoliate orange adds seven independently sourced selections as a separate species. Strawberry guava includes red and yellow forms; Cas guava is a separately attributed species rather than a cultivar. Grapevine combines 87 existing table grape choices and 45 new wine grape cultivars under the unchanged stored species key, with table, wine and dual-purpose filters and usage on plant cards. The [2022 Appendix 2](https://pisrs.si/api/datoteke/integracije/351458733) adds the synonym Sauvignon vert for Zeleni sauvignon. The offline viewer offers the 2022 appendix between the Slovenian fruit selections and historical references. Regional notes for each of the 60 cultivars open the page where its row starts. The supplied [Slovenian vine selection, Appendix 2](https://pisrs.si/api/datoteke/integracije/351458733) adds 42 distinct cultivars and documents all 60 listed cultivars by recommended or permitted region, bringing the grapevine catalogue to 174 choices. A comparison with the Sadika na dom assortment adds 15 further cultivars (189 choices total), with attributed descriptions, without duplicating five existing varieties. Search for **Crimson Seedless** under **Grapevine** using its alias `C 102-26`. The grape catalogue has 92 table-only, 86 wine-only and 11 dual-use choices. The Pomology overlay and grape-use table are embedded in the executable in portable releases for compatibility with the 0.9.1 updater; their editable source tables remain available in the repository.
 
-### Finding a cultivar
+#### Finding a cultivar
 
 Search by any catalog synonym in all three interface languages. For example, **White Transparent**, **Beličnik** and **Klarapfel** lead to the same apple. Suggestions show the preferred name, the botanical name of the species in italics and only synonyms tagged for the current language. Search still checks all languages, including aliases without a language tag. Try `Malus domestica Gala` or `belicnik` under **Apple**. Exact matches come first. The plant search also highlights matching text. See [localized synonyms](src/CultivarAliases.tsv) for the display list. [Cultivar names](src/CultivarNames.tsv) records verified preferences by species. Missing labels fall back to the catalog name. Changing languages leaves stored plant records intact.
 
@@ -77,7 +80,7 @@ The species picker groups the name in your chosen language, scientific name and 
 
 Save a plant with a custom species, variety or rootstock to remember the name under **User added**. Varieties and rootstocks appear only for the corresponding species. Remove a suggestion with the trash icon or **Shift+Delete**. This leaves saved records intact.
 
-### Peaches and nectarines
+#### Peaches and nectarines
 
 Choose **Peach** or **Nectarine**, then use **Shape** beside **Variety**. **All** includes entries whose shape is uncertain. **Classic** and **Flat** show only classified entries. Changing species resets the filter. To go straight to flat cultivars, type `flat peach` or `Platerina` in the species field and select the result. Try **Saturn** under Peach or **Cookie** under Nectarine.
 
@@ -88,7 +91,7 @@ Choose **Peach** or **Nectarine**, then use **Shape** beside **Variety**. **All*
 
 The [shape register](Catalog/peach-shapes.tsv) records the evidence for each choice. [PSB Producción Vegetal](https://psbproduccionvegetal.com/en/flat-nectarines/) lists Canoppe, Cookie and Tintosa as flat nectarines. Earlier **Flat peach** plants now appear under **Peach** with their original illustration. Existing journals and backups retain the original identifiers, photos and notes.
 
-### Rootstock catalog
+#### Rootstock catalog
 
 The **Rootstock** field appears for **70 of the 107** catalog choices. The catalog contains **384 documented species and rootstock combinations**, including propagation options. A rootstock used for two species counts once for each. Multiple sources for the same combination count only once.
 
@@ -98,7 +101,7 @@ The **Rootstock** field appears for **70 of the 107** catalog choices. The catal
 
 The latest catalog review added 165 combinations across 20 previously covered species, including Geneva apple rootstocks, OHxF pear rootstocks and named chestnut selections. See the [catalog guide](Catalog/Instructions.txt) for editing and translation instructions.
 
-### Sources and identification
+#### Sources and identification
 
 - The [Slovenian Fruit Selection records](Catalog/Sadni-izbor.md) cover editions titled 1928, 2010, 2014, 2018, 2022, and 2026.
 - Martin Humek’s *Praktični sadjar* (1923) is a separate [historical reference](Catalog/Humek1923.tsv). Historical descriptions reflect their period.
@@ -106,9 +109,9 @@ The latest catalog review added 165 combinations across 20 previously covered sp
 - [Additional sources](Catalog/sources.tsv) extend the catalog beyond the Slovenian selections. [Variety details](Catalog/descriptions.tsv) retain source references so readers can compare editions.
 - The [cultivar photo register](Catalog/variety-photos.tsv) records the identity, author, source, and license for each linked photograph. Each catalog species has its own [AI-generated header illustration](Catalog/species-photos.tsv) created with ChatGPT in December 2026. Autumn olive uses red fruit by default. Choose Amber or Fortunella (Pointilla Fortunella) to switch both the header and icon to yellow fruit. Cornelian cherry shows yellow fruit for Alosza, Flava, Jantarnyj, Nieżnyj and [Pervenets](https://up.lublin.pl/wp-content/uploads/2024/06/Cornelian-cherry-Cornus-mas-L..pdf#page=42). Grapevines use white, pink or blue artwork for [186 cultivars](src/CultivarArtwork.tsv), based on berry skin color. For example, [Gewürztraminer](https://www.plantgrape.fr/en/varieties/fruit-varieties/112) shows pink berries. Plums use purple, green, golden or red artwork. Sweet cherries use red, yellow, yellow with a red blush, or dark red. Unknown varieties and regional entries covering several colors keep the original species image. A verified cultivar photo appears separately below the variety details when available. Hover over either image to see its source. Personal photos stay in **Photos**.
 
-## Orchard planning and visualization
+### Orchard planning and visualization
 
-[![Gala apple in Orchard with a yellow-red header, M9 rootstock and fruit characteristics](docs/screenshots/tree-details.png?v=1.0.0)](docs/screenshots/tree-details.png)
+[![Gala apple in Orchard with a yellow-red header, M9 rootstock and fruit characteristics](docs/screenshots/tree-details.png?v=1.0.1)](docs/screenshots/tree-details.png)
 
 Start with **Planned** plants and a written location such as “North fence”. If there are no planned plants, the shortcut in **Planned** opens the form with this status selected. You can use the tree list and location descriptions without setting up a map.
 
@@ -118,33 +121,11 @@ Open **Location** and search for a place or coordinates. The background loads au
 
 To position a tree, use the pin beside **Location**, click the trunk position, and choose **Confirm location**. The pin shows a red center when coordinates are set. The coordinates remain in the draft until you save the tree. **Cancel** returns to the form without changing the prior position. Coordinates and written descriptions are stored separately.
 
-## Home and weather
-
-[![Home dashboard with upcoming ripening, orchard counts and garden seed stock](docs/screenshots/home.png?v=1.0.0)](docs/screenshots/home.png)
-
-Open **Home** for varieties ripening now or starting in the next 14 days, planted beds, harvests this month and seed lots expiring this year. The dashboard uses dates from your journal.
-
-Select **Weather location** to enter coordinates, use a bookmark or choose a point on the map. Enable weather to see current conditions and a seven-day forecast including today. The app saves the point locally and sends coordinates rounded to two decimals to Open-Meteo. **Reset selected location** stops forecast updates.
-
-For a location in Slovenia, open **Precipitation radar** to view the ARSO images. The temperature anomaly chart is available in supported European regions. These views require internet access. If an update fails, Home can show the last forecast from the current session. Your journal and seed inventory still work offline.
-
-## Vegetable garden
-
-Open **Garden** to try the sample or choose **+** to start with an empty plan. The sample is temporary. Choose **Save as…** to keep your changes in a new garden. Saved gardens are included in journal backups.
-
-Select a shape to draw a bed, path or greenhouse. Click a dimension to edit it or use the A–B tape to check distances. Lock beds before previewing an automatic layout with **Arrange**. Drag one of six starter vegetables onto a bed or use **Crop and variety** to select from 42 crops, five maize subtypes and 97 varieties. Set the planting status and harvest months. In **Seed inventory**, track lots and their origins, carry stock between seasons and prepare a shopping list. Back up the journal before upgrading. Earlier versions can lose seed data if they save the journal. See the [Garden walkthrough](https://github.com/Fey142/My-Garden-Planner/wiki#vegetable-garden) for measurements and layout controls.
-
-[![Seasonal seed inventory with a selected Begunec tomato seed lot](docs/screenshots/seed-inventory.png?v=1.0.0)](docs/screenshots/seed-inventory.png)
-
-[![Home-saved lettuce seed showing original source and harvest year](docs/screenshots/seed-detail.png?v=1.0.0)](docs/screenshots/seed-detail.png)
-
-**Work in progress** · The starter vegetable catalog is incomplete. You can add custom names. The orchard calendar tracks fruit ripening. An integrated vegetable sowing calendar and automatic climate adjustments are planned.
-
-## Calendar
+### Calendar
 
 Want to know what ripens together in September, or where the gaps are in summer? Open **Add plant** or **Edit plant** and set **Ripening period** from your own observations. Select **13 Jul** to mark **13–19 Jul**, then choose **26 Jul** to extend the range. Confirm and save the plant. The three-month picker centers the selected month. For ranges longer than 100 days it tries swapping the dates once, then asks for a correction if needed. This optional period repeats annually, can cross New Year and is independent of **Planting Date**.
 
-[![Individual plants in Calendar, with twelve ripening periods for planted and planned fruit](docs/screenshots/harvest-overview.png?v=1.0.0)](docs/screenshots/harvest-overview.png)
+[![Individual plants in Calendar, with twelve ripening periods for planted and planned fruit](docs/screenshots/harvest-overview.png?v=1.0.1)](docs/screenshots/harvest-overview.png)
 
 *The twelve sample plants are sorted by ripening date. Green bars mark planted fruit and amber bars mark planned fruit. Switch off **Show planned plants** to compare only the planted rows.*
 
@@ -162,7 +143,7 @@ Turn off **Show planned plants** to see only planted plants in all three views, 
 
 Cultivar sex is shown by a small blue ♂, rose ♀ or two-color ⚥ in the plant list, card and editing suggestions for kiwi, kiwiberry, Arctic kiwi, sea buckthorn, pistachio, carob and persimmon. Question marks distinguish explicitly uncertain or unknown sex. P marks independently documented parthenocarpy (fruit development without fertilization); this does not establish bisexuality. Symbols are display-only and not part of saved variety names. Documented non-fruiting male cultivars show **Pollinator** instead of a ripening period; the date picker is disabled and they do not appear in the calendar or its counts. **No ripening date** keeps other active plants without a period visible, including those from earlier versions. Choose **Edit** to add a period. Saving immediately updates the overview. The app remembers your last view, expanded species and pinned day.
 
-## Variety details and photos
+### Variety details and photos
 
 Select **Kousa dogwood** under **Stone fruit** or **Arctic kiwi** under **Fruit vines**. Male kiwi, kiwiberry and Arctic kiwi cultivars show flowers in the list and header. Try **Adam** and **Vitakola** to see how the Arctic kiwi artwork changes.
 
@@ -170,7 +151,7 @@ In **Add plant** and **Edit plant**, the fields at the top adapt to the window w
 
 **Variety details** groups 15 traits by origin and growth, fruit characteristics, and ripening, resistance and use. Open the book to check citations. Select the source icon to read the full observation, including the trial location where available. A missing value means the catalog has no confirmed information for that trait.
 
-### Reading the catalog counts
+#### Reading the catalog counts
 
 | Collection | What the count means |
 | --- | --- |
@@ -180,7 +161,7 @@ In **Add plant** and **Edit plant**, the fields at the top adapt to the window w
 
 The catalog lists 6,230 distinct fruit cultivars after verified synonyms are grouped. A cultivar can appear in both collections. Adding these numbers would overcount distinct cultivars. Both collections work offline. Opening an external source requires a connection.
 
-## Plant archive
+### Plant archive
 
 If a plant dies, moves to another garden or is no longer part of your plans, you can keep its history.
 
@@ -188,13 +169,13 @@ If a plant dies, moves to another garden or is no longer part of your plans, you
 2. Select **Orchard → Archived** to find the full record, including its previous status, location, notes and photos. **All**, **Planted** and **Planned** show active plants only. Archived records stay off the map, harvest calendar and active counts.
 3. Choose the **circular arrows** to restore the previous Planted or Planned status.
 
-[![Archived Bluecrop blueberry with the archive date, reason, restore button and shredder](docs/screenshots/archived.png?v=1.0.0)](docs/screenshots/archived.png)
+[![Archived Bluecrop blueberry with the archive date, reason, restore button and shredder](docs/screenshots/archived.png?v=1.0.1)](docs/screenshots/archived.png)
 
 **Permanent deletion** is a separate action. Click the shredder in **Archived** or the trash icon on an active card or in **Edit plant**. Click **Confirm deletion** on the same button to delete the record permanently. Press **Esc** or click elsewhere to cancel.
 
 ZIP backups include both active and archived plants. Older records open as active. Use version 0.7.0 or later to restore backups that contain archived plants.
 
-## Individual tree management
+### Individual tree management
 
 Only the fruit species is required. Add a variety, planting date, location, status, notes and photos as needed. **Planting Date** can be blank or as precise as you know, for example **2026**, **Nov 2026** or **15 Nov 2026**.
 
@@ -204,21 +185,49 @@ For an unnamed seedling, select **Chance seedling** under **Variety**. The app f
 
 **Variety details** updates when you change the cultivar. Where a source provides them, summaries can include ripening time, fruit characteristics, uses, and growing notes. Your own **Notes** and **Photos** remain separate from the shared catalog.
 
+## Home and weather
+
+[![Home dashboard with a real seven-day forecast for the sample location, orchard counts and seed stock](docs/screenshots/home.png?v=1.0.1)](docs/screenshots/home.png)
+
+Open **Home** for varieties ripening now or starting in the next 14 days, planted beds, harvests this month and seed lots expiring this year. The dashboard uses dates from your journal.
+
+Select **Weather location** to enter coordinates, use a bookmark or choose a point on the map. Enable weather to see current conditions and a seven-day forecast including today. The app saves the point locally and sends coordinates rounded to two decimals to Open-Meteo. **Reset selected location** stops forecast updates.
+
+For a location in Slovenia, open **Precipitation radar** to view the ARSO images. If ARSO is unavailable or more than 20 minutes behind, the app checks [1a-vreme.si](https://www.1a-vreme.si/radarska-slika-padavin/) for the precipitation layer. Both feeds cover the whole region and receive no garden coordinates. The map stays in place and the timeline follows the available images. The second source appears only when requested. A green dot marks the displayed feed and red means unavailable. Hover over a source for its status. Check the observation time if both feeds are delayed.
+
+The temperature anomaly chart is available in supported European regions. These views require internet access. If an update fails, Home can show the last forecast from the current session. Your journal and seed inventory still work offline.
+
+## Vegetable garden
+
+**Work in progress (WIP).** The garden and seed inventory are under active development.
+
+[![Sample vegetable garden](docs/screenshots/garden.png?v=1.0.1)](docs/screenshots/garden.png)
+
+Open **Garden** to try the sample or choose **+** to start with an empty plan. The sample is temporary. Choose **Save as…** to keep your changes in a new garden. Saved gardens are included in journal backups.
+
+Select a shape to draw a bed, path or greenhouse. Click a dimension to edit it or use the A–B tape to check distances. Lock beds before previewing an automatic layout with **Arrange**. Drag one of six starter vegetables onto a bed or use **Crop and variety** to select from 52 crops, five maize subtypes and 186 varieties. Set the planting status and harvest months. In **Seed inventory**, track lots and their origins, carry stock between seasons and prepare a shopping list. Back up the journal before upgrading. Earlier versions can lose seed data if they save the journal. See the [Garden walkthrough](https://github.com/Fey142/My-Garden-Planner/wiki#vegetable-garden) for measurements and layout controls.
+
+[![Seasonal seed inventory with a selected Begunec tomato seed lot](docs/screenshots/seed-inventory.png?v=1.0.1)](docs/screenshots/seed-inventory.png)
+
+[![Home-saved lettuce seed showing original source and harvest year](docs/screenshots/seed-detail.png?v=1.0.1)](docs/screenshots/seed-detail.png)
+
+**Work in progress** · The starter vegetable catalog is incomplete. You can add custom names. The orchard calendar tracks fruit ripening. An integrated vegetable sowing calendar and automatic climate adjustments are planned.
+
 ## Screenshots
 
 Select any screenshot to open it at full size. The example map uses a synthetic GeoTIFF to show the local map viewer. The illustrated plot is not included in the download.
 
-| [Orchard](docs/screenshots/tree-details.png) | [Garden](docs/screenshots/garden.png) |
+| Orchard | Add plant |
 | --- | --- |
-| [![Gala apple in Orchard with a yellow-red header, M9 rootstock and fruit characteristics](docs/screenshots/tree-details.png?v=1.0.0)](docs/screenshots/tree-details.png) | [![Garden with six vegetable beds, a greenhouse and a selected tomato bed measuring 300 by 125 cm](docs/screenshots/garden.png?v=1.0.0)](docs/screenshots/garden.png) |
-| **Add plant** | **Archive** |
-| [![Add plant with a planned Crimson Seedless grapevine, the grape use filter and variety details](docs/screenshots/add-tree.png?v=1.0.0)](docs/screenshots/add-tree.png) | [![Archived Bluecrop blueberry with the archive date, reason, restore button and shredder](docs/screenshots/archived.png?v=1.0.0)](docs/screenshots/archived.png) |
-| **Calendar** | **Location** |
-| [![Individual plants in Calendar, with twelve ripening periods for planted and planned fruit](docs/screenshots/harvest-overview.png?v=1.0.0)](docs/screenshots/harvest-overview.png) | [![Location with twelve fictional fruit markers on a synthetic orchard map (not a GURS image)](docs/screenshots/orchard-map.png?v=1.0.0)](docs/screenshots/orchard-map.png) |
-| **Home** | **Seed inventory** |
-| [![Home dashboard](docs/screenshots/home.png?v=1.0.0)](docs/screenshots/home.png) | [![Seasonal seed inventory](docs/screenshots/seed-inventory.png?v=1.0.0)](docs/screenshots/seed-inventory.png) |
+| [![Orchard](docs/screenshots/tree-details.png?v=1.0.1)](docs/screenshots/tree-details.png) | [![Add plant](docs/screenshots/add-tree.png?v=1.0.1)](docs/screenshots/add-tree.png) |
+| **Archive** | **Calendar** |
+| [![Archive](docs/screenshots/archived.png?v=1.0.1)](docs/screenshots/archived.png) | [![Calendar](docs/screenshots/harvest-overview.png?v=1.0.1)](docs/screenshots/harvest-overview.png) |
+| **Location** | **Weather** |
+| [![Location](docs/screenshots/orchard-map.png?v=1.0.1)](docs/screenshots/orchard-map.png) | [![Home forecast](docs/screenshots/home.png?v=1.0.1)](docs/screenshots/home.png) |
+| **Vegetable garden (WIP)** | **Seed inventory (WIP)** |
+| [![Garden](docs/screenshots/garden.png?v=1.0.1)](docs/screenshots/garden.png) | [![Seed inventory](docs/screenshots/seed-inventory.png?v=1.0.1)](docs/screenshots/seed-inventory.png) |
 | **Home-saved seed** | |
-| [![Home-saved seed origin details](docs/screenshots/seed-detail.png?v=1.0.0)](docs/screenshots/seed-detail.png) | |
+| [![Home-saved seed detail](docs/screenshots/seed-detail.png?v=1.0.1)](docs/screenshots/seed-detail.png) | |
 
 ## Installation
 
@@ -230,7 +239,7 @@ Select any screenshot to open it at full size. The example map uses a synthetic 
 
 The version number appears beside **My Garden Planner** in the top bar. The portable app uses .NET Framework 4.8 or 4.8.1 with WPF on x64 Windows 11. The executable is unsigned. The WebView2 bridge is stored under Data; the updater may initially stage both DLLs beside the executable and moves the verified copies after startup. New CLSS downloads require the Microsoft Edge WebView2 Runtime. Your trees and personal photos are stored in the **Data** folder beside the executable. Export a backup before replacing or moving an existing installation. Reference books open offline inside My Garden Planner using the built-in Windows PDF renderer. Press **Ctrl + F** to search the current book. The search indexes in `Catalog/pdf-search-*.gz` are derived from the text layers of the eight PDFs and follow the same terms as the source books. If a PDF changes, update `references/books.csv`, run `python src/prepare-pdf-search.py` with `pypdfium2` installed and rebuild. Normal builds use the prepared indexes.
 
-**Upgrading from 0.9.0 or earlier** — Install 1.0.0 manually (or use 0.9.1 as an intermediate upgrade). Older installers check downloads against the previous GitHub repository address.
+**Upgrading from 0.9.0 or earlier** — Install 1.0.1 manually (or use 0.9.1 as an intermediate upgrade). Older installers check downloads against the previous GitHub repository address.
 
 1. Export a ZIP with **Backups → Export backup** and close the old app. Save any custom catalog files separately.
 2. Extract the new Windows ZIP into a separate writable folder and run **My Garden Planner.exe**.
@@ -397,10 +406,10 @@ Build the executable from a clean checkout without private location settings. Th
 
 ```powershell
 git fetch --tags
-.\src\build-distribution.ps1 -Version 1.0.0 -OutputDirectory .\dist\1.0.0
+.\src\build-distribution.ps1 -Version 1.0.1 -OutputDirectory .\dist\1.0.1
 ```
 
-Use the target version in place of 1.0.0. The script selects the highest earlier stable version tag. Before building, check that it matches the last published release and put that release’s full Windows ZIP and SHA256SUMS.txt in `dist/<base>/`. For an offline checkout, specify `-BaseVersion` and optionally `-BaseZip` with the checksum file beside it. Packaging stops if the base cannot be verified or the update is not smaller.
+Use the target version in place of 1.0.1. The script selects the highest earlier stable version tag. Before building, check that it matches the last published release and put that release’s full Windows ZIP and SHA256SUMS.txt in `dist/<base>/`. For an offline checkout, specify `-BaseVersion` and optionally `-BaseZip` with the checksum file beside it. Packaging stops if the base cannot be verified or the update is not smaller.
 
 Keep temporary builds in `dist/_work/` and the three release files in `dist/<version>/`. Store review notes and personal data elsewhere. Attach all three files to the same draft GitHub release.
 
@@ -410,7 +419,7 @@ Keep temporary builds in `dist/_work/` and the three release files in `dist/<ver
 
 Use the entire version section from [CHANGELOG.md](CHANGELOG.md) for the GitHub release body, including every heading and bullet. Put the installation instructions under a separate `## Installation` heading after the changelog. The publication script checks the draft against the version heading and full text before publishing.
 
-Publish the prepared draft from the main checkout with `.\src\publish-release.ps1 -Version 1.0.0 -Publish`, substituting the target version. This requires an authenticated GitHub CLI. The script checks the draft assets, publishes it and verifies that the latest stable release matches all three local files before removing older version folders and `dist/_work/`. If GitHub has not updated yet or publication was done manually, run the same command without `-Publish` to verify and finish cleanup. Keep the latest version for the next update.
+Publish the prepared draft from the main checkout with `.\src\publish-release.ps1 -Version 1.0.1 -Publish`, substituting the target version. This requires an authenticated GitHub CLI. The script checks the draft assets, publishes it and verifies that the latest stable release matches all three local files before removing older version folders and `dist/_work/`. If GitHub has not updated yet or publication was done manually, run the same command without `-Publish` to verify and finish cleanup. Keep the latest version for the next update.
 
 Verify both downloads against the checksums. Test the update on a clean copy of the previous release and check that the resulting files match the full ZIP. A client without a compatible direct update uses the full ZIP.
 

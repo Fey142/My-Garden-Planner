@@ -23,7 +23,7 @@ cauliflower		Brassica oleracea	Cauliflower	Cvetača	Blumenkohl	Karfiol			eu
 broccoli		Brassica oleracea	Broccoli	Brokoli	Brokkoli				eu
 kohlrabi		Brassica oleracea	Kohlrabi	Kolerabica	Kohlrabi	nadzemna koleraba			eu
 turnip		Brassica rapa	Turnip	Repa	Speiserübe	strniščna repa			eu
-radish		Raphanus sativus	Radish	Redkev	Rettich	črna redkev			eu
+radish		Raphanus sativus	Black radish	Črna redkev	Schwarzer Rettich	Radish;Redkev;Rettich;črna redkev			eu
 small-radish		Raphanus sativus	Small radish	Redkvica	Radieschen				eu
 carrot		Daucus carota	Carrot	Korenje	Karotte	korenček;Möhre			eu
 parsley		Petroselinum crispum	Parsley	Peteršilj	Petersilie				eu
@@ -143,3 +143,102 @@ chives-medium-leaf	chives		Medium Leaf	Medium Leaf	Medium Leaf				sem
 maize-sy-electron	maize-dent		SY Electron	SY Electron	SY Electron				electron
 maize-sy-talisman	maize-semi-flint		SY Talisman	SY Talisman	SY Talisman				talisman
 maize-jantar-f1	maize-pop		Jantár F1	Jantár F1	Jantár F1				jantar
+brussels-sprouts		Brassica oleracea (Gemmifera Group)	Brussels sprouts	Brstični ohrovt	Rosenkohl	brstični kapus;Brussels sprout			v-cornus24
+kale		Brassica oleracea (Acephala Group)	Kale	Listni ohrovt	Grünkohl	kodrolistni ohrovt;Palmenkohl;Federkohl			v-druzovic
+chinese-cabbage		Brassica rapa (Pekinensis Group)	Chinese cabbage	Kitajsko zelje	Chinakohl	kitajski kapus;pekinško zelje;napa cabbage			v-kgz-chinese
+pak-choi		Brassica rapa (Chinensis Group)	Pak choi	Pak choi	Pak Choi	bok choy;pak choy;pak čoj;paki choi			v-cornus24
+rocket		Eruca vesicaria subsp. sativa	Rocket	Rukola	Salatrauke	Eruca sativa;arugula;rucola;roketa			v-kgz-rocket
+rutabaga		Brassica napus (Napobrassica Group)	Swede	Podzemna koleraba	Steckrübe	rumena koleraba;kavla;rutabaga;Kohlrübe			v-kgz-rutabaga
+sweet-potato		Ipomoea batatas	Sweet potato	Sladki krompir	Süßkartoffel	batata;batat			v-sweet-study
+chickpea		Cicer arietinum	Chickpea	Čičerika	Kichererbse	rimski grah;garbanzo			v-chickpea-trial
+artichoke		Cynara cardunculus (Scolymus Group)	Globe artichoke	Artičoka	Artischocke	Cynara scolymus;artichoke;vrtna artičoka			v-strunjan
+rhubarb		Rheum × hybridum	Rhubarb	Rabarbara	Rhabarber	Rheum rhabarbarum;rebarbara			v-rhubarb-trial
+brussels-sprouts-groninger	brussels-sprouts		Groninger	Groninger	Groninger				v-br-groninger
+brussels-sprouts-mezzo-nano	brussels-sprouts		Mezzo Nano	Mezzo Nano	Mezzo Nano				v-br-mezzo
+brussels-sprouts-long-island	brussels-sprouts		Long Island	Long Island	Long Island				v-br-long-island
+brussels-sprouts-churchill-f1	brussels-sprouts		Churchill F1	Churchill F1	Churchill F1	Churchill			v-druzovic
+brussels-sprouts-bosworth-f1	brussels-sprouts		Bosworth F1	Bosworth F1	Bosworth F1	Bosworth			v-druzovic
+brussels-sprouts-franklin-f1	brussels-sprouts		Franklin F1	Franklin F1	Franklin F1	Franklin			v-druzovic
+brussels-sprouts-dolores-f1	brussels-sprouts		Dolores F1	Dolores F1	Dolores F1	Dolores			v-br-dolores
+brussels-sprouts-casiopea	brussels-sprouts		Casiopea	Casiopea	Casiopea				v-br-casiopea
+brussels-sprouts-neptuno-f1	brussels-sprouts		Neptuno F1	Neptuno F1	Neptuno F1	Neptuno			v-br-neptuno
+brussels-sprouts-rubine	brussels-sprouts		Rubine	Rubine	Rubine				v-br-rubine
+kale-nero-di-toscana	kale		Nero di Toscana	Nero di Toscana	Nero di Toscana				v-kale-nero
+kale-rastika	kale		Raštika	Raštika	Raštika	rastika			v-kale-rastika
+kale-reflex-f1	kale		Reflex F1	Reflex F1	Reflex F1	Reflex			v-cornus24
+kale-redbor-f1	kale		Redbor F1	Redbor F1	Redbor F1	Redbor			v-cornus24
+kale-karillo-f1	kale		Karillo F1	Karillo F1	Karillo F1	Karillo			v-druzovic
+kale-lerchenzungen	kale		Lerchenzungen	Lerchenzungen	Lerchenzungen				v-kale-list
+kale-kapral	kale		Kapral	Kapral	Kapral				v-kale-list
+kale-scarlet	kale		Scarlet	Scarlet	Scarlet				v-kale-list
+kale-kadet	kale		Kadet	Kadet	Kadet				v-kale-list
+chinese-cabbage-yuki-f1	chinese-cabbage		Yuki F1	Yuki F1	Yuki F1	Yuki			v-cn-yuki
+chinese-cabbage-nagaoka-f1	chinese-cabbage		Nagaoka F1	Nagaoka F1	Nagaoka F1	Nagaoka			v-kgz-chinese
+chinese-cabbage-granaat	chinese-cabbage		Granaat	Granaat	Granaat	Granat			v-cn-granaat
+chinese-cabbage-michihili	chinese-cabbage		Michihili	Michihili	Michihili	Michihli			v-cn-michihili
+chinese-cabbage-atsuko	chinese-cabbage		Atsuko	Atsuko	Atsuko				v-cn-atsuko
+chinese-cabbage-bilko-f1	chinese-cabbage		Bilko F1	Bilko F1	Bilko F1	Bilko			v-cornus24
+chinese-cabbage-emiko-f1	chinese-cabbage		Emiko F1	Emiko F1	Emiko F1	Emiko			v-cornus24
+chinese-cabbage-enduro-f1	chinese-cabbage		Enduro F1	Enduro F1	Enduro F1	Enduro			v-cn-enduro
+pak-choi-bopak-f1	pak-choi		Bopak F1	Bopak F1	Bopak F1	Bopak			v-pak-bopak
+pak-choi-shanghai	pak-choi		Shanghai	Shanghai	Shanghai				v-pak-shanghai
+pak-choi-chifu-f1	pak-choi		Chifu F1	Chifu F1	Chifu F1	Chifu			v-pak-chifu
+pak-choi-atari-f1	pak-choi		Atari F1	Atari F1	Atari F1	Atari			v-pak-atari
+pak-choi-baraku-f1	pak-choi		Baraku F1	Baraku F1	Baraku F1	Baraku			v-pak-baraku
+pak-choi-yorokobi	pak-choi		Yorokobi	Yorokobi	Yorokobi				v-pak-yorokobi
+rocket-ruca	rocket		Ruca	Ruca	Ruca				v-rocket-ruca
+rocket-astra	rocket		Astra	Astra	Astra				v-rocket-trio
+rocket-wildfire	rocket		Wildfire	Wildfire	Wildfire				v-rocket-trio
+rocket-esmee	rocket		Esmee	Esmee	Esmee				v-rocket-esmee
+rocket-astro	rocket		Astro	Astro	Astro				v-rocket-astro
+rocket-runway	rocket		Runway	Runway	Runway				v-rocket-runway
+rutabaga-rumena-maslena	rutabaga		Rumena maslena	Rumena maslena	Rumena maslena				v-kgz-rutabaga
+rutabaga-hofmannova	rutabaga		Hoffmanova	Hoffmanova	Hoffmanova	Hofmanova;Hoffmannova;Hofmannova			v-kgz-rutabaga
+rutabaga-globus	rutabaga		Globus	Globus	Globus				v-ru-globus
+rutabaga-gransa	rutabaga		Gransa	Gransa	Gransa				v-ru-gransa
+rutabaga-wilhelmsburger	rutabaga		Wilhelmsburger	Wilhelmsburger	Wilhelmsburger				v-ru-wilhelmsburger
+rutabaga-helenor	rutabaga		Helenor	Helenor	Helenor				v-ru-helenor
+sweet-potato-lucka	sweet-potato		Lučka	Lučka	Lučka	Lucka			v-sweet-study
+sweet-potato-janja	sweet-potato		Janja	Janja	Janja				v-sweet-study
+sweet-potato-martina	sweet-potato		Martina	Martina	Martina				v-sweet-study
+sweet-potato-erato-orange	sweet-potato		Erato Orange	Erato Orange	Erato Orange	Erato® Orange			v-valner
+sweet-potato-erato-gusto	sweet-potato		Erato Gusto	Erato Gusto	Erato Gusto	Erato® Gusto			v-valner
+sweet-potato-erato-pleno	sweet-potato		Erato Pleno	Erato Pleno	Erato Pleno	Erato® Pleno			v-valner
+sweet-potato-erato-white	sweet-potato		Erato White	Erato White	Erato White	Erato® White			v-valner
+sweet-potato-erato-violet	sweet-potato		Erato Violet	Erato Violet	Erato Violet	Erato® Violet			v-valner
+sweet-potato-bonita	sweet-potato		Bonita	Bonita	Bonita				v-sp-bonita
+sweet-potato-murasaki	sweet-potato		Murasaki	Murasaki	Murasaki				v-sp-murasaki
+chickpea-pascia	chickpea		Pascià	Pascià	Pascià	Pascia;Pasciá			v-chick-pascia
+chickpea-badil	chickpea		Badil	Badil	Badil				v-chick-badil
+chickpea-amorgos	chickpea		Amorgos	Amorgos	Amorgos				v-chickpea-trial
+chickpea-jafar	chickpea		Jafar	Jafar	Jafar				v-chickpea-trial
+chickpea-flamenco	chickpea		Flamenco	Flamenco	Flamenco				v-chickpea-trial
+chickpea-dora	chickpea		Dora	Dora	Dora				v-chickpea-trial
+chickpea-rondo	chickpea		Rondo	Rondo	Rondo				v-chickpea-trial
+chickpea-thiva	chickpea		Thiva	Thiva	Thiva				v-chickpea-trial
+chickpea-maragia	chickpea		Maragiá	Maragiá	Maragiá	Maragia			v-chickpea-trial
+chickpea-katalin	chickpea		Katalin	Katalin	Katalin				v-chickpea-trial
+artichoke-strunjanska	artichoke		Strunjanska artičoka	Strunjanska artičoka	Strunjanska artičoka	Strunjan;Strunjanska			v-strunjan
+artichoke-romanesco	artichoke		Romanesco	Romanesco	Romanesco				v-strunjan
+artichoke-violetto-di-romagna	artichoke		Violetto di Romagna	Violetto di Romagna	Violetto di Romagna				v-strunjan
+artichoke-green-globe	artichoke		Green Globe	Green Globe	Green Globe				v-artichoke-offer
+artichoke-grosse-von-laon	artichoke		Grosse von Laon	Grosse von Laon	Grosse von Laon	Gros de Laon			v-artichoke-offer
+artichoke-violet-de-provence	artichoke		Violet de Provence	Violet de Provence	Violet de Provence				v-art-violet
+artichoke-vert-de-provence	artichoke		Vert de Provence	Vert de Provence	Vert de Provence				v-art-vert
+artichoke-capriccio-f1	artichoke		Capriccio F1	Capriccio F1	Capriccio F1	Capriccio			v-art-capriccio
+artichoke-opal-f1	artichoke		Opal F1	Opal F1	Opal F1	Opal			v-art-opal
+artichoke-imperial-star	artichoke		Imperial Star	Imperial Star	Imperial Star				v-art-imperial-star
+rhubarb-victoria	rhubarb		Victoria	Victoria	Victoria	Viktorija			v-rhubarb-trial
+rhubarb-holsteiner-blut	rhubarb		Holsteiner Blut	Holsteiner Blut	Holsteiner Blut				v-rhubarb-trial
+rhubarb-livingstone	rhubarb		Livingstone	Livingstone	Livingstone				v-rhubarb-trial
+rhubarb-champagne	rhubarb		Champagne	Champagne	Champagne				v-rhubarb-trial
+rhubarb-timperley-early	rhubarb		Timperley Early	Timperley Early	Timperley Early				v-rh-timperley
+rhubarb-valentine	rhubarb		Valentine	Valentine	Valentine				v-rh-valentine
+rhubarb-goliath	rhubarb		Goliath	Goliath	Goliath				v-rh-goliath
+pak-choi-tanaka	pak-choi		Tanaka	Tanaka	Tanaka				v-pak-amarant
+pak-choi-red-golem	pak-choi		Red Golem	Red Golem	Red Golem				v-pak-amarant
+pak-choi-mei-qing-choi-f1	pak-choi		Mei Qing Choi F1	Mei Qing Choi F1	Mei Qing Choi F1	Mei Qing Choi			v-pak-austro
+pak-choi-joi-choi-f1	pak-choi		Joi Choi F1	Joi Choi F1	Joi Choi F1	Joi Choi			v-pak-austro
+chinese-cabbage-natsuki-f1	chinese-cabbage		Natsuki F1	Natsuki F1	Natsuki F1	Natsuki			v-cn-austro
+chinese-cabbage-scarvita-f1	chinese-cabbage		Scarvita F1	Scarvita F1	Scarvita F1	Scarvita			v-cn-austro
+rocket-vesuvio	rocket		Vesuvio	Vesuvio	Vesuvio				v-rocket-vesuvio

@@ -54,7 +54,7 @@ try {
     $sources += "/resource:$core,Pinned.WebView2.Core.dll"
     $sources += 'Garden.cs','GardenPlan.cs','GardenGeometry.cs','GardenEditor.cs','Pof.cs','ClssViewer.cs','PofMap.cs','MapCache.cs','SelectionGlide.cs','SortMenuMotion.cs','PlantToolbar.cs'
     $sources += 'GardenScale.cs','GardenLayout.cs'
-    $sources += 'Home.cs','HomeWeather.cs','WeatherIcons.cs','Radar.cs','RadarProgress.cs','WeatherChart.cs','/resource:WeatherChart.js,WeatherChart.js','/resource:WeatherEurope.txt.gz,WeatherEurope.txt.gz','SeedInventory.cs','VegetableCatalog.cs','SeedPanel.cs','/resource:..\Catalog\vegetables.tsv,vegetables.tsv',
+    $sources += 'Home.cs','HomeWeather.cs','WeatherIcons.cs','Radar.cs','RadarProgress.cs','WeatherChart.cs','/resource:WeatherChart.js,WeatherChart.js','/resource:WeatherEurope.txt.gz,WeatherEurope.txt.gz','SeedInventory.cs','VegetableCatalog.cs','VegetableArtwork.cs','SeedPanel.cs','/resource:..\Catalog\vegetables.tsv,vegetables.tsv',
         '/resource:..\Catalog\vegetable-sources.tsv,vegetable-sources.tsv','/resource:..\Catalog\vegetable-traits.tsv,vegetable-traits.tsv'
     $sources += '/resource:..\Catalog\selection.tsv,selection.tsv'
     $sources += '/resource:MapPreviewAuto.png,MapPreviewAuto.png','/resource:MapPreviewSlovenia.png,MapPreviewSlovenia.png','/resource:MapPreviewSatellite.png,MapPreviewSatellite.png','/resource:MapPreviewStreets.png,MapPreviewStreets.png'
@@ -122,6 +122,15 @@ try {
     if ($icons.Count -ne $species.Count) { throw "Expected $($species.Count) fruit icons including artwork variants." }
     foreach ($icon in $icons) {
         Add-OrchardAsset ("Fruit."+$icon.Name) $icon.FullName
+    }
+    $vegetableRoots=@(Import-Csv '..\Catalog\vegetables.tsv' -Delimiter ([char]9) -Encoding UTF8 | Where-Object {$_.Parent -eq ''} | ForEach-Object {$_.Id})
+    $vegetableArtwork=@(Import-Csv '..\Catalog\vegetable-artwork.tsv' -Delimiter ([char]9) -Encoding UTF8)
+    if($vegetableRoots.Count -ne $vegetableArtwork.Count -or (Compare-Object @($vegetableRoots|Sort-Object) @($vegetableArtwork.CropId|Sort-Object))){throw 'Vegetable artwork register does not match crop catalogue.'}
+    foreach($row in $vegetableArtwork){
+        $id=$row.CropId
+        if($id -notmatch '^[a-z0-9-]+$'){throw "Invalid vegetable artwork ID: $id"}
+        Add-OrchardAsset "Vegetable.Photo.$id.jpg" "..\Catalog\vegetable-photos\$id.jpg"
+        Add-OrchardAsset "Vegetable.Icon.$id.png" "..\references\vegetable-icons\$id.png"
     }
     # Stable archive: ordinal ordering, fixed timestamps, no variable metadata.
     $names=[string[]]@($assets.Keys);[Array]::Sort($names,[StringComparer]::Ordinal)

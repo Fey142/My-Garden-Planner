@@ -70,3 +70,66 @@ chives-medium-leaf	growth	Perennial with fine, tubular leaves. Suitable for pots
 maize-sy-electron	use	For grain or early silage.	Za zrnje ali zgodnjo silažo.	Für Körnernutzung oder frühe Silage.	electron
 maize-sy-talisman	harvest	Early hybrid.	Zgodnji hibrid.	Frühe Hybride.	talisman
 maize-jantar-f1	use	For making popcorn.	Za pripravo pokovke.	Zur Herstellung von Popcorn.	jantar
+brussels-sprouts-groninger	harvest	Sprouts harvested in late autumn and winter.	Brste pobiramo pozno jeseni in pozimi.	Röschen werden im Spätherbst und Winter geerntet.	v-br-groninger
+brussels-sprouts-long-island	fruit	Firm, light green round sprouts.	Čvrsti, svetlo zeleni okrogli brsti.	Feste, hellgrüne runde Röschen.	v-br-long-island
+brussels-sprouts-churchill-f1	harvest	About 130 days after transplanting in the Druzovič catalogue.	Približno 130 dni po presajanju po katalogu Druzovič.	Laut Druzovič etwa 130 Tage nach dem Pflanzen.	v-druzovic
+brussels-sprouts-bosworth-f1	fruit	Sprout diameter 25–35 mm.	Premer brstov 25–35 mm.	Röschendurchmesser 25–35 mm.	v-druzovic
+brussels-sprouts-franklin-f1	harvest	About 105 days after transplanting.	Približno 105 dni po presajanju.	Etwa 105 Tage nach dem Pflanzen.	v-druzovic
+brussels-sprouts-dolores-f1	growth	Early; plant height 100–110 cm.	Zgodnja, rastline visoke 100–110 cm.	Früh; Pflanzenhöhe 100–110 cm.	v-br-dolores
+brussels-sprouts-casiopea	harvest	Medium-late and suited to repeated picking.	Srednje pozna, primerna za postopno obiranje.	Mittelspät; für schrittweise Ernte.	v-br-casiopea
+kale-nero-di-toscana	growth	Dark wrinkled leaves.	Temni nagubani listi.	Dunkle, runzelige Blätter.	v-kale-nero
+kale-rastika	growth	Large green leaves; tolerates cold.	Veliki zeleni listi; dobro prenaša mraz.	Große grüne Blätter; kälteverträglich.	v-kale-rastika
+kale-reflex-f1	growth	Curly dark green foliage.	Kodrasti temno zeleni listi.	Krause dunkelgrüne Blätter.	v-cornus24
+kale-redbor-f1	growth	Red-purple curly leaves.	Rdečevijolični kodrasti listi.	Rotviolette krause Blätter.	v-cornus24
+kale-karillo-f1	growth	Low-growing, lightly curled blue-green leaves; regrows after cutting if centre remains intact.	Nizka rast, rahlo kodrasti modrozeleni listi; po rezi se obrašča, če sredica ostane nepoškodovana.	Niedriger Wuchs mit leicht gekrausten blaugrünen Blättern; treibt bei intaktem Herz erneut aus.	v-druzovic
+kale-lerchenzungen	growth	Medium-height plants with strongly curled green leaves.	Srednje visoke rastline z močno kodrastimi zelenimi listi.	Mittelhohe Pflanzen mit stark gekrausten grünen Blättern.	v-kale-list
+kale-kapral	growth	Medium-early; dark green curled leaves, about 60 cm tall.	Srednje zgodnja, temno zeleni kodrasti listi; okoli 60 cm visoka.	Mittelfrüh; dunkelgrüne krause Blätter, etwa 60 cm hoch.	v-kale-list
+kale-scarlet	growth	Purple leaves; about 80–120 cm high.	Vijolični listi; višina okoli 80–120 cm.	Violette Blätter; etwa 80–120 cm hoch.	v-kale-list
+kale-kadet	growth	Curled medium-green leaves; height 60–80 cm.	Srednje zeleni kodrasti listi; višina 60–80 cm.	Mittelgrüne krause Blätter; 60–80 cm hoch.	v-kale-list
+chinese-cabbage-yuki-f1	harvest	Around 70 days after transplanting; heads about 2 kg.	Okoli 70 dni po presajanju; glave okoli 2 kg.	Etwa 70 Tage nach dem Pflanzen; Köpfe etwa 2 kg.	v-cn-yuki
+chinese-cabbage-nagaoka-f1	fruit	Short, rounded to slightly elongated head; proven in Slovenian production.	Krajša okroglasta do rahlo podolgovata glava; preizkušena v slovenski pridelavi.	Kurzer runder bis leicht länglicher Kopf; im slowenischen Anbau erprobt.	v-kgz-chinese
+chinese-cabbage-atsuko	fruit	Large low oval firm heads, light green leaves.	Velike nizke ovalne čvrste glave in svetlo zeleni listi.	Große niedrige ovale feste Köpfe mit hellgrünen Blättern.	v-cn-atsuko
+chinese-cabbage-bilko-f1	storage	Medium-late compact dark green heads for autumn harvest and storage.	Srednje pozne, kompaktne temno zelene glave za jesensko spravilo in skladiščenje.	Mittlere bis späte kompakte dunkelgrüne Köpfe für Herbsternte und Lagerung.	v-cornus24
+chinese-cabbage-emiko-f1	harvest	Early hybrid for summer and autumn; about 63 days in Cornus catalogue.	Zgodnji hibrid za poletje in jesen; v katalogu Cornus okoli 63 dni.	Früher Hybrid für Sommer und Herbst; laut Cornus etwa 63 Tage.	v-cornus24
+pak-choi-shanghai	growth	Compact green petioles; about 15 cm.	Kompaktni zeleni peclji; višina okoli 15 cm.	Kompakte grüne Blattstiele; etwa 15 cm hoch.	v-pak-shanghai
+pak-choi-chifu-f1	growth	Upright habit and leaves easy to gather.	Pokončna rast, listje enostavno za spravilo.	Aufrechter Wuchs; leicht zu erntende Blätter.	v-pak-chifu
+pak-choi-atari-f1	growth	Light green leaves and almost white stalks.	Svetlo zeleni listi in skoraj beli peclji.	Hellgrüne Blätter und fast weiße Stiele.	v-pak-atari
+rutabaga-rumena-maslena	origin	Traditional Slovenian variety, identified as native by KGZS Kočevje (2018).	Slovenska avtohtona sorta po KGZS Kočevje (2018).	Laut KGZS Kočevje (2018) autochthone slowenische Sorte.	v-kgz-rutabaga
+rutabaga-globus	fruit	Yellow flesh; green-purple and yellow skin.	Rumeno meso; zelenkasto vijolična in rumena lupina.	Gelbes Fleisch; grünviolette und gelbe Schale.	v-ru-globus
+rutabaga-gransa	fruit	Yellow-green exterior and yellow flesh.	Rumeno zelena zunanjost in rumeno meso.	Gelbgrüne Schale und gelbes Fleisch.	v-ru-gransa
+rutabaga-wilhelmsburger	storage	Firm yellow flesh; suitable for storage.	Čvrsto rumeno meso; primerna za skladiščenje.	Festes gelbes Fleisch; gut lagerfähig.	v-ru-wilhelmsburger
+sweet-potato-lucka	fruit	Orange skin and orange flesh; Slovenian cultivar.	Oranžna lupina in oranžno meso; slovenska sorta.	Orange Schale und oranges Fleisch; slowenische Sorte.	v-sweet-study
+sweet-potato-janja	fruit	White skin and white flesh; Slovenian cultivar.	Bela lupina in belo meso; slovenska sorta.	Weiße Schale und weißes Fleisch; slowenische Sorte.	v-sweet-study
+sweet-potato-martina	fruit	Purple skin, white flesh; Slovenian cultivar.	Vijolična lupina, belo meso; slovenska sorta.	Violette Schale, weißes Fleisch; slowenische Sorte.	v-sweet-study
+sweet-potato-erato-orange	fruit	Red skin, deep orange flesh.	Rdeča lupina, intenzivno oranžno meso.	Rote Schale, intensiv oranges Fleisch.	v-valner
+sweet-potato-erato-gusto	fruit	Elliptic purple-skinned roots with white flesh.	Elipsaste odebeljene korenine z vijolično lupino in belim mesom.	Elliptische Speicherwurzeln mit violetter Schale und weißem Fleisch.	v-valner
+sweet-potato-erato-pleno	fruit	Elongated cylindrical roots, white flesh.	Podolgovate valjaste odebeljene korenine z belim mesom.	Längliche zylindrische Speicherwurzeln mit weißem Fleisch.	v-valner
+sweet-potato-erato-white	fruit	Large oval roots.	Velike ovalne odebeljene korenine.	Große ovale Speicherwurzeln.	v-valner
+sweet-potato-erato-violet	fruit	Purple flesh; long growing period.	Vijolično meso; daljša rastna doba.	Violettes Fleisch; lange Kulturzeit.	v-valner
+sweet-potato-bonita	fruit	Beige skin, firm white flesh.	Bež lupina in čvrsto belo meso.	Beige Schale und festes weißes Fleisch.	v-sp-bonita
+sweet-potato-murasaki	fruit	Purple skin, white flesh.	Vijolična lupina, belo meso.	Violette Schale, weißes Fleisch.	v-sp-murasaki
+chickpea-pascia	growth	Kabuli type; evaluated in Austrian 2023 trial.	Tip Kabuli; preizkušena v Avstriji leta 2023.	Kabuli-Typ; 2023 in Österreich geprüft.	v-chickpea-trial
+chickpea-badil	growth	Kabuli type; low-growing.	Tip Kabuli; nizka rast.	Kabuli-Typ; niedriger Wuchs.	v-chick-badil
+chickpea-amorgos	growth	Kabuli type; yield 25.12 dt/ha (86% dry matter, Austrian 2023 trial).	Tip Kabuli; pridelek 25,12 dt/ha (86 % suhe snovi, avstrijski poskus 2023).	Kabuli-Typ; Ertrag 25,12 dt/ha (86 % Trockenmasse, österreichischer Versuch 2023).	v-chickpea-trial
+chickpea-jafar	growth	Kabuli type; yield 24.79 dt/ha (86% dry matter, Austrian 2023 trial).	Tip Kabuli; pridelek 24,79 dt/ha (86 % suhe snovi, avstrijski poskus 2023).	Kabuli-Typ; Ertrag 24,79 dt/ha (86 % Trockenmasse, österreichischer Versuch 2023).	v-chickpea-trial
+chickpea-flamenco	growth	Kabuli type; yield 24.02 dt/ha (86% dry matter, Austrian 2023 trial).	Tip Kabuli; pridelek 24,02 dt/ha (86 % suhe snovi, avstrijski poskus 2023).	Kabuli-Typ; Ertrag 24,02 dt/ha (86 % Trockenmasse, österreichischer Versuch 2023).	v-chickpea-trial
+chickpea-dora	growth	Gulabi type; yield 23.71 dt/ha (86% dry matter, Austrian 2023 trial).	Tip Gulabi; pridelek 23,71 dt/ha (86 % suhe snovi, avstrijski poskus 2023).	Gulabi-Typ; Ertrag 23,71 dt/ha (86 % Trockenmasse, österreichischer Versuch 2023).	v-chickpea-trial
+chickpea-rondo	growth	Kabuli type; yield 23.10 dt/ha (86% dry matter, Austrian 2023 trial).	Tip Kabuli; pridelek 23,10 dt/ha (86 % suhe snovi, avstrijski poskus 2023).	Kabuli-Typ; Ertrag 23,10 dt/ha (86 % Trockenmasse, österreichischer Versuch 2023).	v-chickpea-trial
+chickpea-thiva	growth	Kabuli type; yield 22.99 dt/ha (86% dry matter, Austrian 2023 trial).	Tip Kabuli; pridelek 22,99 dt/ha (86 % suhe snovi, avstrijski poskus 2023).	Kabuli-Typ; Ertrag 22,99 dt/ha (86 % Trockenmasse, österreichischer Versuch 2023).	v-chickpea-trial
+chickpea-maragia	growth	Kabuli type; yield 22.95 dt/ha (86% dry matter, Austrian 2023 trial).	Tip Kabuli; pridelek 22,95 dt/ha (86 % suhe snovi, avstrijski poskus 2023).	Kabuli-Typ; Ertrag 22,95 dt/ha (86 % Trockenmasse, österreichischer Versuch 2023).	v-chickpea-trial
+chickpea-katalin	growth	Desi type; yield 16.81 dt/ha (86% dry matter, Austrian 2023 trial).	Tip Desi; pridelek 16,81 dt/ha (86 % suhe snovi, avstrijski poskus 2023).	Desi-Typ; Ertrag 16,81 dt/ha (86 % Trockenmasse, österreichischer Versuch 2023).	v-chickpea-trial
+artichoke-strunjanska	origin	Local Strunjan population maintained for decades; distinct genetic pool in UP FAMNIT analysis (2026).	Lokalna strunjanska sorta, ohranjana desetletja; po analizi UP FAMNIT (2026) samostojen genski bazen.	Lokale Population aus Strunjan, seit Jahrzehnten erhalten; laut UP FAMNIT (2026) eigenständiger Genpool.	v-strunjan
+artichoke-romanesco	origin	Italian commercial cultivar used as comparator in the Slovenian Strunjan study.	Italijanska komercialna sorta, primerjalna sorta v strunjanski raziskavi.	Italienische Handelssorte, Vergleichssorte in der Strunjan-Studie.	v-strunjan
+artichoke-violetto-di-romagna	origin	Italian commercial cultivar used as comparator in the Slovenian Strunjan study.	Italijanska komercialna sorta, primerjalna sorta v strunjanski raziskavi.	Italienische Handelssorte, Vergleichssorte in der Strunjan-Studie.	v-strunjan
+artichoke-opal-f1	fruit	Early hybrid with violet, green-striped, spineless conical heads.	Zgodnji hibrid z vijoličnimi, zeleno progastimi stožčastimi glavicami brez trnov.	Früher Hybrid mit violetten, grün gestreiften, dornenlosen kegelförmigen Köpfen.	v-art-opal
+rhubarb-victoria	origin	One of four cultivars evaluated at BC Naklo 2018–2020.	Ena štirih sort v poskusu BC Naklo 2018–2020.	Eine von vier Sorten im Versuch BC Naklo 2018–2020.	v-rhubarb-trial
+rhubarb-holsteiner-blut	growth	Highest yield among four cultivars in BC Naklo trial 2018–2020.	Največji pridelek med štirimi sortami v poskusu BC Naklo 2018–2020.	Höchster Ertrag unter vier Sorten im BC-Naklo-Versuch 2018–2020.	v-rhubarb-trial
+rhubarb-livingstone	growth	Yield close to Holsteiner Blut in BC Naklo trial 2018–2020.	Pridelek blizu sorti Holsteiner Blut v poskusu BC Naklo 2018–2020.	Ertrag nahe Holsteiner Blut im BC-Naklo-Versuch 2018–2020.	v-rhubarb-trial
+rhubarb-champagne	resistance	Most affected by crown rot in BC Naklo trial 2018–2020.	Najbolj prizadeta zaradi gnilobe koreninskega vratu v poskusu BC Naklo 2018–2020.	Im BC-Naklo-Versuch 2018–2020 am stärksten von Wurzelhalsfäule betroffen.	v-rhubarb-trial
+rhubarb-timperley-early	harvest	Very early; suitable for forcing.	Zelo zgodnja; primerna za siljenje.	Sehr früh; zum Treiben geeignet.	v-rh-timperley
+rhubarb-valentine	fruit	Long red stalks with green flesh.	Dolgi rdeči peclji z zelenim mesom.	Lange rote Stiele mit grünem Inneren.	v-rh-valentine
+pak-choi-tanaka	growth	Green pak choi.	Zeleni pak choi.	Grüner Pak Choi.	v-pak-amarant
+pak-choi-red-golem	growth	Red pak choi.	Rdeči pak choi.	Roter Pak Choi.	v-pak-amarant
+pak-choi-mei-qing-choi-f1	growth	Compact Shanghai type with pale green stems.	Kompaktni šanghajski tip s svetlo zelenimi peclji.	Kompakter Shanghai-Typ mit hellgrünen Stielen.	v-pak-austro
+pak-choi-joi-choi-f1	growth	White stalks, dark green leaves, slow bolting.	Beli peclji, temno zeleni listi; pozno uhaja v cvet.	Weiße Blattstiele, dunkelgrüne Blätter, schossfest.	v-pak-austro
+rocket-vesuvio	growth	Deeply lobed medium-green leaves and semi-upright habit.	Globoko deljeni srednje zeleni listi in polpokončna rast.	Tief gefiederte mittelgrüne Blätter; halbaufrechter Wuchs.	v-rocket-vesuvio

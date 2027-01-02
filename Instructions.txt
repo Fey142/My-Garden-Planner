@@ -136,6 +136,9 @@ Choose a map point, a bookmark or coordinates for the seven-day forecast.
 Enabling weather saves your selection locally and sends coordinates rounded
 to two decimal places to Open-Meteo. Reset the selected location to stop
 updates. In Slovenia, use Precipitation radar to view ARSO imagery.
+If ARSO is unavailable or delayed, the app checks 1a-vreme.si for radar
+images. The time slider follows the available observations. Check the
+displayed observation time when the feeds are delayed.
 The temperature anomaly chart covers supported European regions. Both
 views need a connection. Reset selected location stops forecast updates.
 

@@ -63,6 +63,7 @@ namespace Orchard
             string variety=Input("VarietyInput").Text.Trim();
             caption.Text=Input("SpeciesInput").Text.Trim()+(variety.Length==0?"":"  ·  "+variety);
             caption.ToolTip=caption.Text;
+            SizeDraftHeader();
         }
 
         void PaintDraftFade()
@@ -104,6 +105,19 @@ namespace Orchard
                 Math.Min(24,Math.Max(16,(width-groupWidth)/2));
             double bannerHeight=wide?Math.Max(154,Math.Min(172,editor.ActualHeight*.22)):
                 shortWindow?54:active?116:88;
+            // The subtitle can use the unused space before the artwork, and wraps
+            // on narrow or wide side-by-side headers rather than hiding the cultivar.
+            double headingWidth=wide?Math.Max(statusWidth,left-inset-12):
+                Math.Max(statusWidth,Math.Min(420,width-inset-12-Math.Min(width*.47,bannerHeight*2.15)));
+            var caption=Text("DraftCaption");
+            if(active && !shortWindow && caption.Text.Length>0) {
+                var measure=new FormattedText(caption.Text,Lang.Culture,FlowDirection.LeftToRight,
+                    new Typeface(caption.FontFamily,caption.FontStyle,caption.FontWeight,caption.FontStretch),
+                    caption.FontSize,Brushes.Black,VisualTreeHelper.GetDpi(caption).PixelsPerDip);
+                double singleLine=measure.Height;
+                measure.MaxTextWidth=Math.Max(1,headingWidth-1);
+                bannerHeight+=Math.Max(0,Math.Ceiling(measure.Height-singleLine));
+            }
             header.Margin=new Thickness(-23,-17,-23,shortWindow?5:14);
             header.Height=wide && active?bannerHeight:double.NaN;
             header.RowDefinitions[0].Height=new GridLength(bannerHeight);
@@ -132,7 +146,7 @@ namespace Orchard
             heading.Orientation=shortWindow?Orientation.Horizontal:Orientation.Vertical;
             heading.VerticalAlignment=wide?VerticalAlignment.Bottom:VerticalAlignment.Center;
             heading.Margin=new Thickness(inset,0,0,wide?12:0);
-            heading.Width=shortWindow?double.NaN:statusWidth;
+            heading.Width=shortWindow?double.NaN:headingWidth;
             heading.HorizontalAlignment=HorizontalAlignment.Left;
             UI<StackPanel>("DraftStatusSection").Margin=shortWindow?new Thickness(12,0,0,0):new Thickness(0,6,0,0);
             var title=Text("EditTitle");
@@ -142,7 +156,7 @@ namespace Orchard
             title.MaxWidth=shortWindow?Math.Max(96,width-inset-statusWidth-104):statusWidth;
             Show("DraftCaption",active && !shortWindow);
             if(active) {
-                double photoRoom=wide?width-left-form.Width-18:width-inset-statusWidth-(shortWindow?title.MaxWidth+20:10);
+                double photoRoom=wide?width-left-form.Width-18:width-inset-(shortWindow?statusWidth:headingWidth)-(shortWindow?title.MaxWidth+20:12);
                 photo.Width=Math.Max(0,Math.Min(Math.Min(width*.47,bannerHeight*(photo.Tag as string=="japanese-rosehip"?1.8:2.15)),photoRoom));
                 UI<Border>("DraftBackdrop").Width=Math.Max(photo.Width,Math.Min(width*.73,width-300));
             }

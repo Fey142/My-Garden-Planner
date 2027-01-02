@@ -6,6 +6,7 @@ using System.Linq;
 using System.Net;
 using System.Runtime.Serialization;
 using System.Runtime.Serialization.Json;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -28,6 +29,9 @@ namespace Orchard
         {
             // INCA uses these corrected OpenLayers bounds for the si0zm overlay.
             static readonly Point nw=RadarWorld(12.1,47.407),se=RadarWorld(17.44,44.657);
+            // 1A publishes a cropped GroundOverlay, not the full INCA raster.
+            static readonly Point backupNw=RadarWorld(12.208345,47.357193),backupSe=RadarWorld(17.359946,44.690417);
+            bool backup;
             // The ARSO raster includes a curved red outline just inside its georeferenced edges.
             // Keep the viewport inside that outline while retaining the original overlay registration.
             static readonly Point innerNw=new Point(nw.X+(se.X-nw.X)*.035,nw.Y+(se.Y-nw.Y)*.02);
@@ -65,6 +69,8 @@ namespace Orchard
                 return Math.Max(1,Math.Min(Math.Max(1,256.0*(1<<12)/fit),current*Math.Pow(1.5,step)));
             }
             public static void CheckExtent(Action<bool,string> check){
+                check(backupNw.X<innerNw.X && backupNw.Y<innerNw.Y && backupSe.X>innerSe.X && backupSe.Y>innerSe.Y,
+                    "1A radar covers the complete visible map without stretching to INCA bounds");
                 foreach(var size in new[]{new Size(1338,888),new Size(900,600),new Size(600,900),new Size(1600,700)}){
                     double fit=FitScale(size.Width,size.Height);
                     var center=ClampCenter(start,size.Width,size.Height,fit);
@@ -131,15 +137,23 @@ namespace Orchard
             static void At(UIElement el,Point p){
                 Canvas.SetLeft(el,p.X);Canvas.SetTop(el,p.Y);
             }
+            public void ShowFrame(RadarFrame frame){
+                backup=frame.Backup;
+                Layer.Source=frame.Picture;
+                if(view.ActualWidth>0 && view.ActualHeight>0)PositionLayer();
+            }
+            void PositionLayer(){
+                Point from=backup?backupNw:nw,to=backup?backupSe:se;
+                At(Layer,Screen(from));
+                Layer.Width=(to.X-from.X)*Scale;Layer.Height=(to.Y-from.Y)*Scale;
+            }
             void Draw(){
                 if(view.ActualWidth<=0 || view.ActualHeight<=0)return;
                 magnification=StepMagnification(magnification,0,FitScale(view.ActualWidth,view.ActualHeight));
                 center=ClampCenter(center,view.ActualWidth,view.ActualHeight,Scale);
                 int zoom=Math.Max(0,Math.Min(12,(int)Math.Round(Math.Log(Scale/256.0,2))));
                 double tileSize=Scale/(1<<zoom);
-                Point corner=Screen(nw);
-                At(Layer,corner);
-                Layer.Width=(se.X-nw.X)*Scale;Layer.Height=(se.Y-nw.Y)*Scale;
+                PositionLayer();
                 if(pin!=null)At(pin,Screen(location)-new Vector(7.5,7.5));
                 // Keep the last map beneath the tiles of the new zoom level until they arrive.
                 if(tileZoom!=zoom){
@@ -213,19 +227,72 @@ namespace Orchard
             [DataMember] public string bbox{get;set;}
             internal DateTime Time;
             internal ImageSource Picture;
+            internal bool Backup;
         }
-        static HttpWebResponse RadarGet(string path){
-            var req=(HttpWebRequest)WebRequest.Create("https://meteo.arso.gov.si"+path);
-            req.Timeout=req.ReadWriteTimeout=12000;
+        const string BackupRadarHost="https://www.1a-vreme.si";
+        const string BackupRadarPage="/radarska-slika-padavin/";
+        static HttpWebResponse RadarGet(string path,bool backup){
+            var req=(HttpWebRequest)WebRequest.Create((backup?BackupRadarHost:"https://meteo.arso.gov.si")+path);
+            req.Timeout=req.ReadWriteTimeout=8000;
             req.Headers[HttpRequestHeader.AcceptEncoding]="identity";
             req.AllowAutoRedirect=false;
             req.CachePolicy=new System.Net.Cache.RequestCachePolicy(System.Net.Cache.RequestCacheLevel.NoCacheNoStore);
-            return (HttpWebResponse)req.GetResponse();
+            HttpWebResponse response;
+            try{response=(HttpWebResponse)req.GetResponse();}
+            catch(WebException error){
+                if(error.Response!=null)error.Response.Close();
+                throw;
+            }
+            if(response.StatusCode==HttpStatusCode.OK)return response;
+            response.Close();
+            throw new InvalidDataException();
         }
-        static RadarFrame[] RadarTimes(){
+        static MemoryStream RadarData(string path,bool backup,int limit){
+            using(var res=RadarGet(path,backup))
+            using(var input=res.GetResponseStream()){
+                if(res.ContentLength>limit)throw new InvalidDataException();
+                var data=new MemoryStream();
+                var buffer=new byte[16384];
+                int n;
+                while((n=input.Read(buffer,0,buffer.Length))>0){
+                    if(data.Length+n>limit)throw new InvalidDataException();
+                    data.Write(buffer,0,n);
+                }
+                data.Position=0;
+                return data;
+            }
+        }
+        static RadarFrame[] BackupRadarTimes(string html,DateTime utcNow){
+            // Read only paired image/time literals. Never run page scripts or follow arbitrary links.
+            const string pattern=@"\bmapOverlay\[(?<index>[1-9]\d?)\]\s*=\s*[""']https://www\.1a-vreme\.si"+
+                @"(?<file>/uploads/radar/(?<day>\d{1,2}[A-Za-z]{3,9}\d{4})/[a-fA-F0-9]{32}\.png)[""']\s*;\s*"+
+                @"mapOverlayTime\[\k<index>\]\s*=\s*[""'](?<time>\d\d:\d\d)[""']";
+            var zone=TimeZoneInfo.FindSystemTimeZoneById("Central Europe Standard Time");
+            var result=new SortedDictionary<DateTime,RadarFrame>();
+            foreach(Match match in Regex.Matches(html,pattern,RegexOptions.CultureInvariant,TimeSpan.FromSeconds(1))){
+                DateTime local;
+                if(!DateTime.TryParseExact(match.Groups["day"].Value+" "+match.Groups["time"].Value,
+                    "dMMMMyyyy HH:mm",Inv,DateTimeStyles.None,out local) || zone.IsInvalidTime(local))continue;
+                DateTime utc=TimeZoneInfo.ConvertTimeToUtc(local,zone);
+                if(zone.IsAmbiguousTime(local)){
+                    // The repeated autumn hour is published in observation order.
+                    var possible=zone.GetAmbiguousTimeOffsets(local).Select(offset=>new DateTimeOffset(local,offset).UtcDateTime)
+                        .Where(x=>x<=utcNow.AddMinutes(2) && (result.Count==0 || x>result.Keys.Last())).OrderBy(x=>x).ToArray();
+                    if(possible.Length==0)continue;
+                    utc=possible[0];
+                }
+                if(utc>utcNow.AddMinutes(2))continue;
+                result[utc]=new RadarFrame{Backup=true,path=match.Groups["file"].Value,Time=utc};
+            }
+            return result.Values.ToArray();
+        }
+        static RadarFrame[] RadarTimes(bool backup){
+            if(backup){
+                using(var data=RadarData(BackupRadarPage,true,1024*1024))
+                using(var reader=new StreamReader(data))return BackupRadarTimes(reader.ReadToEnd(),DateTime.UtcNow);
+            }
             RadarFrame[] frames;
-            using(var res=RadarGet("/uploads/probase/www/nowcast/inca/inca_si0zm_data.json"))
-            using(var stream=res.GetResponseStream())
+            using(var stream=RadarData("/uploads/probase/www/nowcast/inca/inca_si0zm_data.json",false,1024*1024))
                 frames=(RadarFrame[])new DataContractJsonSerializer(typeof(RadarFrame[])).ReadObject(stream);
             var available=frames.Where(x=>x!=null && x.mode=="ANL" && x.bbox=="44.67,12.1,47.42,17.44"
                 && System.Text.RegularExpressions.Regex.IsMatch(x.path??"",@"^/uploads/probase/www/nowcast/inca/inca_si0zm_[0-9+_-]+\.png$"))
@@ -236,14 +303,122 @@ namespace Orchard
             return available;
         }
         static BitmapImage ReadRadar(RadarFrame f){
-            using(var res=RadarGet(f.path))
-            using(var input=res.GetResponseStream())
-            using(var stream=new MemoryStream()){
-                input.CopyTo(stream);stream.Position=0;
+            using(var stream=RadarData(f.path,f.Backup,4096*1024)){
+                var bytes=stream.GetBuffer();
+                if(stream.Length<24 || BitConverter.ToUInt64(bytes,0)!=0x0a1a0a0d474e5089UL)throw new InvalidDataException();
+                int width=IPAddress.NetworkToHostOrder(BitConverter.ToInt32(bytes,16));
+                int height=IPAddress.NetworkToHostOrder(BitConverter.ToInt32(bytes,20));
+                if(width<100||height<100||width>4096||height>4096 || (f.Backup && (width!=799||height!=586)))
+                    throw new InvalidDataException();
                 var image=new System.Windows.Media.Imaging.BitmapImage();
                 image.BeginInit();image.CacheOption=System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
                 image.StreamSource=stream;image.EndInit();image.Freeze();return image;
             }
+        }
+
+        static bool OldRadar(DateTime time,DateTime now){return now-time>TimeSpan.FromMinutes(20);}
+        enum RadarState { Idle, Loading, Ready, Delayed, Failed }
+
+        sealed class RadarSources : StackPanel
+        {
+            readonly App app;
+            readonly TextBlock label;
+            readonly RadarState[] states=new RadarState[2];
+            readonly StackPanel[] rows=new StackPanel[2];
+            internal readonly System.Windows.Shapes.Ellipse[] Dots=new System.Windows.Shapes.Ellipse[2];
+            int displayed=-1;
+
+            public RadarSources(App owner){
+                app=owner;
+                Orientation=Orientation.Horizontal;
+                HorizontalAlignment=HorizontalAlignment.Left;
+                // Reserve both lines so a failover cannot resize or recenter the map.
+                Height=34;
+                label=app.HT("",12,"SummaryFooterText");
+                label.Margin=new Thickness(0,0,7,0);
+                Children.Add(label);
+                var list=new StackPanel{VerticalAlignment=VerticalAlignment.Center};
+                Children.Add(list);
+                for(int i=0;i<2;i++){
+                    var row=rows[i]=new StackPanel{Orientation=Orientation.Horizontal,Height=17};
+                    var dot=Dots[i]=new System.Windows.Shapes.Ellipse{Width=8,Height=8,Margin=new Thickness(0,0,6,0),
+                        Name=i==0?"RadarArsoDot":"RadarBackupDot"};
+                    row.Children.Add(dot);
+                    var name=app.HT(i==0?"ARSO meteo.si":"1a-vreme.si",12,"SummaryFooterText");
+                    name.Margin=new Thickness(0);
+                    row.Children.Add(name);
+                    list.Children.Add(row);
+                }
+                RenderSources();
+            }
+            public void Report(bool backup,RadarState state){
+                int index=backup?1:0;
+                // A retry alone cannot restore a failed feed, even with its last image on screen.
+                if(state==RadarState.Loading && states[index]==RadarState.Failed && displayed==index)return;
+                states[index]=state;
+                RenderSources();
+            }
+            public void Display(bool backup){
+                displayed=backup?1:0;
+                RenderSources();
+            }
+            void RenderSources(){
+                if(displayed==0 && states[0]==RadarState.Ready)states[1]=RadarState.Idle;
+                bool both=states[1]!=RadarState.Idle;
+                label.Text=(both?H("Sources","Vira","Quellen"):H("Source","Vir","Quelle"))+":";
+                label.VerticalAlignment=both?VerticalAlignment.Top:VerticalAlignment.Center;
+                rows[1].Visibility=both?Visibility.Visible:Visibility.Collapsed;
+                for(int i=0;i<2;i++){
+                    var state=states[i];
+                    bool failed=state==RadarState.Failed;
+                    bool active=displayed==i && !failed;
+                    Dots[i].Visibility=state==RadarState.Idle?Visibility.Hidden:Visibility.Visible;
+                    Dots[i].Fill=app.theme[failed?"Trash":active?"HarvestSwitchOn":"Muted"];
+                    string hint=failed?H("Unavailable","Ni na voljo","Nicht verfügbar"):
+                        active?H("Displayed image","Prikazani posnetek","Angezeigtes Bild"):
+                        state==RadarState.Loading?H("Loading…","Nalaganje …","Wird geladen …"):
+                        state==RadarState.Delayed?H("Older image","Starejša slika","Älteres Bild"):
+                        state==RadarState.Ready?H("Available","Na voljo","Verfügbar"):"";
+                    rows[i].ToolTip=hint==""?null:hint;
+                    System.Windows.Automation.AutomationProperties.SetName(rows[i],((TextBlock)rows[i].Children[1]).Text+" "+hint);
+                }
+            }
+        }
+
+        // Validate the newest image before replacing a whole timeline. A working
+        // index alone does not mean that its image server is responding.
+        static RadarFrame[] LoadRadarWindow(DateTime now,RadarFrame[] cached,Func<bool,RadarFrame[]> times,
+            Func<RadarFrame,ImageSource> read,CancellationToken cancel,Action<bool,RadarState> report=null){
+            RadarFrame[] best=null;
+            var previous=cached.LastOrDefault();
+            foreach(bool backup in new[]{false,true}){
+                cancel.ThrowIfCancellationRequested();
+                if(report!=null)report(backup,RadarState.Loading);
+                var state=RadarState.Failed;
+                try{
+                    var window=times(backup).Where(f=>f.Time<=now.AddMinutes(2)).ToArray();
+                    if(window.Length==0)continue;
+                    var last=window.Last();
+                    if((previous!=null && last.Time<previous.Time) || (best!=null && last.Time<=best.Last().Time)){
+                        state=RadarState.Delayed;
+                        continue;
+                    }
+                    foreach(var f in window){
+                        var hit=cached.FirstOrDefault(x=>x.Backup==backup && x.path==f.path && x.Time==f.Time);
+                        if(hit!=null)f.Picture=hit.Picture;
+                    }
+                    cancel.ThrowIfCancellationRequested();
+                    if(last.Picture==null)last.Picture=read(last);
+                    if(last.Picture==null)continue;
+                    best=window;
+                    state=OldRadar(last.Time,now)?RadarState.Delayed:RadarState.Ready;
+                    if(state==RadarState.Ready)break;
+                }catch(OperationCanceledException){throw;}
+                catch(Exception){/* Try the alternate host, or retain the last complete image. */}
+                finally{if(report!=null && !cancel.IsCancellationRequested)report(backup,state);}
+            }
+            if(best==null)throw new InvalidDataException();
+            return best;
         }
 
         static int RadarIndex(DateTime[] times,DateTime? selected){
@@ -256,8 +431,7 @@ namespace Orchard
             if(!RadarAvailable(weatherKey))return;
             var panel=new DockPanel();
             var size=WeatherMapSize(Dialogs.AvailableSize(win));
-            var source=HT(H("Source","Vir","Quelle")+": ARSO meteo.si",12,"SummaryFooterText");
-            source.Margin=new Thickness(0);
+            var source=new RadarSources(this);
             var dialog=Dialogs.Frame(win,H("Precipitation radar","Radarska slika padavin","Niederschlagsradar"),
                 panel,size.Width,win.Resources,source);
             dialog.SizeToContent=SizeToContent.Manual;
@@ -286,6 +460,7 @@ namespace Orchard
             var map=new RadarMap(this,panel);
 
             var timer=new DispatcherTimer{Interval=RadarProgress.Period};
+            var lifetime=new CancellationTokenSource();
             RadarFrame[] frames=new RadarFrame[0];
             Action drawTimes=()=>{
                 ticks.Children.Clear();
@@ -324,7 +499,8 @@ namespace Orchard
                     // Swap complete, frozen images in one UI turn. Keep the last good
                     // frame and its own timestamp visible during slow or failed loads.
                     displayed=selected;
-                    map.Layer.Source=displayed.Picture;
+                    map.ShowFrame(displayed);
+                    source.Display(displayed.Backup);
                     stamp.Text=H("Observation","Posnetek","Aufnahme")+"   "+displayed.Time.ToLocalTime().ToString("dd.MM.yyyy HH:mm zzz");
                 }
                 int loaded=frames.Count(x=>x.Picture!=null);
@@ -346,7 +522,7 @@ namespace Orchard
                         if(frame==null)return;
                         pending.Add(frame);
                         try{frame.Picture=await Task.Run(()=>ReadRadar(frame));}
-                        catch(Exception){failed.Add(frame);}
+                        catch(Exception){if(frames.Contains(frame))failed.Add(frame);}
                         finally{pending.Remove(frame);}
                         if(!closed)present();
                     }
@@ -357,17 +533,22 @@ namespace Orchard
                 present();
             };
             line.ValueChanged+=(s,e)=>{if(!updating)select();};
+            Action<bool,RadarState> report=(backup,state)=>source.Dispatcher.BeginInvoke(new Action(()=>{
+                if(!closed)source.Report(backup,state);
+            }));
             Action refresh=async ()=>{
                 if(closed || checking)return;
                 checking=true;
                 try{
-                    var next=await Task.Run(()=>RadarTimes());
+                    var cached=frames.Where(x=>x.Picture!=null).ToArray();
+                    var next=await Task.Run(()=>LoadRadarWindow(DateTime.UtcNow,cached,RadarTimes,ReadRadar,lifetime.Token,report));
                     if(closed)return;
                     // Retain already decoded frames, and follow new arrivals only at the live end.
                     DateTime? keep=selected!=null && selected!=frames.Last()?(DateTime?)selected.Time:null;
                     for(int i=0;i<next.Length;i++){
                         var entry=next[i];
-                        next[i]=frames.FirstOrDefault(x=>x.path==entry.path)??entry;
+                        var old=frames.FirstOrDefault(x=>x.path==entry.path && x.Time==entry.Time && x.Backup==entry.Backup);
+                        if(old!=null && old.Picture!=null)next[i]=old;
                     }
                     frames=next;
                     updating=true;
@@ -376,21 +557,24 @@ namespace Orchard
                     line.IsEnabled=frames.Length>1;
                     updating=false;
                     drawTimes();
-                    status.Text=DateTime.UtcNow-frames.Last().Time>TimeSpan.FromMinutes(20)
+                    status.Text=OldRadar(frames.Last().Time,DateTime.UtcNow)
                         ?H("Older image","Starejša slika","Älteres Bild"):"";
                     failed.Clear();
                     select();
                     preload();
                     preload();
                 }catch(Exception){
-                    status.Text=H("Radar update failed","Osvežitev radarja ni uspela","Radaraktualisierung fehlgeschlagen");
+                    if(!closed){
+                        if(displayed==null)status.Text=H("Radar update failed","Osvežitev radarja ni uspela","Radaraktualisierung fehlgeschlagen");
+                        else if(OldRadar(frames.Last().Time,DateTime.UtcNow))status.Text=H("Older image","Starejša slika","Älteres Bild");
+                    }
                 }finally{checking=false;updating=false;}
             };
             // The refresh timer owns each revolution, even if ARSO has no new frame.
             Action checkRadar=()=>{cycle.StartCycle();refresh();};
             timer.Tick+=(s,e)=>{checkRadar();map.RequestTiles();};
             dialog.Loaded+=(s,e)=>{timer.Start();checkRadar();};
-            dialog.Closed+=(s,e)=>{closed=true;timer.Stop();cycle.StopCycle();map.Stop();};
+            dialog.Closed+=(s,e)=>{closed=true;lifetime.Cancel();timer.Stop();cycle.StopCycle();map.Stop();};
             dialog.ShowDialog();
         }
     }

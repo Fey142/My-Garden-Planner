@@ -111,6 +111,10 @@ The four small fixed, cropped, resized 216 × 152 PNG illustrations in the layer
 - **Street map:** user-provided application screenshot of the Cesta Gorenjskega odreda area in Bled, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL; standard map rendering viewed 1 January 2027, cropped and resized static illustration, not a packaged tile.
 
 Provider credits are displayed immediately below the preview illustrations and in this notice.
+## Precipitation radar
+
+The app requests live precipitation overlays from [ARSO meteo.si](https://meteo.arso.gov.si/) and uses [1A vreme.si](https://www.1a-vreme.si/radarska-slika-padavin/) as a fallback. Radar images are loaded into memory on demand and are not distributed with the application.
+
 ## Radar refresh animation
 
 The WPF animation in [RadarProgress.cs](src/RadarProgress.cs) adapts the [Uiverse.io loader by pradipkaityuiux](https://uiverse.io/pradipkaityuiux/mean-yak-69).

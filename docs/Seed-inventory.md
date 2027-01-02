@@ -9,7 +9,7 @@ Open **Garden → Seed inventory** (SL **Vrt → Semena**, DE **Garten → Saatg
 3. Save with Ctrl+S. Find the lot with Ctrl+F or filter by crop, variety, brand and status. Select a row to change the stock or mark a packet used, missing, expired or reserved.
 4. Carry remaining stock forward. The previous season retains its own quantity. Repeating the transfer skips linked lots. Used, missing, expired and depleted stock stays behind. A packet that expires before January 1 of the new season is also excluded.
 5. For a new generation, create a separate home-saved lot and choose its parent. Review the copied origin and record the harvest year and parent plant. A link records provenance only. It makes no claim of genetic identity. Referenced lots cannot be deleted while links depend on them.
-6. In the garden, select a crop bed and choose **Crop and variety** under Details. The first six drawing tools remain shortcuts. Additional crops use a generic plant symbol. Save a sample garden as your own before using it for planning.
+6. In the garden, select a crop bed and choose **Crop and variety** under Details. The first six drawing tools remain shortcuts. The 52 catalog crops have matching illustrations and icons; custom crops fall back to a generic plant symbol. Save a sample garden as your own before using it for planning.
 7. In **Shopping list**, choose **Add missing seeds** to check the selected season against the current saved garden and missing lots. Review suggested rows and fill in quantities. A bed's plant count does not determine the quantity of seed. Use **+ Add** for a manual row, then **Save list**.
 8. Export a backup through the existing backup dialog. Restore it in an isolated test copy. Use version 1.0.0 or later for seed journals. Older binaries do not know these optional fields and can drop them on save.
 
@@ -19,7 +19,7 @@ Select **Maize → Subtype → Variety**. The five lists cover flint corn, dent 
 
 ## Data maintenance
 
-The three UTF-8 TSV files in Catalog are embedded by src/build.ps1. Keep headers, empty columns and stable IDs during batch updates. Use one physical line per record. Keep existing IDs even if the preferred spelling changes.
+The three UTF-8 catalog TSV files in Catalog are embedded by src/build.ps1. Keep headers, empty columns and stable IDs during batch updates. Use one physical line per record. Keep existing IDs even if the preferred spelling changes.
 
 - **vegetables.tsv** contains crops with an empty Parent. A subtype points to its crop and repeats the crop's Botanical value. The file order determines the subtype menu order. A variety has an empty Botanical field and points directly to its subtype or to a crop without subtypes. Botanical identifies the taxon even when there are several crop choices. Aliases are separated by semicolons. Registration and Listed refer to the entry and date printed in the cited national list. A registration date is not a breeding date. Keep the official cultivar denomination identical across languages unless verified alternatives exist.
 - **vegetable-traits.tsv** contains one fact per row, linked to a crop or variety by Id. Trait keys include group, growth, fruit, harvest, sowing, storage, maintenance and use. Supply the short English, Slovenian and German texts and an evidence source. A crop fact does not establish a variety fact.

@@ -174,6 +174,9 @@
   <DataTemplate x:Key="VarietyChoice">
    <DockPanel>
     <Button DockPanel.Dock="Right" Style="{StaticResource RemoveSuggestion}"/>
+    <Image DockPanel.Dock="Left" Source="{Binding VegetableIcon}" Width="36" Height="36" Margin="4,2" VerticalAlignment="Center">
+     <Image.Style><Style TargetType="Image"><Style.Triggers><DataTrigger Binding="{Binding VegetableIcon}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Image.Style>
+    </Image>
     <StackPanel Margin="8,4,8,5" AutomationProperties.Name="{Binding ChoiceAccessibleName}">
      <DockPanel>
       <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center"><Run Style="{StaticResource SexRun}" Text="{Binding SexGlyph, Mode=OneWay}" ToolTipService.ToolTip="{Binding SexTooltip}"/><Run FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Muted}" Text="{Binding ParthenocarpyGlyph, Mode=OneWay}" ToolTipService.ToolTip="{Binding ParthenocarpyTooltip}"/></TextBlock>
@@ -190,6 +193,9 @@
   <DataTemplate x:Key="SpeciesChoice">
    <DockPanel>
     <Button DockPanel.Dock="Right" Style="{StaticResource RemoveSuggestion}"/>
+    <Image DockPanel.Dock="Left" Source="{Binding VegetableIcon}" Width="40" Height="40" Margin="4,2" VerticalAlignment="Center">
+     <Image.Style><Style TargetType="Image"><Style.Triggers><DataTrigger Binding="{Binding VegetableIcon}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Image.Style>
+    </Image>
     <Path x:Name="CurrentSpecies" DockPanel.Dock="Right" Style="{DynamicResource SpeciesCheck}" VerticalAlignment="Center" Margin="4,0,9,0"
           Stroke="{DynamicResource Green}" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M1,6 L5,10 L13,2"/>
     <StackPanel Margin="8,4,8,5">
@@ -1513,9 +1519,9 @@
          </Border.OpacityMask>
         </Border>
         <StackPanel x:Name="DraftHeadingText" Grid.ColumnSpan="2" VerticalAlignment="Center">
-         <TextBlock x:Name="EditTitle" FontFamily="Georgia" FontSize="26" TextTrimming="CharacterEllipsis"/>
+         <TextBlock x:Name="EditTitle" FontFamily="Georgia" FontSize="26" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis"/>
          <TextBlock x:Name="DraftCaption" Visibility="Collapsed" Margin="0,6,0,0" FontSize="15"
-                    Foreground="{DynamicResource AccentText}" TextTrimming="CharacterEllipsis"/>
+                    Foreground="{DynamicResource AccentText}" TextWrapping="Wrap" TextTrimming="None"/>
          <StackPanel x:Name="DraftStatusSection" Margin="0,6,0,0" Width="204" HorizontalAlignment="Left" AutomationProperties.Name="{DynamicResource UiStatus}">
 
            <Border Background="{DynamicResource Segments}" CornerRadius="10" Height="40" Padding="2"><Grid>
