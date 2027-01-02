@@ -1337,6 +1337,46 @@ namespace Orchard
                 finally { timer.Stop(); }
                 Check(!ui.dpiRefreshPending && !ui.settle.IsEnabled && prior.Children.Count>0 &&
                     ReferenceEquals(image,prior.Children[0]),"map snapshots do not trigger recursive DPI refresh");
+                var layerAnchor=ui.Btn("MapLayers");
+                var layerPopup=ui.UI<System.Windows.Controls.Primitives.Popup>("LayerPopup");
+                var layerPanel=ui.UI<Border>("LayerPanel");
+                layerAnchor.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Check(ui.layerMotion.IsOpen && layerPopup.IsOpen,"Layer menu opens from map toolbar");
+                MapWait(()=>layerPopup.IsOpen && Math.Abs(((ScaleTransform)layerPanel.RenderTransform).ScaleX-1)<.001 &&
+                    Math.Abs(((ScaleTransform)layerPanel.RenderTransform).ScaleY-1)<.001,"layer menu animation");
+                var toolbar=ui.UI<StackPanel>("MapTopRight");
+                var rightButton=toolbar.PointToScreen(new Point(toolbar.ActualWidth,toolbar.ActualHeight));
+                var leftButton=toolbar.PointToScreen(new Point());
+                var rightPanel=layerPanel.PointToScreen(new Point(layerPanel.ActualWidth,0));
+                var leftPanel=layerPanel.PointToScreen(new Point());
+                Check(Math.Abs(rightButton.X-rightPanel.X)<=2.0 && Math.Abs(leftButton.X-leftPanel.X)<=2.0 && rightPanel.Y>=rightButton.Y,
+                    "Layer menu visual edges align with complete map toolbar");
+                foreach(Layer layerType in Enum.GetValues(typeof(Layer))) {
+                    var row=(Grid)ui.Btn("Layer"+layerType).Content;
+                    var picture=(Border)row.Children[0];
+                    var labels=(StackPanel)row.Children[1];
+                    var labelOffset=labels.TranslatePoint(new Point(),row).X;
+                    Check(Math.Abs(labelOffset-row.ActualWidth*.59)<=1 && picture.ActualWidth>=labelOffset-9 && picture.ActualWidth<=labelOffset-7 &&
+                          labels.Children.OfType<TextBlock>().All(t=>t.ActualWidth<=row.ActualWidth-labelOffset+1),
+                          "Layer row uses shared boundary and expanded image "+layerType+" row="+row.ActualWidth+" labels="+labelOffset+" image="+picture.ActualWidth+" labelWidth="+labels.ActualWidth);
+                }
+                layerAnchor.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Check(!ui.layerMotion.IsOpen && !layerPanel.IsHitTestVisible,"Layer menu closes logically immediately");
+                MapWait(()=>!layerPopup.IsOpen,"layer menu exit");
+                layerAnchor.Focus();
+                layerAnchor.ApplyTemplate();
+                var layerEdge=(Border)layerAnchor.Template.FindName("Box",layerAnchor);
+                Check((string)layerAnchor.Tag=="MapMenuClosed" && ((SolidColorBrush)layerEdge.BorderBrush).Color==((SolidColorBrush)layerAnchor.BorderBrush).Color,
+                    "Closing layer menu clears orange focus border while retaining keyboard focus");
+                var bookmarkAnchor=ui.Btn("OpenBookmarks");
+                bookmarkAnchor.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Check((string)bookmarkAnchor.Tag=="MapMenuOpen","Bookmark menu marks only its open state");
+                bookmarkAnchor.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                MapWait(()=>!ui.UI<System.Windows.Controls.Primitives.Popup>("BookmarkPopup").IsOpen,"bookmark menu exit");
+                bookmarkAnchor.ApplyTemplate();
+                var bookmarkEdge=(Border)bookmarkAnchor.Template.FindName("Box",bookmarkAnchor);
+                Check((string)bookmarkAnchor.Tag=="MapMenuClosed" && ((SolidColorBrush)bookmarkEdge.BorderBrush).Color==((SolidColorBrush)bookmarkAnchor.BorderBrush).Color,
+                    "Closing bookmark menu clears orange focus border");
             } finally {
                 ui.SelectMap(false);
                 ui.preferOnline=prefer;
@@ -1411,12 +1451,122 @@ namespace Orchard
                     ui.win.Show();
                     CheckMonitorScaling(ui);
                     CheckMapDpiStability(ui);
+                    click("HomeTab");
+                    check("Tab","HomeTab");
+                    Check(ui.OnHome&&!ui.OnGarden&&!ui.OnHarvest&&ui.UI<Grid>("TreePage").Visibility==Visibility.Collapsed,
+                        "Home opens independently of orchard, garden and calendar");
+                    Check(ui.forecastHost.Children.Count==1&&!ui.fetching&&ui.forecast==null,"Home works without network or location");
+                    var originalPlaces=ui.db.Bookmarks.ToList();
+                    ui.db.Bookmarks.Add(new MapBookmark{Name="Zora",Latitude=46.123456,Longitude=15,Zoom=15});
+                    ui.db.Bookmarks.Add(new MapBookmark{Name="Breg",Latitude=45.5,Longitude=14.1,Zoom=12});
+                    ui.win.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle,new Action(()=>{
+                        var dialog=ui.win.OwnedWindows.Cast<Window>().Single();
+                        try {
+                            var choices=MenuElements<ComboBox>(dialog).Single(c=>c.Name=="ForecastBookmarks");
+                            Check((string)choices.SelectedItem=="Zora","weather location shows matching bookmark");
+                            choices.IsDropDownOpen=true;
+                            ui.win.Dispatcher.Invoke(new Action(()=>{}),System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+                            var popup=(System.Windows.Controls.Primitives.Popup)choices.Template.FindName("PART_Popup",choices);
+                            Check(popup.IsOpen && popup.Child.IsVisible && MenuElements<TextBlock>(popup.Child).Any(t=>t.IsVisible && t.Text=="Breg"),
+                                "weather bookmark popup displays map names");
+                            choices.SelectedItem="Breg";
+                            choices.IsDropDownOpen=false;
+                            var fields=MenuElements<TextBox>(dialog).ToDictionary(t=>t.Name);
+                            Point picked;
+                            Check(WeatherCoord(fields["ForecastLatitude"].Text+"|"+fields["ForecastLongitude"].Text,out picked) &&
+                                picked==new Point(14.1,45.5),"sorted weather bookmark selects correct coordinates");
+                            fields["ForecastLatitude"].Text="44";
+                            Check(choices.SelectedIndex==-1,"manual coordinates clear stale bookmark selection");
+                            var enable=MenuElements<Button>(dialog).Single(b=>b.Name=="EnableWeather");
+                            var info=MenuElements<Border>((StackPanel)enable.Content).Single();
+                            var circle=(Border)info.Child;
+                            Check(circle.Name=="WeatherLocationInfo" && circle.Width==10 && circle.Height==10 &&
+                                ((StackPanel)enable.Content).Children[1]==info,"half-size info beside weather action caption");
+                            Check(((TextBlock)((ToolTip)info.ToolTip).Content).Text.Contains("Open-Meteo") &&
+                                !MenuElements<TextBlock>(dialog).Any(t=>t.Text.Contains("Open-Meteo")),"weather location disclosure only in tooltip");
+                        } finally {dialog.Close();}
+                    }));
+                    ui.WeatherLocation(new Point(15,46.123456));
+                    ui.db.Bookmarks.Clear();
+                    ui.db.Bookmarks.AddRange(originalPlaces);
+                    // Forecast source is a separate hover target, not a row or part of the day card button.
+                    string weatherLang=Lang.Code;
+                    ui.weatherKey="46.41|14.14";
+                    var samples=Enumerable.Repeat((double?)1,HomeForecast.ForecastDays+1).ToArray();
+                    var dates=Enumerable.Repeat("2027-01-01T07:47",HomeForecast.ForecastDays+1).ToArray();
+                    ui.forecast=new HomeForecast{current=new HomeForecast.Current{time="2027-01-01T18:15",temperature_2m=1.4,weather_code=3,is_day=1},
+                        timezone="Europe/Ljubljana",daily=new HomeForecast.Days{sunrise=dates,sunset=dates,daylight_duration=samples,
+                        precipitation_sum=samples,weather_code=samples,temperature_2m_min=samples,temperature_2m_max=samples,wind_speed_10m_max=samples}};
+                    foreach(string weatherLanguage in new[]{"sl","en","de"}){
+                        Lang.Code=weatherLanguage;
+                        ui.PaintForecast();
+                        ui.win.UpdateLayout();
+                        var forecastRow=(DockPanel)ui.forecastHost.Children[0];
+                        var todayGrid=(Grid)forecastRow.Children[1];
+                        var credit=(Border)todayGrid.Children[1];
+                        string tip=(string)credit.ToolTip;
+                        Check(ui.forecastHost.Children.Count==1 && todayGrid.Children[0] is Button &&
+                            credit.Name=="WeatherSourceInfo" && ((TextBlock)credit.Child).Text=="i" &&
+                            credit.HorizontalAlignment==HorizontalAlignment.Right && credit.VerticalAlignment==VerticalAlignment.Bottom &&
+                            Math.Abs(credit.ActualWidth-14.4)<1 && Math.Abs(credit.ActualHeight-14.4)<1 && ((TextBlock)credit.Child).FontSize==9.6 && credit.IsHitTestVisible &&
+                            tip.Contains("Open-Meteo · CC BY 4.0") && tip.Contains("46.41, 14.14") &&
+                            tip.Contains("18:15 Europe/Ljubljana") && tip.StartsWith(H("Weather data source","Vir vremenskih podatkov","Quelle der Wetterdaten")),
+                            "Weather source circle and localized hover credit "+weatherLanguage+" size="+credit.ActualWidth+"x"+credit.ActualHeight+" / "+tip);
+                    }
+                    ui.weatherFailed=true;
+                    ui.PaintForecast();
+                    Check(ui.forecastHost.Children.Count==2 && ((TextBlock)ui.forecastHost.Children[1]).Text==H("Last available forecast","Zadnja dosegljiva napoved","Letzte verfügbare Vorhersage"),
+                        "Stale forecast warning stays visible");
+                    Lang.Code=weatherLang;ui.forecast=null;ui.weatherKey="";ui.weatherFailed=false;ui.PaintForecast();
+                    Check(NextStart(RipeningPeriod.Week(1,3),new DateTime(2026,12,31))==new DateTime(2027,1,3),
+                        "Home ripening crosses year boundary");
+                    Check(HomeForecast.Phase(new DateTime(2026,9,4),7200)==3&&HomeForecast.Phase(new DateTime(2026,9,5),7200)==-1,
+                        "Home moon milestones only");
+                    System.Windows.Point wp;
+                    Check(WeatherCoord("46,06|14,51",out wp)&&CoordKey(wp)=="46.06|14.51"&&!WeatherCoord("NaN|14",out wp),
+                        "Home weather location validation");
+                    Check(!RadarAvailable("")&&!RadarAvailable(null)&&!RadarAvailable("invalid")&&
+                        !RadarAvailable("45.65|13.78")&&!RadarAvailable("45.94|13.62")&&
+                        !RadarAvailable("45.81|15.98")&&!RadarAvailable("46.62|14.31")&&
+                        !RadarAvailable("46.52|16.59"),"Hide radar without a location and outside Slovenia");
+                    Check(RadarAvailable("46.06|14.51")&&RadarAvailable("46.56|15.65")&&
+                        RadarAvailable("45.55|13.73")&&RadarAvailable("45.96|13.65")&&
+                        RadarAvailable(LocalWeatherKey(new System.Windows.Point(13.56833,45.52833))),
+                        "Radar available in Ljubljana, Maribor, Koper, Nova Gorica and Piran");
+                    Check(DropCount(4.99)==1 && DropCount(5)==2 && DropCount(19.99)==2 && DropCount(20)==3,
+                        "Weather drop thresholds");
+                    Check(WindTo(0,5)==180 && WindTo(90,5)==270 && WindTo(180,5)==0 && WindTo(270,5)==90 &&
+                        WindTo(360,5)==180 && WindTo(0,0)==null && WindTo(null,5)==null,"Wind arrows point downwind");
+                    foreach(int code in new[]{0,1,2,3,45,48,51,61,71,77,80,82,85,95,99})
+                        foreach(bool night in new[]{true,false})
+                            Check(ui.WeatherIcon(code,20,35,night) is Viewbox,"Weather icon "+code+" night="+night);
+                    Check(new[]{"46.06|14.51","48.86|2.35","51.51|-0.13","64.14|-21.94","52.52|13.40","45.65|13.78","55.75|37.62","35.17|33.36"}.All(EuropeanForecast),
+                        "Anomaly map covers European locations");
+                    Check(!new[]{"","46|NaN","40.71|-74.01","35.68|139.69","30.04|31.24","39.93|32.86","55.01|82.92"}.Any(EuropeanForecast),
+                        "Anomaly map hidden outside Europe or without a location");
+                    string chartUrl=AnomalyUrl(new System.Windows.Point(14.511,46.059));
+                    Check(chartUrl.Contains("element=2mtemp_anom") && chartUrl.Contains("lat=46.06&lon=14.51") && !chartUrl.Contains("dtg=") && !chartUrl.Contains("&run="),
+                        "WXCharts uses latest run and rounded coordinates");
+                    var scans=new[]{DateTime.Today,DateTime.Today.AddMinutes(5),DateTime.Today.AddMinutes(10)};
+                    Check(RadarIndex(scans,null)==2 && RadarIndex(scans,scans[1])==1 &&
+                        RadarIndex(scans,scans[0].AddMinutes(-5))==0,"Radar follows latest or retains historical selection");
+                    Check(RadarWorld(14.51,46.06).X<RadarWorld(15.65,46.56).X &&
+                        RadarWorld(14.51,46.06).Y>RadarWorld(15.65,46.56).Y,"Radar aligns with street map axes");
+                    RadarMap.CheckExtent(Check);
+                    click("TreesTab");
                     check("Tab","TreesTab");
                     click("GardenTab");
                     check("Tab","GardenTab");
+                    var gardenWip=MenuElements<System.Windows.Shapes.Path>(ui.Btn("GardenTab")).SingleOrDefault(tb=>Object.Equals(tb.Tag,"GardenWip"));
+                    Check(gardenWip!=null && gardenWip.Opacity==1 && gardenWip.RenderTransform is RotateTransform &&
+                          ((RotateTransform)gardenWip.RenderTransform).Angle==-35 && !gardenWip.IsHitTestVisible &&
+                          ((SolidColorBrush)gardenWip.Fill).Color==Color.FromRgb(255,53,53) && ((SolidColorBrush)gardenWip.Stroke).Color==Colors.Black && gardenWip.StrokeThickness==.8 &&
+                          MenuElements<TextBlock>(ui.Btn("GardenTab")).Any(tb=>tb.Text==(string)ui.Btn("GardenTab").Content),
+                          "Garden WIP opaque red with black outline, diagonal, not hit-testable; localized label preserved");
                     Check(ui.OnGarden && ui.UI<Grid>("TreePage").Visibility==Visibility.Collapsed &&
                         ui.db.Gardens.Count==0,"sample garden stays out of the journal");
                     ui.garden.CheckEditor(Check);
+                    ui.garden.CheckSeedPanel(Check,root);
                     Check(ui.db.Gardens.Count==0,"garden editor gestures do not persist a sample");
                     click("TreesTab");
                     check("Tab","TreesTab");
@@ -1696,6 +1846,24 @@ namespace Orchard
             Lang.Code="en";
         }
 
+        static void CheckLayerLanguage(App ui,string code) {
+            var names=code=="sl"?new[]{"Podlage","Samodejno","Najboljši razpoložljivi posnetek","Samo Slovenija","Satelitski posnetek","Ulični zemljevid"}:
+                code=="de"?new[]{"Karten","Automatisch","Beste verfügbare Aufnahme","Nur Slowenien","Satellitenbild","Straßenkarte"}:
+                new[]{"Layers","Automatic","Best available imagery","Slovenia only","Satellite imagery","Street map"};
+            Func<string,int,string> label=(l,i)=>((TextBlock)((StackPanel)((Grid)ui.Btn("Layer"+l).Content).Children[1]).Children[i]).Text;
+            Check(ui.Text("LayerTitle").Text==names[0] && label("Auto",0)==names[1] && label("Auto",1)==names[2]+"\nGURS" &&
+                label("Slovenia",0)=="DOF25" && label("Slovenia",1)==names[3]+"\nGURS" &&
+                label("Satellite",0)==names[4] && label("Satellite",1)=="Sentinel-2\nEOX" &&
+                label("Streets",0)==names[5] && label("Streets",1).Contains("OpenStreetMap contributors"),
+                "Map layer labels and line breaks translated "+code);
+            var bookmarkLabel=ui.Text("BookmarkLabel");
+            var full=new FormattedText(Lang.T("Bookmarks"),Lang.Culture,bookmarkLabel.FlowDirection,
+                new Typeface(bookmarkLabel.FontFamily,bookmarkLabel.FontStyle,bookmarkLabel.FontWeight,bookmarkLabel.FontStretch),bookmarkLabel.FontSize,Brushes.Black,VisualTreeHelper.GetDpi(bookmarkLabel).PixelsPerDip);
+            Check(ui.UI<Grid>("BookmarkButtonGrid").Width-37>=full.WidthIncludingTrailingWhitespace &&
+                Math.Abs(ui.UI<System.Windows.Controls.Primitives.Popup>("BookmarkPopup").HorizontalOffset-
+                (ui.Btn("OpenBookmarks").Width-ui.UI<Border>("BookmarkSurface").Width))<.01,
+                "Entire localized bookmark caption fits and popup stays aligned "+code);
+        }
         static void CheckLanguage(string root,bool create)
         {
             string folder=Path.Combine(root,"language");
@@ -1710,6 +1878,7 @@ namespace Orchard
                     Check(Lang.Code=="en" && (string)ui.Btn("SetPlanted").Content=="Planted","English default");
                     ui.Input("SpeciesFilter").Text="Apple";
                     click("Settings"); click("Slovenian");
+                    CheckLayerLanguage(ui,"sl");
                 }
                 Check(Lang.Code=="sl" && store.LoadLanguage()=="sl" && (string)ui.Btn("TreesTab").Content=="Sadovnjak" &&
                     ui.Text("Language").Text=="Jezik" && (string)ui.Btn("Settings").ToolTip=="Nastavitve" &&
@@ -1740,12 +1909,14 @@ namespace Orchard
                 click("RipenCancel");
                 ui.Input("NotesInput").Text="Neshranjeni zapiski";
                 click("Settings"); click("English");
+                CheckLayerLanguage(ui,"en");
                 Check(Lang.Code=="en" && ui.Text("EditTitle").Text=="Edit plant" && ui.Input("SpeciesInput").Text=="Apple" &&
                     ui.Draft().Notes=="Neshranjeni zapiski" && ui.Draft().Date.ToString()=="13 Jul 2025" &&
                     ui.Draft().Ripening.ToString()=="13–19 Jul","live English switch preserves draft and dates");
                 Check(ui.Input("VarietyInput").Text=="White Transparent" && ui.Draft().Variety=="Beličnik","English draft retains cultivar identity");
                 Check(ui.UI<Border>("DraftImage").Visibility==Visibility.Visible && ui.Text("DraftCaption").Text.EndsWith("White Transparent"),"localized draft header White Transparent");
                 click("German");
+                CheckLayerLanguage(ui,"de");
                 Check(ui.Input("VarietyInput").Text=="Klarapfel" && ui.Draft().Variety=="Beličnik","German draft retains cultivar identity");
                 Check(ui.UI<Border>("DraftImage").Visibility==Visibility.Visible && ui.Text("DraftCaption").Text.EndsWith("Klarapfel"),"localized draft header Klarapfel");
                 click("Slovenian"); click("CloseSettings");
@@ -1855,6 +2026,44 @@ namespace Orchard
                 ui.mapView.Arrange(new Rect(0,0,900,510));
                 Action<string> click=k=>ui.Btn(k).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 Action<string> search=q=>{ui.Input("GoLocation").Text=q;click("GoCenter");};
+                // The live map action brushes must switch with all three themes.
+                var pointActions=ui.UI<Grid>("PointActions");
+                var pointDiscs=pointActions.Children.OfType<System.Windows.Shapes.Ellipse>().ToArray();
+                var pointBridge=ui.UI<System.Windows.Shapes.Path>("PointBridge");
+                var pointPlus=ui.UI<System.Windows.Shapes.Path>("PointPlus");
+                var pointBookmark=(System.Windows.Shapes.Path)ui.Btn("BookmarkHere").Content;
+                var pointPlant=(System.Windows.Shapes.Path)((Grid)((Viewbox)ui.Btn("AddHere").Content).Child).Children[0];
+                var mapPalettes=new[]{ColorPalette.DaylightBlaze,ColorPalette.MossyMidnight,ColorPalette.CharcoalGrove,ColorPalette.DaylightBlaze};
+                var mapFills=new[]{"FFFFFF","1B2C25","414141","FFFFFF"};
+                var mapEdges=new[]{"D6DFD6","416151","414141","D6DFD6"};
+                var mapPlus=new[]{"A6600C","FFD396","FFA139","A6600C"};
+                var mapBookmark=new[]{"2474A9","99CAFF","A6CBFF","2474A9"};
+                var mapPlant=new[]{"21563E","B4DBAF","B4DBAF","21563E"};
+                var mapHoverFill=new[]{"ECF4E8","294C3A","20FFFFFF","ECF4E8"};
+                var mapHoverEdge=new[]{"79A783","77CF9E","00000000","79A783"};
+                Func<Brush,string,bool> hasColour=(brush,hex)=>brush is SolidColorBrush && ((SolidColorBrush)brush).Color==Art.Ink(hex).Color;
+                for(int n=0;n<mapPalettes.Length;n++) {
+                    ui.theme.Apply(mapPalettes[n]);
+                    ui.win.UpdateLayout();
+                    Check(pointDiscs.Length==3 && pointDiscs.All(d=>d.Width==32 && hasColour(d.Fill,mapFills[n]) && hasColour(d.Stroke,mapEdges[n])) &&
+                        hasColour(pointBridge.Fill,mapFills[n]),"map gooey discs and bridge "+mapPalettes[n]);
+                    Check(hasColour(pointPlus.Stroke,mapPlus[n]) && hasColour(pointBookmark.Stroke,mapBookmark[n]) &&
+                        hasColour(pointPlant.Stroke,mapPlant[n]),"map gooey action icon colours "+mapPalettes[n]);
+                    Check(hasColour(ui.theme["PointActionHoverFill"],mapHoverFill[n]) &&
+                        hasColour(ui.theme["PointActionHoverEdge"],mapHoverEdge[n]),"map gooey hover palette "+mapPalettes[n]);
+                }
+                // Recreate the shrinking-width bug: closed width must not undershoot the 32-DIP disc.
+                var closeAction=PointActionWidthAnimation(false);
+                var openAction=PointActionWidthAnimation(true);
+                Check((double)PointActionWidthAnimation(true,true).To==112 && (double)closeAction.To==32 && (double)openAction.To==72 && pointActions.MinWidth==32 &&
+                    pointDiscs.All(d=>d.Width==32 && d.Height==32 && d.Stretch==Stretch.Uniform),
+                    "gooey actions retain a square 32-DIP disc");
+                Check(Enumerable.Range(0,101).All(i=>72+(32-72)*closeAction.EasingFunction.Ease(i/100.0)>=32-0.00001),
+                    "gooey close never undershoots the disc diameter");
+                Check(Enumerable.Range(0,101).All(i=>32+(72-32)*openAction.EasingFunction.Ease(i/100.0)>=32-0.00001),
+                    "gooey opening never clips the circle");
+                Check(pointBridge.Visibility==Visibility.Collapsed,"gooey bridge hidden at rest");
+                ui.theme.Apply(store.LoadPalette());
                 Func<double,double,bool> centered=(lat,lon)=>(ui.FromScreen(ui.Mid)-new Point(lon,lat)).Length<1e-7;
                 if(create) {
                     search("46.057908, 14.503194");
@@ -1919,6 +2128,38 @@ namespace Orchard
                     Check(ui.Text("BookmarkLabel").Text=="Hrib","saved bookmark visible after restart");
                     ui.DeleteBookmark(store.Bookmarks.Single());
                     Check(store.Bookmarks.Count==0,"bookmark deletion");
+                    ui.ReadCoordinates(ui.Mid+new Vector(35,12));
+                    var chosenGeo=ui.clickedPoint.Value.Geo;
+                    var previousKey=ui.weatherKey;
+                    ui.weatherKey="";
+                    ui.PositionMapTools();
+                    Check(ui.Btn("WeatherHere").Visibility==Visibility.Visible && ui.Btn("AddHere").HorizontalAlignment==HorizontalAlignment.Center,"weather option offered without saved forecast");
+                    ui.weatherKey="46.05|14.51";
+                    ui.PositionMapTools();
+                    Check(ui.Btn("WeatherHere").Visibility==Visibility.Collapsed && ui.Btn("AddHere").HorizontalAlignment==HorizontalAlignment.Right,"weather option hidden for configured forecast");
+                    Point? weatherResult=null;
+                    ui.weatherPick=point=>weatherResult=point;
+                    ui.ReadCoordinates(ui.Mid+new Vector(17,9));
+                    ui.ReadCoordinates(ui.Mid+new Vector(35,12));
+                    Check(!weatherResult.HasValue && ui.UI<Grid>("PointActions").Visibility==Visibility.Visible &&
+                        ui.Btn("BookmarkHere").Visibility==Visibility.Visible && ui.Btn("WeatherHere").Visibility==Visibility.Visible &&
+                        ui.Btn("AddHere").Visibility==Visibility.Collapsed && ui.UI<FrameworkElement>("PointMiddleDisc").Visibility==Visibility.Collapsed,
+                        "weather picker waits at two-action menu even with saved forecast");
+                    click("WeatherHere");
+                    Check(weatherResult.HasValue && weatherResult.Value==chosenGeo,"weather action returns latest point");
+                    ui.weatherPick=null;
+                    ui.PositionMapTools();
+                    Check(ui.Btn("AddHere").Visibility==Visibility.Visible && ui.Btn("WeatherHere").Visibility==Visibility.Collapsed,
+                        "ordinary map restores plant action after weather picker");
+                    ui.weatherKey=previousKey;
+                    ui.PositionMapTools();
+                    click("BookmarkHere");
+                    ui.Input("BookmarkName").Text="Point test";
+                    click("SaveBookmark");
+                    var fromPoint=store.Bookmarks.Single();
+                    Check(Math.Abs(fromPoint.Longitude-chosenGeo.X)<1e-8 && Math.Abs(fromPoint.Latitude-chosenGeo.Y)<1e-8 &&
+                        (chosenGeo-ui.ViewCenter()).Length>1e-7,"split bookmark saves selected point away from center");
+                    ui.DeleteBookmark(fromPoint);
                     store.Restore(zip);
                     Check(store.Bookmarks.Single().Name=="Hrib" && store.Bookmarks[0].Zoom==12 &&
                         Math.Abs(store.Bookmarks[0].Latitude-45.8)<1e-7,"ZIP restores bookmark name, center and zoom");
@@ -1950,7 +2191,7 @@ namespace Orchard
                 } else {
                     Check(ui.satellite && centered(46.12,14.37) && ui.level==16 && !ui.clickedPoint.HasValue,
                         "center, zoom and layer survive restart and backup restore");
-                    click("FitMap");
+                    ui.FitOnline();
                     Check(ui.fitted && centered(46.03,14.52),"Fit overrides the restored view");
                 }
                 ui.SelectMap(false);
@@ -3016,6 +3257,8 @@ namespace Orchard
                     controller=await env.CreateCoreWebView2ControllerAsync(new System.Windows.Interop.WindowInteropHelper(host).Handle);
                     controller.Bounds=new System.Drawing.Rectangle(0,0,100,100);
                     var web=controller.CoreWebView2;
+                    ClssViewer.HideBrowserChrome(web);
+                    Check(!web.Settings.IsStatusBarEnabled,"CLSS browser status bar disabled on actual WebView2 controller");
                     var completed=new System.Threading.Tasks.TaskCompletionSource<bool>();
                     web.NavigationCompleted+=(sender,e)=>completed.TrySetResult(e.IsSuccess);
                     web.NavigateToString("<html><head><title>OrchardBridgeTest</title></head><body>Offline test</body></html>");
@@ -3805,9 +4048,12 @@ namespace Orchard
                 string source=Path.Combine(root,"sample.png");
                 string zip=Path.Combine(root,"backup.zip");
                 using(var data=new Store(Path.Combine(root,"Data"))) {
+                    // A legacy opt-in must never authorize a transfer in the manual-only build.
+                    if(args[0]=="create") File.WriteAllText(Path.Combine(root,"Data","auto-pof16.txt"),"on");
                     var ui=new App(data);
                     Check(ui.requests==null && !ui.online && !ui.settle.IsEnabled,"no map requests at application startup");
                     CheckPof(ui,root,args[0]=="create");
+                    CheckSeeds(root,args[0]=="create");
                     if(args[0]=="create") {CheckGardenPlans(root);CheckMapLoading(ui,root);}
                     var reference=new Point(15,46);
                     Check((MapProjection.Ground(reference)-new Point(500000,95576.318)).Length<.002,"D96 central meridian");
@@ -3850,7 +4096,7 @@ namespace Orchard
                     ui.SelectMap(true);
                     Check(!ui.online && !ui.fitted && (ui.ViewCenter()-localCenter).Length<1e-7 &&
                         Math.Abs(ui.mapImage.RenderTransform.Value.M11-fit.M11)<.001,"local GeoTIFF view survives reopening");
-                    ui.Btn("FitMap").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    ui.FitMap();
                     Check(ui.mapImage.RenderTransform.Value==fit,"Fit to view resets map");
                     ui.SelectMap(false);
                     ui.mapPath=Path.Combine(root,"missing.tif");
@@ -4379,6 +4625,11 @@ namespace Orchard
                                 catalog.Search(r[0],"V",Catalog.Fold(x),savedOptions).Any(o=>o.Name==primary.Name && o.DisplayName==label)),
                                 "translated and searchable "+locale+" "+r[0]+" "+r[1]);
                         }
+                        var clarita=catalog.Search("Raspberry","V",Catalog.Fold("Clarita"),savedOptions).Single();
+                        var rastwo=catalog.Search("Raspberry","V",Catalog.Fold("BT RASTWO"),savedOptions).Single();
+                        Check(clarita.Name==rastwo.Name && catalog.Matches(new Tree{Species="Raspberry",Variety="Clarita"},Catalog.Fold("BT RASTWO")) &&
+                            catalog.Matches(new Tree{Species="Raspberry",Variety="BT RASTWO"},Catalog.Fold("Clarita")),
+                            "Clarita and BT RASTWO match a single raspberry and both saved labels "+locale);
                         foreach(var line in File.ReadLines("CultivarAliases.tsv").Skip(1)) {
                             var r=line.Split('	');
                             if(r[2]!=locale)continue;
@@ -4861,7 +5112,7 @@ namespace Orchard
                         Check(Place.Find("zzzznonexistent").GetAwaiter().GetResult().Length==0,"missing place has no invented result");
                         ui.Input("GoLocation").Text="ljubljana";
                         ui.Btn("GoCenter").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                        Check(ui.automatic && ui.requests!=null && ui.Btn("GoogleSatellite").Visibility==Visibility.Visible,
+                        Check(ui.automatic && ui.requests!=null && ui.Btn("MapLayers").Visibility==Visibility.Visible,
                               "search from a local map opens automatic imagery");
                         Check((ui.FromScreen(ui.Mid)-found[0].Geo).Length<1e-8 && ui.level==15 && ui.detail==Detail.Slovenia &&
                               !ui.clickedPoint.HasValue && !ui.Btn("AddHere").IsEnabled,"search zooms to Ljubljana without placing a tree");
@@ -4918,15 +5169,8 @@ namespace Orchard
                         Check(ui.AutoStatus(false,false).Contains("No local detail"),"explain reduced zoom after empty OAM response");
                         ui.ZoomMap(ui.Mid,120);
                         Check(ui.level==15 && !ui.adjustOverview,"manual zoom retained after overview");
-                        string opened=null;
-                        ui.launchLink=url=>opened=url;
-                        ui.Btn("GoogleSatellite").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                        Check(opened=="https://www.google.com/maps/@?api=1&map_action=map&center=34.4272000%2C-116.5953000&zoom=15&basemap=satellite",
-                            "Google button opens map center in latitude-longitude order without a key");
                         ui.SelectGround(MapLocation.FromGeo(new Point(-116.595,34.427)));
-                        ui.Btn("GoogleSatellite").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                        Check(opened.Contains("center=34.4270000%2C-116.5950000&zoom=19") && data.Trees.Count==0,
-                            "Google button prefers selected location and does not save it");
+                        Check(ui.win.FindName("GoogleSatellite")==null && data.Trees.Count==0,"map selection stays local");
                         ui.ClearSelection();
                         ui.SwitchLayer(Layer.Satellite);
                         ui.Input("GoLocation").Text="-33.8688, 151.2093";
@@ -4982,6 +5226,9 @@ namespace Orchard
                         Check((ui.AerialGround(cursorPoint+new Vector(61,14))-groundUnderCursor).Length<.001,"GURS drag keeps ground point");
                         ui.SetView(reference,19);
                         ui.ReadCoordinates(ui.Mid);
+                        ui.Btn("ClearMapPoint").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        Check(!ui.clickedPoint.HasValue && !ui.Btn("AddHere").IsEnabled && !ui.editing,"clear map point without adding a plant");
+                        ui.ReadCoordinates(ui.Mid);
                         ui.Btn("AddHere").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                         Check(ui.editing && ui.draftPoint.HasValue && (ui.draftPoint.Value.Grid.Value-MapProjection.Ground(reference)).Length<.01 && data.Trees.Count==0,"Add plant here opens unsaved geolocated form");
                         ui.Mode(false);
@@ -4999,8 +5246,6 @@ namespace Orchard
                         ui.paths.Add(source);
                         ui.Btn("PickLocation").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                         ui.ReadCoordinates(new Point(400,250));
-                        ui.Btn("GoogleSatellite").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                        Check(opened==GoogleUrl(MapProjection.Geographic(OrchardCenter),19) && ui.picking,"local picker opens Google coordinates without leaving draft");
                         Check(ui.picking && ui.markers.Children.Count==1 && ui.Draft().E==null,"temporary pin in Add tree");
                         ui.Btn("CancelPick").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                         Check(ui.editing && !ui.picking && ui.Draft().E==null && ui.paths.Single()==source &&

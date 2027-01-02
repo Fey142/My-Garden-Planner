@@ -40,7 +40,7 @@ namespace Orchard
         }
         internal static string Caption(GardenPlan p,GardenBed b){
             if(b.Name!=""||b.Kind=="house"||b.Kind=="empty")return BedTitle(p,b);
-            return BedTitle(p,b).Split(' ').Last()+" · "+Crop(Array.IndexOf(GardenPlan.Kinds,b.Kind));
+            return BedTitle(p,b).Split(' ').Last()+" · "+BedCrop(b);
         }
         readonly Window win;
         readonly Store db;
@@ -114,6 +114,7 @@ namespace Orchard
         }
         internal void Refresh(){
             FitSides();Left();Right();Toolbar();Footer();view.InvalidateVisual();
+            if(seedPanel!=null)OpenSeeds();
         }
         void Left(){
             left.Children.Clear();
@@ -175,7 +176,10 @@ namespace Orchard
                     right.Children.Add(state);
                 }
                 right.Children.Add(Text(BedTitle(plan,bed),20));
-                if(i<6)right.Children.Add(Text(Crop(i),17));
+                if(i<6){
+                    right.Children.Add(Text(BedCrop(bed),17));
+                    ButtonIn(right,L("Crop and variety","Vrsta in sorta","Art und Sorte"),()=>ChooseBedCrop(bed.Copy())).IsEnabled=!bed.Locked;
+                }
                 Dimensions();
                 if(i<6)right.Children.Add(Text(L("Plants","Rastline","Pflanzen")+"   "+bed.Count));
                 if(i<6 && bed.HarvestFrom>0)right.Children.Add(Text(L("Harvest","Spravilo","Ernte")+"   "+
@@ -205,6 +209,7 @@ namespace Orchard
             choose.SelectedIndex=demo?0:db.Gardens.FindIndex(g=>g.Id==plan.Id);
             choose.SelectionChanged+=(s,e)=>{if(choose.SelectedIndex>=0 && !demo)Switch(db.Gardens[choose.SelectedIndex]);};
             top.Children.Add(choose);
+            ButtonIn(top,L("Seed inventory","Semena","Saatgut"),()=>OpenSeeds());
             ButtonIn(top,"+",()=>EditGarden(true),L("New garden","Nov vrt","Neuer Garten"));
             ButtonIn(top,demo?L("Save as…","Shrani kot …","Speichern als …"):L("Edit garden","Uredi vrt","Garten bearbeiten"),()=>EditGarden(false),null,demo);
             top.Children.Add(Text(SizeText(plan.Width,plan.Height),12,true));
@@ -265,6 +270,7 @@ namespace Orchard
             Apply(p,bed==null?Guid.Empty:bed.Id);
         }
         internal bool Handle(KeyEventArgs e){
+            if(seedPanel!=null)return SeedKey(e);
             if(start.HasValue && e.Key!=Key.Escape)return true;
             if(e.Key==Key.Escape&&view.Tape){
                 if(tapeDrag>=0){view.A=oldA;view.B=oldB;view.ReleaseMouseCapture();}
@@ -388,7 +394,8 @@ namespace Orchard
                 b.X=Math.Max(0,Math.Min(plan.Width-b.Width,Snap(pos.X-b.Width/2)));
                 b.Y=Math.Max(0,Math.Min(plan.Height-b.Height,Snap(pos.Y-b.Height/2)));
             }
-            if(b.Kind!=GardenPlan.Kinds[kind]){
+            if(b.Kind!=GardenPlan.Kinds[kind]||(b.CropId!=null&&b.CropId!=GardenPlan.Kinds[kind])){
+                b.CropId=b.VarietyId=b.CropLabel=b.VarietyLabel=null;
                 b.Kind=GardenPlan.Kinds[kind];b.Count=GardenPlan.Counts[kind];b.Planted=false;b.HarvestFrom=b.HarvestTo=0;
             }
             EditBed(b,!reuse);
@@ -443,7 +450,9 @@ namespace Orchard
             var name=Field(body,L("Name (optional)","Ime (neobvezno)","Name (optional)"),b.Name);
             var crop=new ComboBox{Style=(Style)win.Resources["VarietyFilter"],Foreground=theme["Text"],Height=36,Margin=new Thickness(3)};
             for(int i=0;i<9;i++)crop.Items.Add(Crop(i));
-            crop.SelectedIndex=Array.IndexOf(GardenPlan.Kinds,b.Kind);
+            int current=Array.IndexOf(GardenPlan.Kinds,b.Kind);
+            if(b.CropId!=null)crop.Items[current]=BedCrop(b);
+            crop.SelectedIndex=current;
             body.Children.Add(crop);
             var w=Field(body,L("Width (m)","Širina (m)","Breite (m)"),M(b.Width));
             var h=Field(body,L("Length (m)","Dolžina (m)","Länge (m)"),M(b.Height));
@@ -473,6 +482,7 @@ namespace Orchard
             Form(fresh?L("Add to garden","Dodaj na vrt","Zum Garten hinzufügen"):L("Edit","Uredi","Bearbeiten"),body,()=>{
                 if(crop.SelectedIndex<0||!Metres(w.Text,out b.Width)||!Metres(h.Text,out b.Height)||
                     !int.TryParse(count.Text,out b.Count)||b.Count<0||b.Count>10000)return false;
+                if(b.Kind!=GardenPlan.Kinds[crop.SelectedIndex])b.CropId=b.VarietyId=b.CropLabel=b.VarietyLabel=null;
                 b.Name=name.Text.Trim();b.Kind=GardenPlan.Kinds[crop.SelectedIndex];int choice=form.IsEnabled?form.SelectedIndex:0;
                 if(choice!=initial)b.SetShape(choice);
                 if(!b.Fits(plan))return false;

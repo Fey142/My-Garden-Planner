@@ -13,7 +13,7 @@ using System.Windows.Input;
 namespace Orchard
 {
     // GeoNames extract sorted by normalized name for prefix lookup. Load off
-    // the UI thread, once, on the first place query. Coordinates bypass it.
+    // the UI thread, once, shared by place search and the imagery labels.
     internal sealed class Place
     {
         public string Name { get; private set; }
@@ -21,6 +21,7 @@ namespace Orchard
         public Point Geo { get; private set; }
         int rank, population;
         static readonly Lazy<Task<string[]>> index=new Lazy<Task<string[]>>(()=>Task.Run(new Func<string[]>(Load)));
+        internal static Task<string[]> Rows {get{return index.Value;}}
         static string[] Load() {
             using(var file=AssetResources.Open("places.tsv.gz"))
             using(var zip=new GZipStream(file,CompressionMode.Decompress))

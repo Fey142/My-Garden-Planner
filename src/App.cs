@@ -63,7 +63,7 @@ namespace Orchard
             AppContext.SetSwitch("Switch.System.Net.DontEnableSchUseStrongCrypto",false);
         }
 
-        internal const string ReleaseVersion="0.9.9";
+        internal const string ReleaseVersion="1.0.0";
         readonly Window win;
         readonly Store db;
         readonly ListBox list;
@@ -143,6 +143,7 @@ namespace Orchard
             Input("SpeciesInput").TextChanged+=(s,e)=>{ UpdateGrapeUseFilter(); UpdateShapeFilter(); UpdateRootstock(); RefreshDescriptionSource(); if(!loadingPlant) UpdateRipeningRole(); };
             SetupMap();
             Click("GardenTab",OpenGarden);
+            SetupHome();
             list=UI<ListBox>("List");
             SuggestBox.InstallSearchLabels(list,()=>Input("Search").Text);
             var sort=UI<ComboBox>("PlantSort");
@@ -199,7 +200,7 @@ namespace Orchard
             var drop=UI<WrapPanel>("DraftPhotos");
             drop.DragOver+=(s,e)=>{ e.Effects=e.Data.GetDataPresent(DataFormats.FileDrop)?DragDropEffects.Copy:DragDropEffects.None; e.Handled=true; };
             drop.Drop+=(s,e)=>{ if(e.Data.GetDataPresent(DataFormats.FileDrop)) AddFiles((string[])e.Data.GetData(DataFormats.FileDrop)); };
-            win.Closing+=(s,e)=>{ if(busy || (editing && !MayDiscard())) e.Cancel=true; };
+            win.Closing+=(s,e)=>{ if(busy || (editing && !MayDiscard()) || (garden!=null&&!garden.DiscardSeeds())) e.Cancel=true; };
             win.PreviewKeyDown+=(s,e)=>{
                 if(e.Key==Key.Escape) {
                     foreach(var combo in animatedFilters) {
@@ -235,6 +236,7 @@ namespace Orchard
                     return;
                 }
                 if(UI<Grid>("Overlay").IsVisible) { if(e.Key==Key.Escape) BackupPanel(false); return; }
+                if(e.Key==Key.Escape && layerMotion!=null && layerMotion.IsOpen) {LayerMenu(false);e.Handled=true;return;}
                 if(UI<Grid>("ImageryPanel").IsVisible) {
                     if(e.Key==Key.Escape) { CloseImagery(); e.Handled=true; }
                     return;
@@ -252,6 +254,7 @@ namespace Orchard
                     e.Handled=true;
                     return;
                 }
+                if(weatherPick!=null && e.Key==Key.Escape){e.Handled=true;weatherPick(null);return;}
                 if(picking) {
                     if(e.Key==Key.Escape) { FinishPick(false); e.Handled=true; }
                     return;
@@ -266,7 +269,7 @@ namespace Orchard
                 } else if(e.Key==Key.Escape) {
                     if(editing) Cancel();
                     else if(OnHarvest && TableDayPinned) ReleaseTableDay();
-                    else if(OnHarvest || OnGarden || UI<Border>("MapPage").IsVisible) SelectMap(false);
+                    else if(OnHome || OnHarvest || OnGarden || UI<Border>("MapPage").IsVisible) SelectMap(false);
                     else if(plantSearchOpen) ClearOrCloseSearch();
                     e.Handled=true;
                 }
@@ -299,7 +302,7 @@ namespace Orchard
         {
             double w=Math.Max(830,win.ActualWidth);
             var tabs=UI<Border>("Tabs");
-            bool narrow=w<1050;
+            bool narrow=w<1130;
             // With a second tab row the smallest window otherwise shows only
             // the top of the first plant. Preserve the controls' hit targets.
             bool compact=narrow && win.ActualHeight>0 && win.ActualHeight<650;
@@ -996,6 +999,7 @@ namespace Orchard
                         store.Restore(picker.FileName);
                     }
                     var app=new App(store);
+                    app.OpenHome();
                     app.win.Loaded+=(s,e)=>{
                         try {
                             OrchardUpdater.Ready(args);

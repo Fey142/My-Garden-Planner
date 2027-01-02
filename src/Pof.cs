@@ -3,8 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Net;
-using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
@@ -163,10 +162,12 @@ namespace Orchard
         public bool Paused {
             get { int status; return PauseUntil(DateTime.UtcNow,out status)!=DateTime.MinValue; }
         }
-        void RecordPause(HttpResponseMessage reply) {
-            int status=(int)reply.StatusCode;
-            var retry=reply.Headers.RetryAfter;
-            if(status!=429 && status!=403 && status!=503 && retry==null) return;
+        internal void CheckResponse(int status,string delay,string serverDate=null) {
+            if(status==200) return;
+            RetryConditionHeaderValue retry;
+            RetryConditionHeaderValue.TryParse(delay,out retry);
+            var error=new IOException("CLSS HTTP "+status);
+            if(status!=429 && status!=403 && status!=503 && retry==null) throw error;
             var now=DateTime.UtcNow;
             // Do not turn access errors or service downtime into quota exhaustion.
             // A retry is always manual. Respect the server's actual wait, even beyond one day.
@@ -175,31 +176,25 @@ namespace Orchard
                 if(retry.Delta.HasValue) until=now+retry.Delta.Value;
                 else if(retry.Date.HasValue) {
                     until=retry.Date.Value.UtcDateTime;
-                    if(reply.Headers.Date.HasValue && reply.Headers.Date.Value.UtcDateTime<now) {
-                        var wait=retry.Date.Value-reply.Headers.Date.Value;
+                    DateTimeOffset server;
+                    if(DateTimeOffset.TryParse(serverDate,Inv,DateTimeStyles.AssumeUniversal,out server) && server.UtcDateTime<now) {
+                        var wait=retry.Date.Value-server;
                         if(wait>TimeSpan.Zero && wait<=DateTime.MaxValue-now) until=now+wait;
                     }
                 }
                 if(until<now.AddSeconds(1)) until=now.AddSeconds(1);
             }
             string path=Path.Combine(Root,"pause");
-            if(File.Exists(path) && File.GetLastWriteTimeUtc(path)>=until.AddDays(-1)) return;
+            if(File.Exists(path) && File.GetLastWriteTimeUtc(path)>=until.AddDays(-1)) throw error;
             File.WriteAllText(path,status.ToString(Inv),System.Text.Encoding.ASCII);
             File.SetLastWriteTimeUtc(path,until.AddDays(-1));
+            throw error;
         }
-        static readonly HttpClient client=new HttpClient(new HttpClientHandler{UseCookies=false,AllowAutoRedirect=false});
-#if TEST
-        internal Func<HttpRequestMessage,CancellationToken,Task<HttpResponseMessage>> TestSend;
-#endif
-        Task<HttpResponseMessage> OpenSheet(HttpRequestMessage request,CancellationToken token) {
-#if TEST
-            if(TestSend!=null) return TestSend(request,token);
-#endif
-            return client.SendAsync(request,HttpCompletionOption.ResponseHeadersRead,token);
-        }
+        internal const long MaxBytes=192*1024*1024;
+        internal delegate Task Transfer(string part,CancellationToken token,Report report);
         // A null total means the current phase has no measurable end yet.
         internal delegate void Report(bool preparing,long completed,long? total);
-        public async Task Download(string id,Uri url,CancellationToken cancel,Report report=null) {
+        public async Task Download(string id,Uri url,CancellationToken cancel,Transfer transfer,Report report=null) {
             if(url==null || PublicLink(id,url.AbsoluteUri)==null) throw new InvalidDataException();
             if(Available(id)) return;
             if(Directory.Exists(Folder(id))) Reject(id);
@@ -211,42 +206,16 @@ namespace Orchard
                 if(Paused || !Reserve(DateTime.UtcNow,true)) throw new IOException();
                 var part=Path.Combine(Root,Guid.NewGuid().ToString("N")+".part");
                 try {
-                    using(var req=new HttpRequestMessage(HttpMethod.Get,url)) {
-                        req.Headers.UserAgent.ParseAdd("MyGardenPlanner/"+App.ReleaseVersion+" (Windows desktop)");
-                        using(var reply=await OpenSheet(req,token).ConfigureAwait(false)) {
-                            if(reply.StatusCode!=HttpStatusCode.OK) {
-                                RecordPause(reply);
-                                throw new IOException("CLSS HTTP "+(int)reply.StatusCode);
-                            }
-                            const long max=MaxSheetBytes;
-                            long? size=reply.Content.Headers.ContentLength;
-                            if(size>max) throw new InvalidDataException();
-                            if(report!=null) report(false,0,size);
-                            var clock=System.Diagnostics.Stopwatch.StartNew();
-                            using(var input=await reply.Content.ReadAsStreamAsync().ConfigureAwait(false))
-                            using(token.Register(()=>input.Dispose()))
-                            using(var output=File.Create(part)) {
-                                var block=new byte[81920];
-                                int n;
-                                while((n=await input.ReadAsync(block,0,block.Length,token).ConfigureAwait(false))>0) {
-                                    if(output.Length+n>max) throw new InvalidDataException();
-                                    output.Write(block,0,n);
-                                    if(report!=null && (clock.ElapsedMilliseconds>=80 || output.Length==size)) {
-                                        report(false,output.Length,size);
-                                        clock.Restart();
-                                    }
-                                }
-                                if(size.HasValue && output.Length!=size) throw new InvalidDataException();
-                            }
-                        }
-                    }
+                    await transfer(part,token,report).ConfigureAwait(false);
+                    token.ThrowIfCancellationRequested();
+                    long length=new FileInfo(part).Length;
+                    if(length<1 || length>MaxBytes) throw new InvalidDataException();
                     if(report!=null) report(true,0,null);
                     await Task.Run(()=>Install(id,part,token,report),token).ConfigureAwait(false);
                 } finally { if(File.Exists(part)) File.Delete(part); }
             }
         }
 
-        const long MaxSheetBytes=192L*1024*1024;
         static readonly Regex SheetFile=new Regex(@"\APOF_([0-9]{3}_[0-9]{1,3})(?: \([0-9]+\))?\.tiff?\z",
             RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
 
@@ -270,12 +239,12 @@ namespace Orchard
                 try {
                     using(var input=File.OpenRead(source))
                     using(var output=new FileStream(part,FileMode.CreateNew,FileAccess.Write,FileShare.None)) {
-                        if(input.Length==0 || input.Length>MaxSheetBytes) throw new InvalidDataException();
+                        if(input.Length==0 || input.Length>MaxBytes) throw new InvalidDataException();
                         var block=new byte[81920];
                         int count;
                         while((count=input.Read(block,0,block.Length))>0) {
                             cancel.ThrowIfCancellationRequested();
-                            if(output.Length+count>MaxSheetBytes) throw new InvalidDataException();
+                            if(output.Length+count>MaxBytes) throw new InvalidDataException();
                             output.Write(block,0,count);
                         }
                     }

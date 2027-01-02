@@ -558,9 +558,6 @@ UiClearRipeningPeriod	Clear ripening period	Reifezeitraum löschen
 UiImagery	Imagery	Luftbilder
 UiMapImagery	Map imagery	Kartenbilder
 UiPofAllowance	Local attempts remaining in a rolling 24-hour window. CLSS limits also apply.	Verbleibende lokale Versuche innerhalb von 24 Stunden. Auch die CLSS-Limits gelten.
-UiAutoPof	Automatic POF16 downloads	Automatischer POF16-Download
-UiAutoPofHelp	At zoom 17+ in Slovenia, send visible square centers to CLSS. Each file may exceed 80 MB. Downloads resume after pauses.	Ab Zoom 17 in Slowenien werden die Mittelpunkte sichtbarer Quadrate an CLSS gesendet. Dateien können über 80 MB groß sein. Nach einer Pause geht es automatisch weiter.
--	Could not save the POF16 setting.	Die POF16-Einstellung konnte nicht gespeichert werden.
 UiPofImport	Import POF16 files	POF16-Dateien importieren
 UiPofImportHelp	Select one or more POF RGB GeoTIFFs with their original names. Import works offline. Clearing the cache preserves the originals.	Eine oder mehrere POF-RGB-GeoTIFFs mit Originalnamen auswählen. Der Import funktioniert offline. Beim Leeren des Caches bleiben die Originale erhalten.
 UiPofStopImport	Stop import	Import stoppen
@@ -590,7 +587,7 @@ UiClearMapCache	Clear cache	Cache leeren
 UiTrimCache	Reduce to selected size	Auf Zielgröße reduzieren
 -	Remove older map images to reach the selected size? Downloading them again may use your allowance.	Ältere Kartenbilder bis zur gewählten Größe entfernen? Ein erneuter Download kann Ihr Kontingent belasten.
 -	Downloading the selected area. Moving the map cancels the request.	Der gewählte Ausschnitt wird geladen. Beim Verschieben der Karte wird der Download abgebrochen.
--	Zoom in on Slovenia to level 17 or closer, with at most ten visible squares.	Vergrößern Sie die Karte in Slowenien auf Stufe 17 oder höher, bis höchstens zehn Quadrate sichtbar sind.
+-	Zoom in on Slovenia to level 16 or closer.	Vergrößern Sie die Karte in Slowenien auf Stufe 16 oder höher.
 -	All visible squares are available offline.	Alle sichtbaren Quadrate sind offline verfügbar.
 -	Cannot read the download allowance. Check folder permissions.	Das Downloadkontingent konnte nicht gelesen werden. Prüfen Sie die Ordnerberechtigungen.
 -	Some squares are unavailable. Wait 15 minutes before trying those again.	Einige Quadrate sind nicht verfügbar. Versuchen Sie es in 15 Minuten erneut.

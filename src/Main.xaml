@@ -49,7 +49,7 @@
               AllowsTransparency="True" PopupAnimation="None" Focusable="False">
         <Grid MinWidth="130">
          <Border x:Name="SortSurface" CornerRadius="8" Padding="4" Background="{DynamicResource Paper}" BorderBrush="{DynamicResource PopupEdge}" BorderThickness="1">
-          <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
+          <ScrollViewer MaxHeight="330" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/></ScrollViewer>
          </Border>
         </Grid>
        </Popup>
@@ -289,6 +289,16 @@
        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="Opacity" Value=".80"/><Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource HoverEdge}"/></Trigger>
        <Trigger Property="IsPressed" Value="True"><Setter TargetName="Box" Property="Opacity" Value=".63"/></Trigger>
        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="#E3A13B"/></Trigger>
+       <MultiTrigger>
+        <MultiTrigger.Conditions>
+         <Condition Property="Tag" Value="WeatherDialogClosed"/>
+         <Condition Property="IsKeyboardFocused" Value="True"/>
+        </MultiTrigger.Conditions>
+        <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource ButtonEdge}"/>
+       </MultiTrigger>
+       <Trigger Property="Tag" Value="WeatherDialogOpen"><Setter TargetName="Box" Property="BorderBrush" Value="#E3A13B"/></Trigger>
+       <MultiTrigger><MultiTrigger.Conditions><Condition Property="Tag" Value="MapMenuClosed"/><Condition Property="IsKeyboardFocused" Value="True"/></MultiTrigger.Conditions><Setter TargetName="Box" Property="BorderBrush" Value="{Binding BorderBrush,RelativeSource={RelativeSource TemplatedParent}}"/></MultiTrigger>
+       <Trigger Property="Tag" Value="MapMenuOpen"><Setter TargetName="Box" Property="BorderBrush" Value="#E3A13B"/></Trigger>
        <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Box" Property="Opacity" Value=".5"/></Trigger>
       </ControlTemplate.Triggers>
      </ControlTemplate>
@@ -511,6 +521,59 @@
     </Setter.Value>
    </Setter>
   </Style>
+    <!-- From Uiverse.io by JaydipPrajapati1910 - https://uiverse.io/JaydipPrajapati1910/wonderful-walrus-87
+       MIT License, Copyright (c) JaydipPrajapati1910 (Jaydip Prajapati) -->
+  <ControlTemplate x:Key="HdQuota" TargetType="Button">
+   <Grid>
+    <Border BorderBrush="#676767" BorderThickness="2" CornerRadius="10">
+     <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#383838" Offset="0"/><GradientStop Color="#181818" Offset="1"/></LinearGradientBrush></Border.Background>
+     <TextBlock Text="HD" Foreground="#777777" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </Border>
+    <Canvas Width="32" Height="32" IsHitTestVisible="False">
+     <Canvas.Effect><DropShadowEffect ShadowDepth="1" BlurRadius="2" Color="Black"/></Canvas.Effect>
+     <Path Stroke="#ff6060" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Data="M3,15 A13,13 0 1 1 16,28 H15 M18,25 L15,28 18,31 M16,7 V15 L23,19"/>
+     <Ellipse Canvas.Left="1.7" Canvas.Top="17.7" Width="11.6" Height="11.6" Stroke="#ff6060" StrokeThickness="1.6" Fill="#222222"/>
+     <Path Stroke="#ff6060" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M5.2,23.5 H9.8"/>
+    </Canvas>
+   </Grid>
+  </ControlTemplate>
+  <ControlTemplate x:Key="HdReady" TargetType="Button">
+   <Grid>
+    <!-- A three-pixel concentric halo, not an unbounded blur. Each outline shares the animated edge brush. -->
+    <Border x:Name="HdGlowOuter" Background="{Binding Background,ElementName=Rainbow}" CornerRadius="13" Margin="-3" Opacity=".10" IsHitTestVisible="False"/>
+    <Border x:Name="HdGlowMiddle" Background="{Binding Background,ElementName=Rainbow}" CornerRadius="12" Margin="-2" Opacity=".17" IsHitTestVisible="False"/>
+    <Border x:Name="HdGlowInner" Background="{Binding Background,ElementName=Rainbow}" CornerRadius="11" Margin="-1" Opacity=".25" IsHitTestVisible="False"/>
+    <Border x:Name="Rainbow" CornerRadius="10">
+     <Border.Background>
+      <LinearGradientBrush StartPoint="0,1" EndPoint="1,0" SpreadMethod="Repeat">
+       <LinearGradientBrush.RelativeTransform><TransformGroup><ScaleTransform ScaleX="4"/><TranslateTransform/></TransformGroup></LinearGradientBrush.RelativeTransform>
+       <GradientStop Color="#fb0094" Offset="0.00000"/><GradientStop Color="#0000ff" Offset="0.11111"/><GradientStop Color="#00ff00" Offset="0.22222"/><GradientStop Color="#ffff00" Offset="0.33333"/><GradientStop Color="#ff0000" Offset="0.44444"/><GradientStop Color="#fb0094" Offset="0.55556"/><GradientStop Color="#0000ff" Offset="0.66667"/><GradientStop Color="#00ff00" Offset="0.77778"/><GradientStop Color="#ffff00" Offset="0.88889"/><GradientStop Color="#ff0000" Offset="1.00000"/>
+      </LinearGradientBrush>
+     </Border.Background>
+    </Border>
+    <Border CornerRadius="8" Margin="2">
+     <Border.Background><LinearGradientBrush StartPoint="0,1" EndPoint="0,0"><GradientStop Color="Black" Offset="0"/><GradientStop Color="#272727" Offset="1"/></LinearGradientBrush></Border.Background>
+     <Grid>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+       <TextBlock Text="HD" Foreground="White" FontSize="14" FontWeight="Bold"/>
+       <Path x:Name="DownloadArrow" Margin="2,0,0,0" VerticalAlignment="Center" Stroke="White" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Data="M7,1 V10 M3,6 L7,10 11,6 M1,10 V12 Q1,14 3,14 H11 Q13,14 13,12 V10"/>
+      </StackPanel>
+      <Grid x:Name="HdRing" Width="36" Height="36" Visibility="Collapsed" RenderTransformOrigin=".5,.5">
+       <Grid.RenderTransform><RotateTransform/></Grid.RenderTransform>
+       <Ellipse x:Name="HdArc" Stroke="#ffa342" StrokeThickness="2" RenderTransformOrigin=".5,.5">
+        <Ellipse.RenderTransform><RotateTransform Angle="-90"/></Ellipse.RenderTransform>
+       </Ellipse>
+       <Grid x:Name="HdDot" RenderTransformOrigin=".5,.5">
+        <Grid.RenderTransform><RotateTransform/></Grid.RenderTransform>
+        <Ellipse Width="4" Height="4" Margin="0,-1,0,0" VerticalAlignment="Top" Fill="#ffd092">
+         <Ellipse.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="5" Color="#ff8b20"/></Ellipse.Effect>
+        </Ellipse>
+       </Grid>
+      </Grid>
+     </Grid>
+    </Border>
+   </Grid>
+  </ControlTemplate>
   <Style x:Key="Card" TargetType="Border"><Setter Property="Background" Value="{DynamicResource Paper}"/><Setter Property="BorderBrush" Value="{DynamicResource Line}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="16"/></Style>
   <Style x:Key="Rule" TargetType="Border"><Setter Property="Height" Value="1"/><Setter Property="Background" Value="{DynamicResource Line}"/></Style>
   <Style x:Key="CalendarField" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
@@ -609,6 +672,18 @@
     </DockPanel>
    </Border>
   </DataTemplate>
+  <ControlTemplate x:Key="RadarTimeline" TargetType="Slider">
+   <Grid Height="24">
+    <Border Height="6" CornerRadius="3" Background="#B9E8FF" IsHitTestVisible="False"/>
+    <Track x:Name="PART_Track" Height="16" VerticalAlignment="Center">
+     <Track.Thumb>
+      <Thumb Width="16" Height="16" Cursor="Hand">
+       <Thumb.Template><ControlTemplate TargetType="Thumb"><Ellipse Fill="#0788C4"/></ControlTemplate></Thumb.Template>
+      </Thumb>
+     </Track.Thumb>
+    </Track>
+   </Grid>
+  </ControlTemplate>
  </Window.Resources>
  <Grid>
   <Grid x:Name="Workspace">
@@ -647,8 +722,24 @@
       <Grid>
       <Canvas IsHitTestVisible="False"><Border x:Name="TabGlide" Style="{StaticResource GlidePill}"/></Canvas>
       <StackPanel Orientation="Horizontal">
+       <Button x:Name="HomeTab" Style="{StaticResource GlideChip}" Content="Home"/>
        <Button x:Name="TreesTab" Style="{StaticResource GlideChip}" MinWidth="100" Tag="active" Content="{DynamicResource UiOrchard}"/>
-       <Button x:Name="GardenTab" Style="{StaticResource GlideChip}" Content="{DynamicResource UiGarden}"/>
+       <Button x:Name="GardenTab" Style="{StaticResource GlideChip}" Content="{DynamicResource UiGarden}">
+        <Button.ContentTemplate>
+         <DataTemplate>
+          <Grid>
+           <TextBlock Text="{Binding}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+           <Canvas Width="0" Height="0" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+            <Path Tag="GardenWip" AutomationProperties.Name="WIP" Canvas.Left="-12" Canvas.Top="-5" Width="24" Height="10"
+                  Stretch="Uniform" Fill="#FFFF3535" Stroke="Black" StrokeThickness="0.8" StrokeLineJoin="Round" Opacity="1" RenderTransformOrigin="0.5,0.5"
+                  Data="F1M0.10546875,4.547656059265137L2.173828125,4.547656059265137 3.357421875,10.143359184265137C3.408202886581421,10.381640434265137,3.445312261581421,10.701952934265137,3.46875,11.104296684265137L3.50390625,11.104296684265137C3.519531011581421,10.803515434265137,3.576171636581421,10.475390434265137,3.673828125,10.119921684265137L5.197265625,4.547656059265137 7.224609375,4.547656059265137 8.6015625,10.190234184265137C8.65234375,10.397265434265137,8.697265625,10.698046684265137,8.736328125,11.092577934265137L8.759765625,11.092577934265137C8.775390625,10.783984184265137,8.81640625,10.471484184265137,8.8828125,10.155077934265137L10.04296875,4.547656059265137 11.953125,4.547656059265137 9.732421875,12.949999809265137 7.634765625,12.949999809265137 6.240234375,7.559374809265137C6.166015148162842,7.278124809265137,6.121093273162842,6.963671684265137,6.10546875,6.616015434265137L6.08203125,6.616015434265137C6.046874523162842,6.998827934265137,5.996093273162842,7.313281059265137,5.9296875,7.559374809265137L4.5,12.949999809265137 2.314453125,12.949999809265137 0.10546875,4.547656059265137z M13.0209379196167,4.547656059265137L14.9135160446167,4.547656059265137 14.9135160446167,12.949999809265137 13.0209379196167,12.949999809265137 13.0209379196167,4.547656059265137z M18.71751594543457,6.000781059265137L18.71751594543457,8.619921684265137 19.46165657043457,8.619921684265137C20.46946907043457,8.619921684265137 20.97337532043457,8.178515434265137 20.97337532043457,7.295702934265137 20.97337532043457,6.432422161102295 20.46946907043457,6.000781536102295 19.46165657043457,6.000781059265137L18.71751594543457,6.000781059265137z M16.82493782043457,4.547656059265137L19.78978157043457,4.547656059265137C21.90696907043457,4.547656059265137 22.96556282043457,5.440234661102295 22.96556282043457,7.225390434265137 22.96556282043457,8.069140434265137 22.66185188293457,8.751757621765137 22.05443000793457,9.273241996765137 21.44700813293457,9.794726371765137 20.63548469543457,10.055468559265137 19.61985969543457,10.055468559265137L18.71751594543457,10.055468559265137 18.71751594543457,12.949999809265137 16.82493782043457,12.949999809265137 16.82493782043457,4.547656059265137z">
+             <Path.RenderTransform><RotateTransform Angle="-35"/></Path.RenderTransform>
+            </Path>
+           </Canvas>
+          </Grid>
+         </DataTemplate>
+        </Button.ContentTemplate>
+       </Button>
        <Button x:Name="MapTab" Style="{StaticResource GlideChip}" Content="{DynamicResource UiLocation}"/>
        <Button x:Name="HarvestTab" Style="{StaticResource GlideChip}" Content="{DynamicResource UiCalendar}"/>
       </StackPanel>
@@ -759,54 +850,27 @@
      </Border>
     </StackPanel>
    </ScrollViewer>
-   <Border x:Name="MapPage" Grid.Row="1" Visibility="Collapsed" Style="{StaticResource Card}" Margin="26,24,26,26" Padding="15">
-    <Grid>
-    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
-    <WrapPanel Margin="0,0,0,6">
-     <Button x:Name="ExitPick" Content="{DynamicResource UiCancel}" Visibility="Collapsed"/>
-     <StackPanel Orientation="Horizontal">
-     <StackPanel x:Name="OnlineCenter" Orientation="Horizontal" Visibility="Collapsed" DockPanel.Dock="Right" Margin="0,0,0,4">
-      <Button x:Name="ZoomOut" Content="−" Width="36" Padding="0" FontSize="20" ToolTip="{DynamicResource UiZoomOut}" AutomationProperties.Name="{DynamicResource UiZoomOut}"/>
-      <Button x:Name="ZoomIn" Content="+" Width="36" Padding="0" FontSize="20" ToolTip="{DynamicResource UiZoomIn}" AutomationProperties.Name="{DynamicResource UiZoomIn}" Margin="4,0,12,0"/>
-      <Grid Width="300">
-       <TextBox x:Name="GoLocation" Padding="34,8,9,8" VerticalContentAlignment="Center" MaxLength="160" ToolTip="{DynamicResource UiEnterATownATownAndCountryOrLatitudeLongitu}" AutomationProperties.Name="{DynamicResource UiSearchForAPlaceOrCoordinates}"/>
-       <TextBlock Text="&#xE721;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15" VerticalAlignment="Center" Margin="11,0,0,0" IsHitTestVisible="False" Foreground="{DynamicResource Muted}"/>
-       <TextBlock x:Name="GoHint" Text="{DynamicResource UiSearchPlacesOrCoordinates}" Margin="35,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" IsHitTestVisible="False"/>
-      </Grid>
-      <Button x:Name="GoCenter" Margin="6,0,0,0" Content="{DynamicResource UiSearch}" Style="{StaticResource Primary}" ToolTip="{DynamicResource UiFindAPlaceOrMarkEnteredCoordinates}"/>
-     </StackPanel>
-     </StackPanel>
-     <Button x:Name="OpenBookmarks" Width="174" Padding="8,6" Margin="6,0,0,4" AutomationProperties.Name="{DynamicResource UiBookmarks}">
-      <Grid Width="152">
-       <Grid.ColumnDefinitions><ColumnDefinition Width="21"/><ColumnDefinition/><ColumnDefinition Width="16"/></Grid.ColumnDefinitions>
-       <Path Data="M2,1 L14,1 L14,17 L8,13 L2,17 Z" Stroke="{DynamicResource Green}" StrokeThickness="1.5" StrokeLineJoin="Round" VerticalAlignment="Center"/>
-       <TextBlock x:Name="BookmarkLabel" Grid.Column="1" Text="{DynamicResource UiBookmarks}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
-       <Path x:Name="BookmarkArrow" Grid.Column="2" Data="M1,1 L7,7 L13,1" Stroke="{DynamicResource Green}" StrokeThickness="1.5" VerticalAlignment="Center" RenderTransformOrigin=".5,.5"/>
-      </Grid>
-     </Button>
-     <Button x:Name="GoogleSatellite" Visibility="Collapsed" Content="{DynamicResource UiOpenInGoogleSatellite}" Padding="10,0" Margin="6,0,0,4" ToolTip="{DynamicResource UiOpensGoogleMapsInYourBrowserAndSharesTheSe}"/>
-     <Button x:Name="OpenImagery" Visibility="Collapsed" Margin="6,0,0,4" ToolTip="{DynamicResource UiMapImagery}" AutomationProperties.Name="{DynamicResource UiMapImagery}">
-      <StackPanel Orientation="Horizontal">
-       <Path Data="M1,6 L10,1 L19,6 L10,11 Z M1,10 L10,15 L19,10 M1,14 L10,19 L19,14" Stroke="{DynamicResource AccentText}" StrokeThickness="1.5" StrokeLineJoin="Round" VerticalAlignment="Center"/>
-       <TextBlock Text="{DynamicResource UiImagery}" VerticalAlignment="Center" Margin="7,0,0,0"/>
-      </StackPanel>
-     </Button>
-    </WrapPanel>
-    <TextBlock Grid.Row="1" x:Name="MapUnavailable" Text="{DynamicResource UiOrchardMapUnavailable}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-    <DockPanel Grid.Row="1" x:Name="MapContent" Visibility="Collapsed">
-     <DockPanel DockPanel.Dock="Top" Margin="4,0,0,12">
-      <Button x:Name="FitMap" DockPanel.Dock="Right" Content="{DynamicResource UiFitToView}"/>
-      <TextBlock Text="{DynamicResource UiOrchardMap}" Style="{StaticResource Heading}" DockPanel.Dock="Left" Margin="0,0,22,0"/>
-      <Button x:Name="AddHere" DockPanel.Dock="Right" Content="{DynamicResource UiAddTreeHere}" Margin="0,0,10,0" Style="{StaticResource Primary}" IsEnabled="False"/>
-      <StackPanel x:Name="PickActions" Visibility="Collapsed" Orientation="Horizontal" DockPanel.Dock="Right" Margin="0,0,10,0">
-       <Button x:Name="CancelPick" Content="{DynamicResource UiCancel}" Margin="0,0,10,0"/>
-       <Button x:Name="ConfirmPick" Style="{StaticResource Primary}" Content="{DynamicResource UiConfirmLocation}"/>
-      </StackPanel>
-      <TextBlock x:Name="Coordinates" TextWrapping="Wrap" Text="{DynamicResource UiClickForCoordinates}" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold"/>
-     </DockPanel>
-     <TextBlock x:Name="LocalLegend" DockPanel.Dock="Bottom" Margin="4,8,4,0" FontSize="12" Foreground="{DynamicResource Muted}" Text="GURS · DOF025 · D96/TM (EPSG:3794)"/>
-     <DockPanel x:Name="OnlineLegend" MinHeight="68" DockPanel.Dock="Bottom" Margin="4,7,4,0">
-      <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center">
+   <Border x:Name="MapPage" Grid.Row="1" Visibility="Collapsed" Margin="16,12,16,16" ClipToBounds="True">
+ <Grid>
+ <TextBlock x:Name="MapUnavailable" Text="{DynamicResource UiOrchardMapUnavailable}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+ <DockPanel x:Name="MapContent" Visibility="Collapsed">
+  <Grid>
+   <Canvas x:Name="MapView" Background="{DynamicResource PanelStrip}" ClipToBounds="True" Cursor="Hand" UseLayoutRounding="False">
+      <Canvas x:Name="PriorMap" IsHitTestVisible="False"/>
+      <Canvas x:Name="Tiles" IsHitTestVisible="False"/>
+      <Image x:Name="MapImage" Stretch="Fill" RenderOptions.BitmapScalingMode="HighQuality"/>
+      <Canvas x:Name="Markers"/>
+     </Canvas>
+
+   <Grid VerticalAlignment="Bottom" Margin="10">
+    <Border Style="{StaticResource Card}" CornerRadius="10" Opacity="0.7"/>
+    <DockPanel Margin="10,3"><TextBlock x:Name="LocalLegend" DockPanel.Dock="Bottom" Margin="0" FontSize="12" Foreground="{DynamicResource Muted}" Text="GURS · DOF025 · D96/TM (EPSG:3794)"/>
+     <DockPanel x:Name="OnlineLegend" MinHeight="40" DockPanel.Dock="Bottom">
+       <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center" Width="130" Margin="0,0,10,0">
+        <Border x:Name="ScaleLine" HorizontalAlignment="Left" BorderThickness="1,0,1,2" BorderBrush="{DynamicResource AccentText}"><TextBlock x:Name="ScaleDistance" HorizontalAlignment="Center" FontSize="11"/></Border>
+        <TextBlock x:Name="PointerGeo" FontSize="11" Margin="0,1,0,0"/>
+       </StackPanel>
+      <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" MaxWidth="520">
       <TextBlock x:Name="DetailCredit" Visibility="Collapsed" TextAlignment="Right" FontSize="12">
        <Hyperlink x:Name="DetailSource" Foreground="{DynamicResource Link}"><Run x:Name="DetailLabel"/></Hyperlink>
       </TextBlock>
@@ -816,48 +880,171 @@
       </TextBlock>
       <TextBlock x:Name="AirCredit" Visibility="Collapsed" VerticalAlignment="Center" FontSize="12" TextAlignment="Right">
        <Hyperlink x:Name="GursSource" Foreground="{DynamicResource Link}"><Run x:Name="GursLayer">GURS · DOF025</Run></Hyperlink>
-       <LineBreak/><Run x:Name="AirDate"/><Hyperlink x:Name="GursLicense" Foreground="{DynamicResource Link}">CC BY 4.0</Hyperlink>
+       </TextBlock>
+      <WrapPanel HorizontalAlignment="Right">
+      <TextBlock FontSize="12" Margin="0,0,8,0" Visibility="{Binding Visibility,ElementName=AirCredit}"><Run x:Name="AirDate"/><Hyperlink x:Name="GursLicense" Foreground="{DynamicResource Link}">CC BY 4.0</Hyperlink>
       </TextBlock>
+      <TextBlock x:Name="MapGuideCredit" Visibility="Collapsed" TextAlignment="Right" FontSize="11" Foreground="{DynamicResource Muted}">Natural Earth · geoBoundaries · © GeoNames · CC BY 4.0</TextBlock>
+      </WrapPanel>
       <TextBlock x:Name="StreetCredit" VerticalAlignment="Center" FontSize="13"><Hyperlink x:Name="Attribution" Foreground="{DynamicResource Link}">© OpenStreetMap contributors</Hyperlink></TextBlock>
       </StackPanel>
       <Grid DockPanel.Dock="Right" VerticalAlignment="Center" Margin="8,0,12,0">
-       <Button x:Name="RetryTiles" Content="{DynamicResource UiRetry}" Visibility="Hidden"/>
-       <Button x:Name="StopPof" Content="{DynamicResource UiStopTransfer}" Visibility="Hidden"/>
+       <Button x:Name="RetryTiles" Height="34" MinHeight="0" Padding="8,2" Content="{DynamicResource UiRetry}" Visibility="Hidden"/>
+       <Button x:Name="StopPof" Height="34" MinHeight="0" Padding="8,2" Content="{DynamicResource UiStopTransfer}" Visibility="Hidden"/>
       </Grid>
       <Grid VerticalAlignment="Center">
-       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="11"/></Grid.RowDefinitions>
+       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="6"/></Grid.RowDefinitions>
        <TextBlock x:Name="TileStatus" VerticalAlignment="Center" TextWrapping="Wrap" MaxHeight="54" AutomationProperties.LiveSetting="Polite"/>
-       <ProgressBar x:Name="MapProgress" Grid.Row="1" Height="5" Margin="0,6,0,0" Visibility="Hidden" BorderThickness="0" Background="{DynamicResource PanelStrip}" Foreground="{DynamicResource Green}" AutomationProperties.LabeledBy="{Binding ElementName=TileStatus}"/>
+       <ProgressBar x:Name="MapProgress" Grid.Row="1" Height="4" Margin="0,2,0,0" Visibility="Hidden" BorderThickness="0" Background="{DynamicResource PanelStrip}" Foreground="{DynamicResource Green}" AutomationProperties.LabeledBy="{Binding ElementName=TileStatus}"/>
       </Grid>
      </DockPanel>
-     <Canvas x:Name="MapView" Background="{DynamicResource PanelStrip}" ClipToBounds="True" Cursor="Hand" UseLayoutRounding="False">
-      <Canvas x:Name="PriorMap" IsHitTestVisible="False"/>
-      <Canvas x:Name="Tiles" IsHitTestVisible="False"/>
-      <Image x:Name="MapImage" Stretch="Fill" RenderOptions.BitmapScalingMode="HighQuality"/>
-      <Canvas x:Name="Markers"/>
-     </Canvas>
-    </DockPanel>
-    <Grid x:Name="ImageryPanel" Grid.RowSpan="2" Visibility="Collapsed" Background="#66000000" KeyboardNavigation.TabNavigation="Cycle">
+     </DockPanel></Grid>
+   <Border x:Name="PinCard" VerticalAlignment="Bottom" HorizontalAlignment="Center" Style="{StaticResource Card}" Margin="0,0,0,118" Padding="10,6">
+    <StackPanel Orientation="Horizontal"><StackPanel x:Name="PickActions" Visibility="Collapsed" Orientation="Horizontal" DockPanel.Dock="Right" Margin="0,0,10,0">
+       <Button x:Name="CancelPick" Content="{DynamicResource UiCancel}" Margin="0,0,10,0"/>
+       <Button x:Name="ConfirmPick" Style="{StaticResource Primary}" Content="{DynamicResource UiConfirmLocation}"/>
+      </StackPanel>
+      <TextBlock x:Name="Coordinates" TextWrapping="Wrap" Text="{DynamicResource UiClickForCoordinates}" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold"/>
+
+     <Grid x:Name="PointActions" Width="32" MinWidth="32" Height="32" MinHeight="32" Margin="9,0,0,0" Background="Transparent" Visibility="Collapsed">
+      <Grid.Resources>
+       <Style x:Key="PointChoice" TargetType="Button">
+        <Setter Property="Width" Value="32"/>
+        <Setter Property="Height" Value="32"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+         <Setter.Value><ControlTemplate TargetType="Button">
+          <Border x:Name="Disc" CornerRadius="16" Background="Transparent"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+          <ControlTemplate.Triggers>
+           <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Disc" Property="Background" Value="{DynamicResource PointActionHoverFill}"/><Setter TargetName="Disc" Property="BorderBrush" Value="{DynamicResource PointActionHoverEdge}"/><Setter TargetName="Disc" Property="BorderThickness" Value="1"/></Trigger>
+           <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Disc" Property="BorderBrush" Value="{DynamicResource PointActionFocusEdge}"/><Setter TargetName="Disc" Property="BorderThickness" Value="1"/></Trigger>
+          </ControlTemplate.Triggers>
+         </ControlTemplate></Setter.Value>
+        </Setter>
+       </Style>
+      </Grid.Resources>
+      <Path x:Name="PointBridge" Stretch="Fill" Margin="9,0" Visibility="Collapsed" IsHitTestVisible="False" Fill="{DynamicResource PointActionFill}" Data="M0,0 Q30,31 60,0 V44 Q30,13 0,44Z"/>
+      <Ellipse Width="32" Height="32" Stretch="Uniform" VerticalAlignment="Center" Fill="{DynamicResource PointActionFill}" Stroke="{DynamicResource PointActionEdge}" StrokeThickness="1" HorizontalAlignment="Left"/>
+      <Ellipse Width="32" Height="32" Stretch="Uniform" VerticalAlignment="Center" Fill="{DynamicResource PointActionFill}" Stroke="{DynamicResource PointActionEdge}" StrokeThickness="1" HorizontalAlignment="Right"/>
+      <Ellipse x:Name="PointMiddleDisc" Width="32" Height="32" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"
+               Fill="{DynamicResource PointActionFill}" Stroke="{DynamicResource PointActionEdge}" StrokeThickness="1"
+               Visibility="Collapsed"/>
+      <Button x:Name="BookmarkHere" Style="{StaticResource PointChoice}" HorizontalAlignment="Left" Opacity="0" IsHitTestVisible="False"
+              ToolTip="{DynamicResource UiNewBookmark}" AutomationProperties.Name="{DynamicResource UiNewBookmark}">
+       <Path Data="M2,1 L14,1 L14,17 L8,13 L2,17 Z" Width="16" Height="16" Stretch="Uniform" Stroke="{DynamicResource PointActionBookmark}" StrokeThickness="1.6" StrokeLineJoin="Round"/>
+      </Button>
+      <Button x:Name="AddHere" Style="{StaticResource PointChoice}" HorizontalAlignment="Right" Opacity="0" IsHitTestVisible="False" IsEnabled="False"
+              ToolTip="{DynamicResource UiAddTreeHere}" AutomationProperties.Name="{DynamicResource UiAddTreeHere}">
+       <Viewbox Width="16" Height="16"><Grid Width="33" Height="36"><Path Stroke="{DynamicResource MapSprout}" StrokeThickness="3.2" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M3 33 Q5 28 10 29 Q15 22 22 28 Q27 27 30 33Z M16 25 Q16 15 9 11 M15 18Q18 9 24 6 M14 16C4 18 7 11 2 8Q16 6 14 16 M17 12Q14 2 30 2C25 6 29 15 17 12"/></Grid></Viewbox>
+      </Button>
+      <Button x:Name="WeatherHere" Style="{StaticResource PointChoice}" HorizontalAlignment="Right" Visibility="Collapsed" Opacity="0" IsHitTestVisible="False">
+       <Viewbox Width="16" Height="16">
+        <Canvas Width="24" Height="24">
+         <Canvas.Resources>
+          <Style TargetType="Path">
+           <Setter Property="StrokeThickness" Value="1.65"/>
+           <Setter Property="StrokeStartLineCap" Value="Round"/>
+           <Setter Property="StrokeEndLineCap" Value="Round"/>
+           <Setter Property="StrokeLineJoin" Value="Round"/>
+          </Style>
+         </Canvas.Resources>
+         <Path Stroke="{DynamicResource Green}" RenderTransform="1.15,0,0,1.15,-0.28,-0.08" Data="M5.5,15 Q1,8 1,5.7 A4.5,4.5 0 1 1 10,5.7 Q10,8 5.5,15Z M7,5.7 A1.5,1.5 0 1 1 4,5.7 A1.5,1.5 0 1 1 7,5.7"/>
+         <Path Stroke="{DynamicResource PointSun}" Data="M12,9 A3.7,3.7 0 1 1 19,10 M15.5,1 V3 M20,4 L21.3,2.7 M21,8 H22.8"/>
+         <Path Stroke="{DynamicResource PointCloud}" Data="M10,19 A2.8,2.8 0 1 1 10.6,13.5 A4,4 0 0 1 18.4,13 A3.1,3.1 0 1 1 19.4,19Z"/>
+         <Path Stroke="{DynamicResource RainBlue}" Data="M12,21 L11,23 M15.5,21 L14.5,23 M19,21 L18,23"/>
+        </Canvas>
+       </Viewbox>
+      </Button>
+      <Path x:Name="PointPlus" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center" Stroke="{DynamicResource PointActionPlus}" Width="16" Height="16" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M2,8 H14 M8,2 V14"/>
+     </Grid>
+     <Button x:Name="ClearMapPoint" Style="{StaticResource ClosePanel}" Margin="6,0,0,0" VerticalAlignment="Center"
+             Visibility="{Binding Visibility,ElementName=PointActions}" ToolTip="{DynamicResource UiCancel}" AutomationProperties.Name="{DynamicResource UiCancel}"/>
+    </StackPanel>
+   </Border>
+  </Grid>
+ </DockPanel>
+ <Button x:Name="ExitPick" HorizontalAlignment="Left" VerticalAlignment="Top" Content="{DynamicResource UiCancel}" Visibility="Collapsed"/>
+ <Grid x:Name="MapToolbar" VerticalAlignment="Top" Margin="14">
+  <Grid.ColumnDefinitions>
+   <ColumnDefinition MaxWidth="334"/><ColumnDefinition/><ColumnDefinition Width="Auto"/>
+  </Grid.ColumnDefinitions>
+  <Border x:Name="WeatherPickHint" Grid.Column="1" Visibility="Collapsed" HorizontalAlignment="Center" Margin="8,0" Style="{StaticResource Card}" Padding="9,4" MinHeight="52">
+   <DockPanel>
+    <Button x:Name="CancelWeatherPick" DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource ClosePanel}" ToolTip="{DynamicResource UiCancel}" AutomationProperties.Name="{DynamicResource UiCancel}"/>
+    <TextBlock x:Name="WeatherPickText" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="13" Margin="2,0,9,0"/>
+   </DockPanel>
+  </Border>
+  <Border x:Name="MapSearchCard" MaxWidth="334" Padding="5" Visibility="{Binding Visibility,ElementName=OnlineCenter}">
+   <Border.Style>
+    <Style TargetType="Border" BasedOn="{StaticResource Card}">
+     <Style.Triggers>
+      <DataTrigger Binding="{Binding Visibility,ElementName=WeatherPickHint}" Value="Collapsed"><Setter Property="Grid.ColumnSpan" Value="2"/><Setter Property="HorizontalAlignment" Value="Left"/><Setter Property="Width" Value="334"/></DataTrigger>
+     </Style.Triggers>
+    </Style>
+   </Border.Style>
+   <Grid x:Name="OnlineCenter" Visibility="Collapsed">
+    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <Grid Width="Auto" MaxWidth="275">
+       <TextBox x:Name="GoLocation" Padding="34,8,9,8" VerticalContentAlignment="Center" MaxLength="160" ToolTip="{DynamicResource UiEnterATownATownAndCountryOrLatitudeLongitu}" AutomationProperties.Name="{DynamicResource UiSearchForAPlaceOrCoordinates}"/>
+       <TextBlock Text="&#xE721;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15" VerticalAlignment="Center" Margin="11,0,0,0" IsHitTestVisible="False" Foreground="{DynamicResource Muted}"/>
+       <TextBlock x:Name="GoHint" TextTrimming="CharacterEllipsis" Text="{DynamicResource UiSearchPlacesOrCoordinates}" Margin="35,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" IsHitTestVisible="False"/>
+      </Grid>
+
+   <Button x:Name="GoCenter" Grid.Column="1" Margin="5,0,0,0" Width="42" Padding="0" ToolTip="{DynamicResource UiSearch}" AutomationProperties.Name="{DynamicResource UiSearch}"><Path x:Name="GoCenterArrow" Width="16" Height="8" Stretch="Uniform" Data="M1,4 H15 M11,1 L15,4 11,7" Stroke="{DynamicResource AccentText}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/></Button>
+   </Grid>
+  </Border>
+ <StackPanel x:Name="MapTopRight" Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
+  <Button x:Name="OpenImagery" ToolTipService.ShowOnDisabled="True" Cursor="Hand" Visibility="Collapsed" Content="HD" FontWeight="Bold" Width="44" Height="42" Padding="0" Margin="0,0,9,0" VerticalAlignment="Center" ToolTip="GURS &#x2022; POF16 &#x2022; 16 cm"/>
+  <Border Style="{StaticResource Card}" Padding="5">
+   <StackPanel Orientation="Horizontal"><Button x:Name="OpenBookmarks" Tag="MapMenuClosed" Width="135" Padding="8,6" Margin="0" AutomationProperties.Name="{DynamicResource UiBookmarks}">
+      <Grid x:Name="BookmarkButtonGrid" Width="112">
+       <Grid.ColumnDefinitions><ColumnDefinition Width="21"/><ColumnDefinition/><ColumnDefinition Width="16"/></Grid.ColumnDefinitions>
+       <Path Data="M2,1 L14,1 L14,17 L8,13 L2,17 Z" Stroke="{DynamicResource Green}" StrokeThickness="1.5" StrokeLineJoin="Round" VerticalAlignment="Center"/>
+       <TextBlock x:Name="BookmarkLabel" Grid.Column="1" Text="{DynamicResource UiBookmarks}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+       <Path x:Name="BookmarkArrow" Grid.Column="2" Data="M1,1 L7,7 L13,1" Stroke="{DynamicResource Green}" StrokeThickness="1.5" VerticalAlignment="Center" RenderTransformOrigin=".5,.5"/>
+      </Grid>
+     </Button>
+
+   <Button x:Name="MapLayers" Tag="MapMenuClosed" Margin="5,0,0,0" Padding="10,0">
+    <StackPanel Orientation="Horizontal"><Path Data="M1,6 L10,1 L19,6 L10,11 Z M1,10 L10,15 L19,10 M1,14 L10,19 L19,14" Stroke="{DynamicResource AccentText}" StrokeThickness="1.5" VerticalAlignment="Center"/><TextBlock x:Name="LayerTitle" Margin="7,0,0,0"/></StackPanel>
+   </Button>
+  </StackPanel>
+  </Border>
+ </StackPanel>
+ </Grid>
+ <Popup x:Name="LayerPopup" Placement="Custom" AllowsTransparency="True" StaysOpen="True" PopupAnimation="None">
+  <Grid>
+   <Border x:Name="LayerPanel" MaxHeight="580" Background="{DynamicResource Paper}" BorderBrush="{DynamicResource PopupEdge}" BorderThickness="1" CornerRadius="12" Padding="12" KeyboardNavigation.TabNavigation="Cycle">
+  <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel>
+   <DockPanel Margin="4,0,0,8"><Button x:Name="CloseLayers" DockPanel.Dock="Right" Style="{StaticResource ClosePanel}"/><StackPanel Orientation="Horizontal" VerticalAlignment="Center"><TextBlock Text="{Binding Text,ElementName=LayerTitle}" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="19"/><Border x:Name="LayerPreviewInfo" Width="16.2" Height="16.2" Margin="9,0,0,0" CornerRadius="8.1" BorderBrush="{DynamicResource AccentText}" BorderThickness="0.9" VerticalAlignment="Center" Background="Transparent" Cursor="Hand" Focusable="True" ToolTipService.InitialShowDelay="150" ToolTipService.ShowDuration="60000"><TextBlock Text="i" Foreground="{DynamicResource AccentText}" FontSize="10.8" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border></StackPanel></DockPanel>
+   <Button x:Name="LayerAuto" HorizontalContentAlignment="Left" Margin="0,2" Padding="8,6" BorderThickness="2"/>
+<Button x:Name="LayerSlovenia" HorizontalContentAlignment="Left" Margin="0,2" Padding="8,6" BorderThickness="2"/>
+<Button x:Name="LayerSatellite" HorizontalContentAlignment="Left" Margin="0,2" Padding="8,6" BorderThickness="2"/>
+<Button x:Name="LayerStreets" HorizontalContentAlignment="Left" Margin="0,2" Padding="8,6" BorderThickness="2"/>
+   <Button x:Name="OpenCache" Content="{DynamicResource UiMapImagery}" Margin="0,10,0,0"/>
+
+  </StackPanel></ScrollViewer>
+   </Border>
+  </Grid>
+ </Popup>
+<Grid x:Name="ImageryPanel" Grid.RowSpan="2" Visibility="Collapsed" Background="#66000000" KeyboardNavigation.TabNavigation="Cycle">
      <Border Style="{StaticResource Card}" Width="508" VerticalAlignment="Center" Padding="20,16" Margin="8">
       <DockPanel>
        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
         <Button x:Name="CloseImagery" DockPanel.Dock="Right" Style="{StaticResource ClosePanel}" AutomationProperties.Name="{DynamicResource UiClose}"/>
-        <TextBlock Text="{DynamicResource UiMapImagery}" Style="{StaticResource Heading}" VerticalAlignment="Center"/>
+        <TextBlock x:Name="ImageryTitle" Style="{StaticResource Heading}" VerticalAlignment="Center"/>
        </DockPanel>
        <ScrollViewer x:Name="ImageryScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="0,0,6,0">
-         <DockPanel>
+         <StackPanel x:Name="HDSection"><DockPanel>
           <Border DockPanel.Dock="Right" Background="{DynamicResource SelectedChip}" CornerRadius="12" Padding="11,3">
            <TextBlock x:Name="PofQuota" FontWeight="SemiBold" Foreground="{DynamicResource AccentText}" ToolTip="{DynamicResource UiPofAllowance}"/>
           </Border>
           <TextBlock Text="GURS · POF16 · 16 cm" FontWeight="SemiBold" FontSize="16" VerticalAlignment="Center"/>
          </DockPanel>
          <TextBlock Text="{DynamicResource UiPofAllowance}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" FontSize="13" Margin="0,7,0,0"/>
-         <CheckBox x:Name="AutoPof" Template="{StaticResource MapAndHarvestSwitch}" Margin="0,6,0,0"
-                   Content="{DynamicResource UiAutoPof}" Foreground="{DynamicResource Text}" Cursor="Hand" FontWeight="SemiBold"/>
-         <TextBlock Text="{DynamicResource UiAutoPofHelp}" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" FontSize="13" Margin="6,0,4,0"/>
          <TextBlock x:Name="PofHint" TextWrapping="Wrap" Margin="0,9,0,10" AutomationProperties.LiveSetting="Polite"/>
-         <WrapPanel>
+         <WrapPanel x:Name="HDCommands">
           <Button x:Name="PofNearest" Style="{StaticResource Primary}" Margin="0,0,8,4"/>
           <Button x:Name="PofArea" Margin="0,0,0,4"/>
           <Button x:Name="PofStop" Content="{DynamicResource UiStopTransfer}" Margin="0,0,0,4"/>
@@ -869,7 +1056,7 @@
           <Button x:Name="StopImportPof" Content="{DynamicResource UiPofStopImport}" Visibility="Collapsed"/>
          </WrapPanel>
          <TextBlock x:Name="PofImportResult" TextWrapping="Wrap" Margin="0,6,0,0" AutomationProperties.LiveSetting="Polite"/>
-         <Border Height="1" Background="{DynamicResource ChipEdge}" Margin="0,14,0,14"/>
+         </StackPanel><StackPanel x:Name="CacheSection"><Border Height="1" Background="{DynamicResource ChipEdge}" Margin="0,14,0,14"/>
          <TextBlock Text="{DynamicResource UiMapCache}" FontWeight="SemiBold" FontSize="16"/>
          <TextBlock x:Name="CacheSize" Foreground="{DynamicResource AccentText}" Margin="0,6,0,5" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
          <TextBlock Text="{DynamicResource UiCachePolicy}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" FontSize="13"/>
@@ -884,12 +1071,12 @@
           <Button x:Name="TrimCache" Content="{DynamicResource UiTrimCache}" Margin="0,0,8,3"/>
           <Button x:Name="ClearMapCache" Content="{DynamicResource UiClearMapCache}" Foreground="{DynamicResource Danger}" Margin="0,0,0,3"/>
          </WrapPanel>
-        </StackPanel>
+        </StackPanel></StackPanel>
        </ScrollViewer>
       </DockPanel>
      </Border>
     </Grid>
-    <Popup x:Name="BookmarkPopup" Placement="Bottom" VerticalOffset="5" AllowsTransparency="True" StaysOpen="True" PopupAnimation="None">
+<Popup x:Name="BookmarkPopup" Placement="Bottom" VerticalOffset="5" AllowsTransparency="True" StaysOpen="True" PopupAnimation="None">
      <Grid>
       <Border x:Name="BookmarkSurface" Width="328" MaxHeight="410" Background="{DynamicResource Paper}" BorderBrush="{DynamicResource PopupEdge}" BorderThickness="1" Padding="10" CornerRadius="12" KeyboardNavigation.TabNavigation="Cycle">
        <DockPanel>
@@ -932,6 +1119,9 @@
     </Grid>
     </Grid>
    </Border>
+   <ScrollViewer x:Name="HomePage" Grid.Row="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel x:Name="HomeBody" Margin="22,12"/>
+   </ScrollViewer>
    <Grid x:Name="TreePage" Grid.Row="1" Margin="26,24,26,26">
     <Grid.ColumnDefinitions><ColumnDefinition Width="31*" MinWidth="270" MaxWidth="382"/><ColumnDefinition Width="20"/><ColumnDefinition Width="69*"/></Grid.ColumnDefinitions>
     <Border x:Name="Sidebar" Style="{StaticResource Card}">

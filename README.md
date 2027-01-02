@@ -4,13 +4,13 @@
 ![Desktop: WPF](https://img.shields.io/badge/Desktop-WPF-512BD4)
 ![Storage: local](https://img.shields.io/badge/Storage-Local-356B42)
 
-**My Garden Planner** is a Windows 11 app for keeping an orchard journal and planning a vegetable garden. It is free for personal, noncommercial use. Keep plant records, compare cultivars, draw beds to scale and track ripening dates offline. Online maps and external source links need an internet connection. No account is required.
+**My Garden Planner** is a Windows 11 app for keeping an orchard journal and planning a vegetable garden. It is free for personal, noncommercial use. Keep plant records, compare cultivars, draw beds to scale and track ripening dates offline. Online maps, weather updates and external source links need an internet connection. No account is required.
 
-[Wiki](https://github.com/Fey142/My-Garden-Planner/wiki) · [Vegetable garden](#vegetable-garden) · [Plant archive](#plant-archive) · [Calendar](#calendar) · [Screenshots](#screenshots) · [Installation](#installation) · [Getting started](#getting-started) · [User guide](Instructions.txt) · [Catalog guide](Catalog/Instructions.txt) · [Catalog](#supported-fruit-species-and-cultivar-database) · [Contributing](#contributing)
+[Wiki](https://github.com/Fey142/My-Garden-Planner/wiki) · [Home and weather](#home-and-weather) · [Seed inventory](docs/Seed-inventory.md) · [Vegetable garden](#vegetable-garden) · [Plant archive](#plant-archive) · [Calendar](#calendar) · [Screenshots](#screenshots) · [Installation](#installation) · [Getting started](#getting-started) · [User guide](Instructions.txt) · [Catalog guide](Catalog/Instructions.txt) · [Catalog](#supported-fruit-species-and-cultivar-database) · [Contributing](#contributing)
 
-> **Latest release: [My Garden Planner 0.9.8](https://github.com/Fey142/My-Garden-Planner/releases/tag/0.9.8)** · [Changelog](CHANGELOG.md) · [Build from source](#build-and-run-from-source)
+> **Latest release: [My Garden Planner 1.0.0](https://github.com/Fey142/My-Garden-Planner/releases/tag/1.0.0)** · [Changelog](CHANGELOG.md) · [Build from source](#build-and-run-from-source)
 >
-> [Download the Windows ZIP](https://github.com/Fey142/My-Garden-Planner/releases/download/0.9.8/My-Garden-Planner-0.9.8-Windows.zip) · [SHA-256 checksum](https://github.com/Fey142/My-Garden-Planner/releases/download/0.9.8/SHA256SUMS.txt) · [Upgrade instructions](#windows-11-portable-app)
+> [Download the Windows ZIP](https://github.com/Fey142/My-Garden-Planner/releases/download/1.0.0/My-Garden-Planner-1.0.0-Windows.zip) · [SHA-256 checksum](https://github.com/Fey142/My-Garden-Planner/releases/download/1.0.0/SHA256SUMS.txt) · [Upgrade instructions](#windows-11-portable-app)
 >
 > Extract the ZIP to a writable folder and open **My Garden Planner.exe**. See [License](#license) for the terms of 0.9.6 onward and the earlier MIT grant. [Third-party material](THIRD_PARTY_NOTICES.md) has separate terms. The [reference books](#reference-books) are included in the repository as separate PDFs.
 
@@ -18,9 +18,9 @@
 
 *The sample garden in My Garden Planner 0.9.8, shown in Charcoal Grove. All screenshots use the English interface and fictional records.*
 
-**New in 0.9.8** · Design a [vegetable garden](#vegetable-garden), explore 3,341 additional research summaries and see five apple colors in the orchard. The map remembers the last view and lets you choose which POF16 squares to download. [Full changelog](CHANGELOG.md#098)
+**New in 1.0.0** · Open Home for harvest reminders and optional weather. Track seasonal [seed inventory](docs/Seed-inventory.md) and shopping lists. The fruit catalog includes 6,230 distinct cultivars and 6,036 research profiles. Use **HD** to request POF16 imagery manually. See the [complete changes](CHANGELOG.md#100).
 
-**Updating from 0.9.7?** Back up your journal first. Open **Settings → Updates**. The app checks for a smaller update containing only changed files and falls back to the full ZIP when needed. For a fresh installation or manual upgrade, use the Windows ZIP above. The Update ZIP is for the in-app updater only.
+**Updating from 0.9.8?** Back up your journal first. Open **Settings → Updates**. The app checks for a smaller update containing only changed files and falls back to the full ZIP when needed. For a fresh installation or manual upgrade, use the Windows ZIP above. The Update ZIP is for the in-app updater only.
 
 ## About My Garden Planner
 
@@ -43,7 +43,7 @@ The project has a particular interest in Slovenian and Central European fruit gr
 - Identify documented female, male and combined flower types, explicitly uncertain classifications, and independently documented parthenocarpy. Grapevine offers an All, Table, Wine or Both use filter; all 60 cultivars from the Slovenian appendix include regional notes.
 - Place trees on a local orthophoto and open a tree record from its marker.
 - Select **+** beside **Photos** to add pictures to a plant card. Use **Undo** within five seconds to restore a removed photo.
-- Export and restore plants, photos, bookmarks and saved gardens in a ZIP backup.
+- Export and restore plants, photos, bookmarks, gardens, seed lots and shopping lists in a ZIP backup.
 - Check GitHub Releases in **Settings → Updates**. The document icon beside the refresh arrow opens **Last update changelog** for the installed version, even offline. A red dot on **Settings** and beside **Updates** indicates a new stable release. Choose **Update now** to review the changes and install it. Compatible smaller update packages download only changed files; otherwise the full ZIP is used.
 
 ## Supported fruit species and cultivar database
@@ -114,15 +114,25 @@ Start with **Planned** plants and a written location such as “North fence”. 
 
 The map shows progress while downloading and preparing imagery. Wide views use lower-resolution imagery. If loading fails, the last usable layer stays aligned with your markers. Select **Retry** when the connection is available again.
 
-Open **Location** and search for a place or coordinates. Imagery loads automatically. Zoom around the pointer with the wheel, drag to pan, or select **Fit to view**. Select a fruit marker to open its tree. Click an empty location and choose **Add plant here** to open a new record with coordinates. Only **Save plant** writes the record.
+Open **Location** and search for a place or coordinates. The background loads automatically. Zoom around the pointer with the wheel and drag to pan. Select a fruit marker to open its tree. Click an empty location, open **+** and choose **Add plant here** to open a new record with coordinates. Only **Save plant** writes the record.
 
 To position a tree, use the pin beside **Location**, click the trunk position, and choose **Confirm location**. The pin shows a red center when coordinates are set. The coordinates remain in the draft until you save the tree. **Cancel** returns to the form without changing the prior position. Coordinates and written descriptions are stored separately.
+
+## Home and weather
+
+Open **Home** for varieties ripening now or starting in the next 14 days, planted beds, harvests this month and seed lots expiring this year. The dashboard uses dates from your journal.
+
+Select **Weather location** to enter coordinates, use a bookmark or choose a point on the map. Enable weather to see current conditions and a seven-day forecast including today. The app saves the point locally and sends coordinates rounded to two decimals to Open-Meteo. **Reset selected location** stops forecast updates.
+
+For a location in Slovenia, open **Precipitation radar** to view the ARSO images. The temperature anomaly chart is available in supported European regions. These views require internet access. If an update fails, Home can show the last forecast from the current session. Your journal and seed inventory still work offline.
 
 ## Vegetable garden
 
 Open **Garden** to try the sample or choose **+** to start with an empty plan. The sample is temporary. Choose **Save as…** to keep your changes in a new garden. Saved gardens are included in journal backups.
 
-Select a shape to draw a bed, path or greenhouse. Click a dimension to edit it or use the A–B tape to check distances. Lock beds before previewing an automatic layout with **Arrange**. Drag one of six starter vegetables onto a bed and set the planting status and harvest months. See the [Garden walkthrough](https://github.com/Fey142/My-Garden-Planner/wiki#vegetable-garden) for measurements and layout controls.
+Select a shape to draw a bed, path or greenhouse. Click a dimension to edit it or use the A–B tape to check distances. Lock beds before previewing an automatic layout with **Arrange**. Drag one of six starter vegetables onto a bed or use **Crop and variety** to select from 42 crops, five maize subtypes and 97 varieties. Set the planting status and harvest months. In **Seed inventory**, track lots and their origins, carry stock between seasons and prepare a shopping list. Back up the journal before upgrading. Earlier versions can lose seed data if they save the journal. See the [Garden walkthrough](https://github.com/Fey142/My-Garden-Planner/wiki#vegetable-garden) for measurements and layout controls.
+
+**Work in progress** · The starter vegetable catalog is incomplete. You can add custom names. The orchard calendar tracks fruit ripening. An integrated vegetable sowing calendar and automatic climate adjustments are planned.
 
 ## Calendar
 
@@ -210,7 +220,7 @@ Select any screenshot to open it at full size. The example map uses a synthetic 
 
 The version number appears beside **My Garden Planner** in the top bar. The portable app uses .NET Framework 4.8 or 4.8.1 with WPF on x64 Windows 11. The executable is unsigned. The WebView2 bridge is stored under Data; the updater may initially stage both DLLs beside the executable and moves the verified copies after startup. New CLSS downloads require the Microsoft Edge WebView2 Runtime. Your trees and personal photos are stored in the **Data** folder beside the executable. Export a backup before replacing or moving an existing installation. Reference books open offline inside My Garden Planner using the built-in Windows PDF renderer. Press **Ctrl + F** to search the current book. The search indexes in `Catalog/pdf-search-*.gz` are derived from the text layers of the eight PDFs and follow the same terms as the source books. If a PDF changes, update `references/books.csv`, run `python src/prepare-pdf-search.py` with `pypdfium2` installed and rebuild. Normal builds use the prepared indexes.
 
-**Upgrading from 0.9.0 or earlier** — Install 0.9.8 manually (or use 0.9.1 as an intermediate upgrade). Older installers check downloads against the previous GitHub repository address.
+**Upgrading from 0.9.0 or earlier** — Install 1.0.0 manually (or use 0.9.1 as an intermediate upgrade). Older installers check downloads against the previous GitHub repository address.
 
 1. Export a ZIP with **Backups → Export backup** and close the old app. Save any custom catalog files separately.
 2. Extract the new Windows ZIP into a separate writable folder and run **My Garden Planner.exe**.
@@ -246,13 +256,15 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\src\restore-books.ps1 
 
 ### Automatic satellite and aerial imagery
 
-Location remembers the last map center, zoom and layer when you leave the tab or close the app. **Fit to view** shows the whole garden again. Picking a point for a plant leaves this view unchanged. Manual POF16 transfers stop when you leave Location.
+Location remembers the last map center, zoom and layer when you leave the tab or close the app. Picking a point for a plant leaves this view unchanged. Manual POF16 transfers stop when you leave Location.
 
-Open **Bookmarks** beside the location search box. The button shows the saved name when the center and zoom match a bookmark. The menu highlights that view and lists zoom levels. Choose **New bookmark** to save the view, the pencil to rename or move it, or the trash icon to confirm removal. Use the arrow keys to navigate, Enter to select and Esc to close. Bookmarks are saved locally and included in ZIP backups. Older backups have no bookmarks.
+Open **Layers** to choose **Automatic**, **DOF25** (Slovenia), **Satellite imagery** or **Street map**. Automatic selects a background for the area and reuses local HD imagery. Only an explicit download choice under **HD** requests new POF16 squares.
+
+Open **Bookmarks** in the map toolbar. The button shows the saved name when the center and zoom match a bookmark. The menu highlights that view and lists zoom levels. Choose **New bookmark** to save the view, the pencil to rename or move it, or the trash icon to confirm removal. Use the arrow keys to navigate, Enter to select and Esc to close. Bookmarks are saved locally and included in ZIP backups. Older backups have no bookmarks.
 
 Search for decimal GPS, DMS, or D96/TM coordinates.
 
-Select **Location** or the pin beside **Location** to open the map. Press **Ctrl+F** to focus the map search. Type a place name such as `Ljubljana` and press **Enter** or choose **Search**. Click a suggestion or use the arrow keys and **Enter**. To narrow results, add a region or country after a comma, e.g. `Springfield, Massachusetts`. The search accepts names without accents. Selecting a town moves the view. Click the trunk location separately to place a tree.
+Select **Location** or the pin beside **Location** to open the map. Press **Ctrl+F** to focus the map search. Type a place name such as `Ljubljana` and press **Enter** or choose the arrow. Click a suggestion or use the arrow keys and **Enter**. To narrow results, add a region or country after a comma, e.g. `Springfield, Massachusetts`. The search accepts names without accents. Selecting a town moves the view. Click the trunk location separately to place a tree.
 
 Place names come from a local [GeoNames](https://www.geonames.org/) extract of worldwide towns and cities with additional settlements in Slovenia. Coverage is incomplete and does not include street addresses. Search text stays on your device. Displaying the resulting area requests map imagery online.
 
@@ -260,14 +272,12 @@ The map selects a service locally using the center of the view. Wide views use S
 
 | Area | Detail layer | Appears from zoom |
 | --- | --- | --- |
-| Slovenia | GURS CLSS POF RGB, with DOF025 fallback | 13 for cached detail, 17 for new sheets |
+| Slovenia | GURS CLSS POF RGB, with DOF025 fallback | 13 for cached detail, 16 for manual HD downloads |
 | Austria | basemap.at Orthofoto | 13 |
 | Switzerland | SWISSIMAGE | 13 |
 | Other areas | OpenAerialMap where available | 15 |
 
 Coverage, dates and accuracy vary. The country outlines are approximate. Near a border, center the view on the orchard. When a close-up has no detail, the map can return to a readable overview. Manual zoom is still available.
-
-**Open in Google Satellite** launches Google Maps in the default browser for the selected point or, if none is selected, the map center. Using this button shares the coordinates with Google. The app does not load or cache Google imagery. Changes made in the browser do not update a tree. Return to My Garden Planner to confirm and save its position.
 
 ### Worldwide satellite imagery
 
@@ -279,21 +289,21 @@ The global view covers the Web Mercator range (approximately 85.05° S to 85.05�
 
 ### Aerial imagery for Slovenia
 
-The map uses GURS when you zoom in on Slovenia. Search for a nearby town or enter latitude and longitude. Click the trunk position, check the orange dot and choose **Add plant here**. To move an existing tree, use the location pin in **Edit plant** and confirm the new point before saving.
+The map uses GURS when you zoom in on Slovenia. Search for a nearby town or enter latitude and longitude. Click the trunk position, check the orange dot and open **+ → Add plant here**. To move an existing tree, use the location pin in **Edit plant** and confirm the new point before saving.
 
-The map automatically displays saved **GURS CLSS 2023–2025 POF RGB** imagery (POF16, 16 cm per pixel). For new detail, center your orchard, zoom to level 17 or closer and open **Location → Map imagery**. With at most ten 1 km² squares in view, choose **Download nearest square** for the missing square closest to the center or **Download visible squares** for the indicated number of missing squares. The preview stays visible during the transfer. Searching and moving around the map use no POF16 attempts.
+The map automatically displays saved **GURS CLSS 2023–2025 POF RGB** imagery (POF16, 16 cm per pixel). For new detail, center your orchard, zoom to level 16 or closer and click **HD**. Choose **Download nearest square** for the closest missing square. With at most ten 1 km² squares in view, **Download visible squares** can request several at once. The preview stays visible during the transfer. Searching and moving around the map use no POF16 attempts.
 
 The app opens the [CLSS viewer](https://clss.si/) through WebView2 and downloads one sheet at a time, starting near the center. Each file can exceed 80 MB. Before displaying it, the app verifies the 6250 × 6250 GeoTIFF, D96/TM registration and pixel spacing. Choose **Stop download**, move the map, change zoom or leave Location to cancel the remaining work. An attempt already sent still counts. **Map imagery** shows the remaining local allowance of 20 attempts per rolling 24 hours on this Windows profile. The [provider's limits](https://assets.flycom.si/clss/navodila_pregledovalnik_clss.pdf#page=7) also apply to downloads made elsewhere.
 
-**Location → Map imagery → Automatic POF16 downloads** is off by default. Turn it on to send visible square centers to CLSS and download missing imagery in the main Location tab. The same zoom and area limits apply. After the map settles, the app requests the nearest missing squares first. Moving the map cancels the previous selection. **Stop download** and **Clear cache** suppress automatic transfers for the current view. With automatic downloads enabled, the app rechecks the visible area after a pause or when you return to Location. Close Map imagery to let automatic transfers start.
+**HD downloads are manual only.** An arrow indicates available imagery. Open **HD** and choose the nearest square or the visible area to send the selected square centers to CLSS. The orange ring shows transfer progress. A green border means all visible squares are cached. A clock marks an exhausted local allowance. Returning to the map, clearing the cache or reaching the retry time never starts a transfer.
 
 If downloads are paused, **Map imagery** shows the reason and the earliest time for a manual retry in local time. An older version may have recorded only the deadline. The local count can still be positive during a server restriction. Waiting does not start a new transfer.
 
-If you already have original POF16 RGB GeoTIFFs from CLSS or GURS, use **Location → Map imagery → Import POF16 files**. Select one or more files with their original names, such as `POF_461_101.tif`. At a close zoom the panel shows the nearest missing filename. Import works offline, even during a download pause. The app checks each file against the square in its name and skips squares already in the cache. It does not import infrared POFI files. Keep the originals outside the cache.
+If you already have original POF16 RGB GeoTIFFs from CLSS or GURS, use **Location → Layers → Map imagery → Import POF16 files**. Select one or more files with their original names, such as `POF_461_101.tif`. At a close zoom the panel shows the nearest missing filename. Import works offline, even during a download pause. The app checks each file against the square in its name and skips squares already in the cache. It does not import infrared POFI files. Keep the originals outside the cache.
 
 **Map imagery → Map cache** shows the size of downloaded tiles and high-resolution sheets. Choose 500 MB, 2 GB or 5 GB and confirm **Reduce to selected size** to remove older images while keeping visible and busy images.
 
-To remove all cached imagery, including the current view and imported POF16 copies, stop any active POF16 transfer or import and confirm **Clear cache**. Busy files may need another attempt. Ordinary tiles can reload after you close the panel. To use POF16 offline again, reimport the original files or request a new download. Both actions preserve the journal, bookmarks and download allowance.
+To remove all cached imagery, including the current view and imported POF16 copies, stop any active POF16 transfer or import and confirm **Clear cache**. Busy files may need another attempt. Ordinary tiles can reload after you close the panel. To use POF16 offline again, reimport the original files or request a new download. Clearing the cache preserves the journal, bookmarks and remaining allowance. A new download uses the allowance.
 
 Previously loaded sheets are available offline, including after a restart. Missing areas use [GURS DOF025](https://www.e-prostor.gov.si/podrocja/drzavni-topografski-sistem/daljinsko-zaznavanje/) (25 cm) where available, including at overview scales, when the limit is reached, or if WebView2 or the viewer is unavailable. The integration uses the public viewer and may require updates if its interface changes. Check positions on site when accuracy matters.
 
@@ -327,13 +337,13 @@ English is the default. Open the gear icon and choose **Settings → Language**.
 | Orchard records | [Local JSON storage](src/Store.cs), managed photo files, ZIP backups |
 | Harvest calendar | [Annual ranges and WPF timeline](src/Harvest.cs) |
 | Cultivar search | [C# catalog](src/Catalog.cs) and UTF-8 TSV resources |
-| Map | [WPF and GeoTIFF](src/Map.cs), [online maps](src/OnlineMap.cs), [automatic imagery and Google Maps links](src/AutoMaps.cs), [tile client](src/MapTiles.cs) |
+| Map | [WPF and GeoTIFF](src/Map.cs), [online maps](src/OnlineMap.cs), [automatic imagery](src/AutoMaps.cs), [tile client](src/MapTiles.cs) |
 | Build and tests | Windows PowerShell, Framework C# compiler, [test harness](src/Test.cs) |
 
 
 ## Privacy and local data storage
 
-The journal and local map require no cloud service. Opening **Location** or the location picker automatically requests imagery when using the online map. The app does not request map tiles at startup. Each selected provider (EOX, GURS, basemap.at, swisstopo or OpenAerialMap) receives your IP address and the requested tile area, which can reveal the approximate orchard location. The app renders markers locally and sends no tree records, notes or personal photos.
+The journal and local map require no cloud service. Opening **Location** or the location picker automatically requests imagery when using the online map. The app does not request map tiles at startup. New POF16 downloads require an explicit choice in **HD**. Optional weather updates send the chosen forecast coordinates rounded to two decimals to Open-Meteo. Each selected provider (EOX, GURS, basemap.at, swisstopo or OpenAerialMap) receives your IP address and the requested tile area, which can reveal the approximate orchard location. The app renders markers locally and sends no tree records, notes or personal photos.
 
 The app caches viewed tiles under `%LOCALAPPDATA%\My Orchard Public` in separate `CLSS-2023-2025`, `GURS`, `EOX2016`, `basemap.at`, `swisstopo` and `OpenAerialMap` folders. These caches can reveal viewed areas. The CLSS folder includes downloaded sheets, the viewer profile and the local request counter. The viewer receives the centers of requested kilometre squares. Map caches are separate from orchard backups.
 
@@ -341,16 +351,17 @@ Use a private, writable directory outside any automatically shared folder.
 
 | Local path | Contents |
 | --- | --- |
-| `Data/orchard.json` | Active and archived plants, archive dates and reasons, ripening periods, notes, optional coordinates, map bookmarks and saved gardens |
+| `Data/orchard.json` | Active and archived plants, archive dates and reasons, ripening periods, notes, optional coordinates, map bookmarks, saved gardens, seed lots and shopping lists |
 | `Data/theme.txt` and `Data/plant-sort.txt` | Local palette and plant sort preferences |
 | `Data/harvest-view.json` | Last harvest view, expanded species and pinned day (excluded from orchard backups) |
+| `Data/weather-location.txt` | Optional forecast point saved on this device, excluded from journal backups |
 | `Data/map-view.txt` | Last map center coordinates, zoom and layer on this device (excluded from orchard backups) |
 | `Data/Photos/` | Managed copies of personal photos |
 | `references/orchard-orthophoto.tif` | Optional private map |
 | `src/OrchardLocation.local.cs` | Private build-time map center |
 | `references/*.pdf` | Seven compressed offline reference books |
 
-**Restore backup** replaces the current orchard and first saves a safety copy in `Data`. The ZIP includes active and archived plants, personal variety descriptions, user-added suggestions, bookmarks and personal photos. If local photos are missing or damaged, you can cancel or continue with a recovery copy. This copy restores all records and usable photos. The original journal and damaged files are kept separately in its `Recovery/` folder. Incomplete incoming backups are rejected. Keep separate copies of the books, map, and local configuration.
+**Restore backup** replaces the current orchard and first saves a safety copy in `Data`. The ZIP includes active and archived plants, personal variety descriptions, user-added suggestions, bookmarks, gardens, seed records, shopping lists and personal photos. If local photos are missing or damaged, you can cancel or continue with a recovery copy. This copy restores all records and usable photos. The original journal and damaged files are kept separately in its `Recovery/` folder. Incomplete incoming backups are rejected. Keep separate copies of the books, map, and local configuration.
 
 Git ignores private paths and build outputs. A locally built executable can contain the orchard center. Keep it, backup archives, and personal screenshots out of public issues and pull requests.
 
@@ -376,10 +387,10 @@ Build the executable from a clean checkout without private location settings. Th
 
 ```powershell
 git fetch --tags
-.\src\build-distribution.ps1 -Version 0.9.8 -OutputDirectory .\dist\0.9.8
+.\src\build-distribution.ps1 -Version 1.0.0 -OutputDirectory .\dist\1.0.0
 ```
 
-Use the target version in place of 0.9.8. The script selects the highest earlier stable version tag. Before building, check that it matches the last published release and put that release’s full Windows ZIP and SHA256SUMS.txt in `dist/<base>/`. For an offline checkout, specify `-BaseVersion` and optionally `-BaseZip` with the checksum file beside it. Packaging stops if the base cannot be verified or the update is not smaller.
+Use the target version in place of 1.0.0. The script selects the highest earlier stable version tag. Before building, check that it matches the last published release and put that release’s full Windows ZIP and SHA256SUMS.txt in `dist/<base>/`. For an offline checkout, specify `-BaseVersion` and optionally `-BaseZip` with the checksum file beside it. Packaging stops if the base cannot be verified or the update is not smaller.
 
 Keep temporary builds in `dist/_work/` and the three release files in `dist/<version>/`. Store review notes and personal data elsewhere. Attach all three files to the same draft GitHub release.
 
@@ -389,7 +400,7 @@ Keep temporary builds in `dist/_work/` and the three release files in `dist/<ver
 
 Use the entire version section from [CHANGELOG.md](CHANGELOG.md) for the GitHub release body, including every heading and bullet. Put the installation instructions under a separate `## Installation` heading after the changelog. The publication script checks the draft against the version heading and full text before publishing.
 
-Publish the prepared draft from the main checkout with `.\src\publish-release.ps1 -Version 0.9.8 -Publish`, substituting the target version. This requires an authenticated GitHub CLI. The script checks the draft assets, publishes it and verifies that the latest stable release matches all three local files before removing older version folders and `dist/_work/`. If GitHub has not updated yet or publication was done manually, run the same command without `-Publish` to verify and finish cleanup. Keep the latest version for the next update.
+Publish the prepared draft from the main checkout with `.\src\publish-release.ps1 -Version 1.0.0 -Publish`, substituting the target version. This requires an authenticated GitHub CLI. The script checks the draft assets, publishes it and verifies that the latest stable release matches all three local files before removing older version folders and `dist/_work/`. If GitHub has not updated yet or publication was done manually, run the same command without `-Publish` to verify and finish cleanup. Keep the latest version for the next update.
 
 Verify both downloads against the checksums. Test the update on a clean copy of the previous release and check that the resulting files match the full ZIP. A client without a compatible direct update uses the full ZIP.
 
@@ -420,7 +431,7 @@ Starting with **0.9.6**, the [My Garden Planner Personal Use License 1.0](LICENS
 
 The [MIT grant in 0.9.5](https://github.com/Fey142/My-Garden-Planner/blob/0.9.5/LICENSE) continues to apply to code previously offered under it. Separate rights also apply to individual components.
 
-The [fruit icon register](references/fruit-icons/LICENSE.md) identifies 73 original project icons and their preview sheet under [CC0 1.0](CC0-1.0.txt). The 46 later icons, including the new fruit color variants, fall under the personal use license to the extent of the author's rights. The application name and logo have separate branding terms in section 4 of the license.
+The [fruit icon register](references/fruit-icons/LICENSE.md) identifies 73 original project icons and their preview sheet under [CC0 1.0](CC0-1.0.txt). The later icons listed in the register, including the new fruit color variants, fall under the personal use license to the extent of the author's rights. The application name and logo have separate branding terms in section 4 of the license.
 
 The Pomology overlay, its translations and adaptations retain [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). See [third-party notices](THIRD_PARTY_NOTICES.md) for other materials. Consult the [photo register](Catalog/variety-photos.tsv) for attribution and license links, including [National Fruit Collection](https://nationalfruitcollection.org.uk/) material under the Open Government Licence and images under various Creative Commons licenses. Preserve required credits and comply with the applicable terms for adaptations.
 

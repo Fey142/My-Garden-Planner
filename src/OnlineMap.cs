@@ -41,16 +41,19 @@ namespace Orchard
             settle=new DispatcherTimer {Interval=TimeSpan.FromMilliseconds(240)};
             settle.Tick+=(s,e)=>{settle.Stop();RequestTiles();};
             win.Closed+=(s,e)=>StopTiles();
-            Click("ZoomIn",()=>ZoomMap(Mid,120));
-            Click("ZoomOut",()=>ZoomMap(Mid,-120));
             SetupPlaceSearch();
             SetupImagery();
-            Click("GoogleSatellite",OpenGoogleSatellite);
             UI<System.Windows.Documents.Hyperlink>("DetailSource").Click+=(s,e)=>OpenLink(DetailUrl(detail));
             Click("RetryTiles",RetryMap);
             Click("ExitPick",()=>FinishPick(false));
+            SetupPointActions();
+            Click("ClearMapPoint",()=>{
+                if(picking) return;
+                ClearSelection();
+                Text("Coordinates").Text=Lang.T("Click for coordinates");
+            });
             Click("AddHere",()=>{
-                if(!clickedPoint.HasValue || editing) return;
+                if(weatherPick!=null || !clickedPoint.HasValue || editing) return;
                 MapLocation location=clickedPoint.Value;
                 Edit(null);
                 draftPoint=location;
@@ -102,6 +105,8 @@ namespace Orchard
             Show("SatelliteCredit",satellite || automatic);
             Show("DetailCredit",automatic && detail!=Detail.None && detail!=Detail.Slovenia);
             Show("StreetCredit",layer==Layer.Streets);
+            guide.Visibility=online && layer!=Layer.Streets?Visibility.Visible:Visibility.Collapsed;
+            Show("MapGuideCredit",guide.Visibility==Visibility.Visible);
             UI<System.Windows.Documents.Run>("AirDate").Text=Lang.T("Service as accessed ")+DateTime.Today.ToString("yyyy-MM-dd",Inv)+" · ";
         }
         void ChooseMap(bool useOnline) {
@@ -117,9 +122,8 @@ namespace Orchard
             UpdateLayer();
             Show("MapUnavailable",!online && !localAvailable);
             Show("MapContent",available);
-            Show("GoogleSatellite",available);
             Show("OnlineCenter",available);
-            Show("OpenImagery",online);
+            Show("OpenImagery",false);
             Show("MapImage",!online);
             Show("Tiles",online);
             Show("LocalLegend",!online);
@@ -127,7 +131,7 @@ namespace Orchard
 
             Show("PickActions",picking);
             Show("ExitPick",picking && !available);
-            Show("AddHere",!picking);
+            Show("PointActions",false);
             Btn("AddHere").IsEnabled=false;
             Btn("ConfirmPick").IsEnabled=picking && candidate.HasValue && OnLayer(candidate.Value);
             Text("Coordinates").Text=picking?Lang.T("Click the plant location"):Lang.T("Click to choose a location");
@@ -233,10 +237,12 @@ namespace Orchard
                 if(satellite || automatic) {
                     mapCenter=new Point(.5,.5);
                     level=mapView.ActualWidth>=1024 && mapView.ActualHeight>=700?2:mapView.ActualHeight>=350?1:0;
+                    if(mainMap && lastMap==null) level++;
                 } else { mapCenter=World(new Point(14.98,46.13));level=8; }
             } else {
                 mapCenter=new Point(area.Left+area.Width/2,area.Top+area.Height/2);
                 level=satellite?15:20;
+                if(mainMap && lastMap==null) level++;
                 while(level>MinLevel && (area.Width*Scale>mapView.ActualWidth-110 ||
                       area.Height*Scale>mapView.ActualHeight-110)) level--;
             }
@@ -263,6 +269,7 @@ namespace Orchard
             var dpi=source==null?Matrix.Identity:source.CompositionTarget.TransformToDevice;
             fallbackDirty=false;
             if(automatic) RenderDetail(active,dpi);
+            HDState();
             if(UI<Grid>("ImageryPanel").IsVisible) UpdateImagery();
             // A regional service is the base map. Only fill actual gaps with
             // Sentinel imagery once the regional tiles have been decoded.
@@ -272,7 +279,7 @@ namespace Orchard
                 if(holes.Length>0) RenderGrid(active,dpi,null,holes);
             }
             UI<TextBlock>("SatelliteCredit").Visibility=satellite || (automatic && active.Any(k=>k.StartsWith("EOX2016/")))?
-                Visibility.Visible:automatic?Visibility.Hidden:Visibility.Collapsed;
+                Visibility.Visible:Visibility.Collapsed;
             foreach(string k in visibleTiles.Keys.Where(k=>!active.Contains(k)).ToList()){
                 var image=visibleTiles[k];
                 if(image.Tag!=null) ((CancellationTokenSource)image.Tag).Cancel();

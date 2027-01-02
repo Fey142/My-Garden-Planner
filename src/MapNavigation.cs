@@ -8,6 +8,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 
 namespace Orchard
 {
@@ -74,6 +75,56 @@ namespace Orchard
     sealed partial class App
     {
         MapBookmark editingBookmark;
+        Point? bookmarkTarget;
+        static DoubleAnimation PointActionWidthAnimation(bool open,bool three=false) {
+            // BackEase overshoots below the minimum when closing (about 28.5 DIP).
+            // Preserve the outward bounce, but close monotonically to a full circle.
+            IEasingFunction ease=open?(IEasingFunction)new BackEase{Amplitude=.4,EasingMode=EasingMode.EaseOut}:
+                new QuadraticEase{EasingMode=EasingMode.EaseOut};
+            return new DoubleAnimation(open?(three?112:72):32,TimeSpan.FromMilliseconds(380)){EasingFunction=ease};
+        }
+        void SetupPointActions() {
+            var split=UI<Grid>("PointActions");
+            var bridge=UI<FrameworkElement>("PointBridge");
+            var plus=UI<FrameworkElement>("PointPlus");
+            bool expanded=false;
+            int transition=0;
+            Action update=()=>{
+                bool open=split.IsVisible && (split.IsMouseOver || split.IsKeyboardFocusWithin);
+                if(open==expanded)return;
+                expanded=open;
+                int current=++transition;
+                bridge.Visibility=Visibility.Visible;
+                var width=PointActionWidthAnimation(open,ThreePointActions);
+                width.Completed+=(s,e)=>{
+                    if(current==transition) bridge.Visibility=Visibility.Collapsed;
+                };
+                split.BeginAnimation(FrameworkElement.WidthProperty,width);
+                bridge.BeginAnimation(FrameworkElement.HeightProperty,new DoubleAnimation(open?0:32,TimeSpan.FromMilliseconds(300)){
+                    From=Double.IsNaN(bridge.Height)?32:bridge.Height,
+                    EasingFunction=new QuadraticEase{EasingMode=open?EasingMode.EaseIn:EasingMode.EaseOut}});
+                plus.BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(open?0:1,TimeSpan.FromMilliseconds(130)));
+                foreach(var choice in new[]{Btn("BookmarkHere"),Btn("AddHere"),Btn("WeatherHere")}) {
+                    choice.IsHitTestVisible=open;
+                    choice.BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(open?1:0,TimeSpan.FromMilliseconds(170)){
+                        BeginTime=TimeSpan.FromMilliseconds(open?100:0)});
+                }
+            };
+            split.MouseEnter+=(s,e)=>update();
+            split.MouseLeave+=(s,e)=>update();
+            split.IsKeyboardFocusWithinChanged+=(s,e)=>update();
+            split.IsVisibleChanged+=(s,e)=>update();
+
+            Click("WeatherHere",()=>{
+                if(editing || picking || !clickedPoint.HasValue || !OnLayer(clickedPoint.Value))return;
+                var point=clickedPoint.Value.Geo;
+                if(weatherPick!=null)weatherPick(point);
+                else if(ThreePointActions)ReturnWeatherLocation(point);
+            });
+            Click("BookmarkHere",()=>{
+                if(!picking && clickedPoint.HasValue) EditBookmark(null,clickedPoint.Value.Geo);
+            });
+        }
         OriginMenuMotion bookmarkMotion;
         MapBookmark preferredBookmark;
         MapBookmark CurrentBookmark() {
@@ -84,6 +135,17 @@ namespace Orchard
             return preferredBookmark!=null && db.Bookmarks.Contains(preferredBookmark) && matches(preferredBookmark)?
                 preferredBookmark:db.Bookmarks.FirstOrDefault(matches);
         }
+        void RefreshBookmarkButtonWidth() {
+            var button=Btn("OpenBookmarks");
+            var label=Text("BookmarkLabel");
+            var measured=new FormattedText(Lang.T("Bookmarks"),Lang.Culture,label.FlowDirection,
+                new Typeface(label.FontFamily,label.FontStyle,label.FontWeight,label.FontStretch),label.FontSize,Brushes.Black,VisualTreeHelper.GetDpi(label).PixelsPerDip);
+            // Keep the normal toolbar width, expanding only for a longer translated caption.
+            double width=Math.Max(135,Math.Ceiling(measured.WidthIncludingTrailingWhitespace)+21+16+23+6);
+            button.Width=width;
+            UI<Grid>("BookmarkButtonGrid").Width=width-23;
+            UI<Popup>("BookmarkPopup").HorizontalOffset=width-UI<Border>("BookmarkSurface").Width;
+        }
         void UpdateBookmarkLabel() {
             if(bookmarkMotion==null) return;
             var item=CurrentBookmark();
@@ -92,6 +154,7 @@ namespace Orchard
             Text("BookmarkLabel").Text=label;
             button.ToolTip=item==null?label:Lang.T("Bookmarks")+" · "+item.Name;
             System.Windows.Automation.AutomationProperties.SetName(button,(string)button.ToolTip);
+            button.Tag=bookmarkMotion.IsOpen?"MapMenuOpen":"MapMenuClosed";
             bool highlighted=item!=null || bookmarkMotion.IsOpen;
             button.Background=theme[highlighted?"ActiveRow":"Paper"];
             button.BorderBrush=theme[highlighted?"ActiveEdge":"ButtonEdge"];
@@ -102,7 +165,7 @@ namespace Orchard
             var popup=UI<Popup>("BookmarkPopup");
             var surface=UI<Border>("BookmarkSurface");
             popup.PlacementTarget=button;
-            popup.HorizontalOffset=button.Width-surface.Width;
+            RefreshBookmarkButtonWidth();
             bookmarkMotion=new OriginMenuMotion(popup,surface,185);
             button.Click+=(s,e)=>{if(bookmarkMotion.IsOpen) CloseBookmarks();else OpenBookmarkList();};
             button.PreviewKeyDown+=(s,e)=>{if(e.Key==Key.Down){e.Handled=true;OpenBookmarkList();}};
@@ -133,6 +196,7 @@ namespace Orchard
             };
         }
         void OpenBookmarkList() {
+            LayerMenu(false,true);
             ClosePlaces(true);
             Show("BookmarksPanel",false);
             RefreshBookmarks();
@@ -161,10 +225,11 @@ namespace Orchard
         }
         void BookmarkCoordinates() {
             var b=editingBookmark;
-            var center=b==null || UI<CheckBox>("BookmarkMove").IsChecked==true?ViewCenter():new Point(b.Longitude,b.Latitude);
+            var center=b==null || UI<CheckBox>("BookmarkMove").IsChecked==true?(bookmarkTarget??ViewCenter()):new Point(b.Longitude,b.Latitude);
             Text("BookmarkCenter").Text=String.Format(Inv,"{0:F7}, {1:F7}",center.Y,center.X);
         }
-        void EditBookmark(MapBookmark item) {
+        void EditBookmark(MapBookmark item,Point? selected=null) {
+            bookmarkTarget=selected;
             HideBookmarkList(true);
             Show("BookmarksPanel",true);
             editingBookmark=item;
@@ -257,7 +322,7 @@ namespace Orchard
                 return;
             }
             bool move=old==null || UI<CheckBox>("BookmarkMove").IsChecked==true;
-            var center=move?ViewCenter():new Point(old.Longitude,old.Latitude);
+            var center=move?(bookmarkTarget??ViewCenter()):new Point(old.Longitude,old.Latitude);
             if(!MapProjection.OnWorldMap(center)) {BookmarkError("Invalid map bookmark.");return;}
             var item=new MapBookmark{Name=name,Latitude=center.Y,Longitude=center.X,
                 Zoom=move?(online?level:19):old.Zoom,

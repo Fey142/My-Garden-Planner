@@ -57,7 +57,8 @@ namespace Orchard
                 var popup=(Popup)control.Template.FindName("PART_Popup",control);
                 var surface=(Border)control.Template.FindName("SortSurface",control);
                 anchor=control.Template.FindName("MenuArrow",control) as FrameworkElement ?? control;
-                motion=new OriginMenuMotion(popup,surface,215,control);
+                // Data-bound lists contain models, not fixed ComboBoxItem controls.
+                motion=new OriginMenuMotion(popup,surface,215,control.ItemsSource==null?control:null);
             }
             motion.Show(anchor,340);
         }

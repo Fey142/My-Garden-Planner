@@ -73,7 +73,7 @@ namespace Orchard
         {
             if(!OnLayer(ground)) return;
             var color=Art.Ink(highlight?"E59820":"21563E");
-            var marker=new Canvas {Width=34,Height=41,Tag=ground,IsHitTestVisible=!picking};
+            var marker=new Canvas {Width=34,Height=41,Tag=ground,IsHitTestVisible=!picking && weatherPick==null};
             marker.Children.Add(new System.Windows.Shapes.Polygon {
                 Points=new PointCollection {new Point(9,29),new Point(25,29),new Point(17,41)},Fill=color
             });
@@ -109,6 +109,10 @@ namespace Orchard
         void PositionMarkers()
         {
             UpdateBookmarkLabel();
+            PositionMapTools();
+            guide.Width=mapView.ActualWidth;
+            guide.Height=mapView.ActualHeight;
+            guide.InvalidateVisual();
             if(markers.Children.Count==0) return;
             var groundToPixel=pixelToGround;
             if(!online) groundToPixel.Invert();
@@ -180,6 +184,8 @@ namespace Orchard
         {
             HideBookmarkList(true);
             RememberLocation();
+            if(!active)weatherPick=null;
+            Show("WeatherPickHint",weatherPick!=null);
             mainMap=active && !picking;
             pendingLocal=null;
             Show("ImageryPanel",false);
@@ -202,11 +208,12 @@ namespace Orchard
             }
             Show("HarvestPage",false);
             Show("GardenPage",false);
+            Show("HomePage",false);
+            Btn("HomeTab").Tag=null;
             Btn("GardenTab").Tag=null;
             Btn("HarvestTab").Tag=null;
             Show("TreePage",!active);
             Show("MapPage",active);
-            if(active) QueueAutoPof();
             Btn("MapTab").Tag=active?"active":null;
             Btn("TreesTab").Tag=active?null:"active";
         }
@@ -276,13 +283,15 @@ namespace Orchard
             mapView=UI<Canvas>("MapView");
             mapImage=UI<Image>("MapImage");
             markers=UI<Canvas>("Markers");
+            guide=new MapGuide(this);
+            mapView.Children.Insert(mapView.Children.IndexOf(markers),guide);
             SetupOnline();
             Click("PickLocation",BeginPick);
+            Click("CancelWeatherPick",()=>{if(weatherPick!=null)weatherPick(null);});
             Click("CancelPick",()=>FinishPick(false));
             Click("ConfirmPick",()=>FinishPick(true));
             Click("TreesTab",()=>SelectMap(false));
             Click("MapTab",()=>{if(!UI<Border>("MapPage").IsVisible) SelectMap(true);});
-            Click("FitMap",()=>{if(online) FitOnline();else FitMap();});
             mapView.SizeChanged+=(s,e)=>{
                 if(online) { if(fitted) FitOnline(); else RenderTiles(); return; }
                 if(mapImage.Source==null || e.NewSize.IsEmpty || e.NewSize.Width<=0 || e.NewSize.Height<=0) return;

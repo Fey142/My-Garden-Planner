@@ -135,7 +135,8 @@ namespace Orchard
             return dialog.ShowDialog()==true;
         }
 
-        internal static Window Frame(Window owner,string title,FrameworkElement body,double width,ResourceDictionary resources)
+        internal static Window Frame(Window owner,string title,FrameworkElement body,double width,ResourceDictionary resources,FrameworkElement subtitle=null,
+            Func<TextBlock,FrameworkElement> titleLayout=null)
         {
             var layout=new DockPanel{Margin=new Thickness(20,16,20,16)};
             var border=new Border{Child=layout,CornerRadius=new CornerRadius(14),BorderThickness=new Thickness(1)};
@@ -152,7 +153,16 @@ namespace Orchard
             var caption=new TextBlock{FontFamily=new FontFamily("Georgia"),FontSize=23,VerticalAlignment=VerticalAlignment.Center};
             caption.SetBinding(TextBlock.TextProperty,new System.Windows.Data.Binding("Title"){Source=dialog});
             dialog.Title=title;
-            header.Children.Add(caption);
+            FrameworkElement heading=titleLayout==null?caption:titleLayout(caption);
+            if(subtitle==null)header.Children.Add(heading);
+            else{
+                var titles=new StackPanel();
+                titles.Children.Add(heading);
+                titles.Children.Add(subtitle);
+                header.Children.Add(titles);
+                header.Margin=new Thickness(0,0,0,6);
+                close.VerticalAlignment=VerticalAlignment.Top;
+            }
             header.MouseLeftButtonDown+=(s,e)=>{if(e.LeftButton==MouseButtonState.Pressed)dialog.DragMove();};
             DockPanel.SetDock(header,Dock.Top);
             layout.Children.Add(header);

@@ -20,6 +20,11 @@ namespace Orchard
 
         public Palette()
         {
+            Add("WeatherBlue","2474A9","99CAFF","99CAFF");
+            Add("CloudLight","C6D9EB","F8FCFF","F8FCFF");
+            Add("CloudBase","698CAD","AEC7E0","AEC7E0");
+            Add("RainBlue","007ACD","48BAFF","48BAFF");
+            Add("SnowBlue","188BB3","93E0FF","93E0FF");
             Add("ReferenceHint","EFF5EC","294535","333333");
             Add("CanvasBase","F5F6F0","101B16","181818");
             Add("Caption","21563E","16251F","202020");
@@ -28,6 +33,18 @@ namespace Orchard
             Add("Paper","FFFFFF","1B2C25","252525");
             Add("Field","FFFFFF","13231C","1C1C1C");
             Add("Text","213C30","EDF6ED","F2F2F2");
+            Add("MapSprout","21563E","B4DBAF","B4DBAF");
+            // Keep the original Charcoal Grove gooey appearance; other palettes
+            // use the same surfaces and outlines as the adjacent map controls.
+            Add("PointActionFill","FFFFFF","1B2C25","414141");
+            Add("PointActionEdge","D6DFD6","416151","414141");
+            Add("PointSun","D09000","FFDA59","FFDA59");
+            Add("PointCloud","64717A","CCD6DE","CCD6DE");
+            Add("PointActionPlus","A6600C","FFD396","FFA139");
+            Add("PointActionBookmark","2474A9","99CAFF","A6CBFF");
+            Add("PointActionHoverFill","ECF4E8","294C3A","20FFFFFF");
+            Add("PointActionHoverEdge","79A783","77CF9E","00000000");
+            Add("PointActionFocusEdge","A6600C","FFD396","FFA139");
             Add("Green","21563E","96E8BE","A6CBFF");
             Add("Muted","637269","B0C7BA","BCBCBC");
             Add("Line","DFE5DC","344F42","414141");
@@ -237,7 +254,6 @@ namespace Orchard
             Show("SettingsPanel",false);
             UI<Grid>("Workspace").IsEnabled=true;
             Btn("Settings").Focus();
-            QueueAutoPof();
         }
     }
 }

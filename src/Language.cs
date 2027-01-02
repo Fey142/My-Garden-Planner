@@ -150,6 +150,10 @@ namespace Orchard
         void ShowLanguage()
         {
             Lang.Apply(win);
+            string weatherPickText=H("Choose a location for the forecast","Izberi lokacijo za vremensko napoved","Standort für die Wettervorhersage auswählen");
+            Text("WeatherPickText").Text=H("Select a point, then choose Weather under +.","Označi točko in pod + izberi vreme.","Punkt wählen und unter + Wetter öffnen.");
+            Btn("WeatherHere").ToolTip=weatherPickText;
+            System.Windows.Automation.AutomationProperties.SetName(Btn("WeatherHere"),weatherPickText);
             foreach(string name in new[]{"English","Slovenian","German"}) {
                 var button=Btn(name);
                 bool selected=(name=="Slovenian"?"sl":name=="German"?"de":"en")==Lang.Code;
@@ -161,6 +165,7 @@ namespace Orchard
         void ChangeLanguage(string code)
         {
             if(code==Lang.Code) return;
+            if(garden!=null&&!garden.DiscardSeeds())return;
             if(!db.SaveLanguage(code)) { Message(Lang.T("Could not save language."),true); return; }
             var filterBox=Input("SpeciesFilter");
             string archiving=current!=null && UI<Border>("ArchiveForm").Visibility==Visibility.Visible?current.Id:null;
@@ -176,6 +181,9 @@ namespace Orchard
             }
             Lang.Code=code;
             ShowLanguage();
+            RefreshLayerMenuLabels();
+            RefreshBookmarkButtonWidth();
+            UpdateBookmarkLabel();
             RefreshUpdateStatus();
             Resize();
             foreach(var box in boxes) box.Translate();
@@ -211,6 +219,8 @@ namespace Orchard
                 UpdateDraftDetails();
                 Gallery(true);
             }
+            Btn("HomeTab").Content=H("Home","Domov","Start");
+            if(OnHome) RenderHome();
             if(OnHarvest) RenderHarvest();
             if(garden!=null) garden.Refresh();
             if(UI<Border>("MapPage").Visibility==Visibility.Visible) {

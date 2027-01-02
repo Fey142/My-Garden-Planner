@@ -449,7 +449,7 @@ namespace Orchard
                     if(line.StartsWith("## ",StringComparison.Ordinal)) {
                         if(active)break;
                         string heading=line.Substring(3).Trim();
-                        active=heading==ReleaseVersion || heading.EndsWith(" - "+ReleaseVersion,StringComparison.Ordinal);
+                        active=heading==ReleaseVersion || heading==ReleaseVersion+" (Unreleased)" || heading.EndsWith(" - "+ReleaseVersion,StringComparison.Ordinal);
                     } else if(active)notes.Add(line);
                 }
             }

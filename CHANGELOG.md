@@ -1,6 +1,25 @@
 # Changelog
 
-## 0.9.9
+## 1.0.0
+
+### Home and weather
+
+- Read the full changelog for the installed version offline in Settings → Updates.
+- Open Home to see current and upcoming ripening, planted beds, harvests this month and seed lots expiring this year.
+- Choose a forecast point on the map, use a bookmark or enter coordinates. View current conditions and a seven-day forecast from Open-Meteo. Explore weather charts and precipitation radar where available. The journal and seed inventory work without an internet connection.
+
+### Garden and seeds
+
+- Choose from 42 vegetable crops, five maize subtypes and 97 varieties. Search the offline catalog in English, Slovenian and German, view sources and add your own entries.
+- Record seed lots, packet details, quantities, expiry dates and the origin of home-saved seed. Carry stock to the next season once, without changing earlier records. Build a shopping list from missing stock or enter rows manually.
+- Include seed data, custom names and shopping lists in journal backups. Existing journals open with an empty inventory. Back up before upgrading and avoid saving a seed journal with an older app.
+
+### Map controls
+
+- Size the bookmark button using the display scale and translated caption. Keep the menu aligned with the button.
+- Switch layers with visual previews. Use HD for downloads. Location → Layers → Map imagery keeps offline imports, allowance information and cache controls accessible even when the daily allowance runs out.
+- Open HD at zoom 16 or closer and choose the nearest missing square or the visible area (up to ten squares). Follow the orange progress ring during transfer. A green border indicates fully cached imagery and a clock marks an exhausted allowance.
+- Choose a forecast location on the map independently of plant positions.
 
 ### Fruit catalog and research
 
@@ -9,11 +28,11 @@
 - Expand offline coverage to 6,036 research profiles, 47,955 observations and 8,398 sources. The cultivar tables now show 47,697 of 93,450 possible trait fields. Preserve all 61 pilot descriptions and 284 original observations.
 - Link directly to four horticultural research PDFs without temporary viewer parameters.
 
-### Location
+### Map downloads and offline use
 
-- Import one or more original GURS CLSS POF16 RGB GeoTIFFs into the local map cache without a network request. Show the nearest missing filename, validate each square, skip existing copies and keep the original files. Imported imagery follows the same cache and clearing rules as downloaded imagery. The README and bundled instructions explain offline import and retry times.
+- Import one or more original GURS CLSS POF16 RGB GeoTIFFs into the local map cache without a network request. Show the nearest missing filename, validate each square, skip existing copies and keep the original files. Imported imagery follows the same cache and clearing rules as downloaded imagery. The README and bundled instructions cover seed backups, weather location privacy, manual HD downloads, offline import and retry times.
 - Distinguish the rolling local allowance from a CLSS rate limit, access denial, temporary service outage or a pause recorded by an older version. Show the next retry time, respect the server's wait and refresh the status as restrictions expire.
-- Place the automatic POF16 download switch in Location → Map imagery, alongside the manual download controls. After the map settles, load missing squares nearest the center first and keep DOF025 visible until local imagery is ready. Respect the rolling allowance and resume only the current view after a pause. Stop and Clear cache prevent refilling the same view. The setting is off by default. On short screens, settings scroll beneath the fixed close button.
+- Require an explicit download choice in HD for every new POF16 request or batch. Ignore previous automatic settings. Opening Location, panning, zooming, clearing the cache or waiting for a pause to expire cannot start a transfer. Keep DOF025 visible until the requested imagery is ready. Previously saved squares remain available offline. On short screens, settings scroll beneath the fixed close button.
 
 ## 0.9.8
 

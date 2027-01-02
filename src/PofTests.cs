@@ -1,7 +1,6 @@
 using System;
 using System.IO;
 using System.Linq;
-using System.Net.Http;
 using System.Threading.Tasks;
 using System.Threading;
 using System.Windows;
@@ -27,7 +26,7 @@ namespace Orchard
                   "CLSS exact edges and coastal sheet coordinates");
             var skew=new[]{new Point(462000,101060),new Point(462040,101025),new Point(462020,100990),new Point(461980,101025)};
             Check(!Pof.Sheets(skew).ContainsKey("461_100"),"rotated viewport excludes bounding-box-only sheet");
-            Check(!LocalView(16,1) && LocalView(17,10) && !LocalView(19,11),"CLSS avoids overview and oversized batches");
+            Check(!LocalView(15,1) && LocalView(16,1) && LocalView(16,11),"CLSS offers nearest square from level 16");
             string url="https://assets.flycom.si/clss/raw/01-koper/af/pof/POF_400_45.tif";
             Check(Pof.PublicLink("400_45",url)!=null && Pof.PublicLink("400_46",url)==null &&
                   Pof.PublicLink("400_45",url.Replace("POF_","POFI_"))==null &&
@@ -50,17 +49,17 @@ namespace Orchard
                 bool mismatch=false;
                 try {p.Install("462_101",path,CancellationToken.None);} catch(InvalidDataException){mismatch=true;}
                 Check(mismatch && !p.Available("462_101"),"CLSS rejects a neighbouring sheet with incorrect registration");
-                // Run the real streaming and decoding path without using the provider or its quota.
+                // Run the file validation and decoding path without using the provider or its quota.
                 var transfer=new Pof(Path.Combine(root,"stream-test"));
                 var uri=new Uri(url.Replace("400_45","461_101"));
                 long length=new FileInfo(path).Length,received=0,rows=0;
                 bool finalizing=false;
-                transfer.TestSend=(request,token)=>{
-                    var ok=new HttpResponseMessage {Content=new StreamContent(File.OpenRead(path))};
-                    ok.Headers.RetryAfter=new System.Net.Http.Headers.RetryConditionHeaderValue(TimeSpan.FromSeconds(90));
-                    return Task.FromResult(ok);
-                };
-                transfer.Download("461_101",uri,CancellationToken.None,(preparing,done,total)=>{
+                transfer.Download("461_101",uri,CancellationToken.None,(part,token,progress)=>{
+                    transfer.CheckResponse(200,"90");
+                    File.Copy(path,part);
+                    progress(false,length,length);
+                    return Task.CompletedTask;
+                },(preparing,done,total)=>{
                     if(!preparing) {
                         if(total!=length || done<received || done>length) throw new InvalidDataException();
                         received=done;
@@ -70,21 +69,20 @@ namespace Orchard
                     } else if(rows>0) finalizing=true;
                 }).GetAwaiter().GetResult();
                 Check(received==length && rows>0 && finalizing && transfer.Available("461_101"),
-                    "CLSS streamed bytes, measured raster rows and indeterminate finalization");
-                Check(!transfer.Paused && transfer.Remaining(DateTime.UtcNow)==Pof.Limit-1,"successful CLSS transfer with Retry-After spends one attempt and keeps the sheet");
+                    "CLSS received bytes, measured raster rows and indeterminate finalization");
+                Check(transfer.Remaining(DateTime.UtcNow)==Pof.Limit-1,"one successful CLSS transfer spends a single attempt");
                 var limited=new Pof(Path.Combine(root,"paused-clss"));
                 int requestsSent=0;
-                limited.TestSend=(request,token)=>{
+                Pof.Transfer throttle=(part,token,progress)=>{
                     requestsSent++;
-                    var reply=new HttpResponseMessage((System.Net.HttpStatusCode)429);
-                    reply.Headers.RetryAfter=new System.Net.Http.Headers.RetryConditionHeaderValue(TimeSpan.FromHours(36));
-                    return Task.FromResult(reply);
+                    limited.CheckResponse(429,"129600");
+                    return Task.CompletedTask;
                 };
                 for(int i=0;i<2;i++) {
-                    try {limited.Download("461_101",uri,CancellationToken.None).GetAwaiter().GetResult();}
+                    try {limited.Download("461_101",uri,CancellationToken.None,throttle).GetAwaiter().GetResult();}
                     catch(IOException) {}
                 }
-                Check(requestsSent==1 && new Pof(limited.Root).Paused && limited.Remaining(DateTime.UtcNow)==19 &&
+                Check(requestsSent==1 && new Pof(limited.Root).Paused && File.ReadAllText(Path.Combine(limited.Root,"pause"))=="429" && limited.Remaining(DateTime.UtcNow)==19 &&
                     File.GetLastWriteTimeUtc(Path.Combine(limited.Root,"pause"))>DateTime.UtcNow.AddHours(11) &&
                     !Directory.EnumerateFiles(limited.Root,"*.part").Any(),"CLSS honors long Retry-After across instances without repeat charges");
                 var slots=new Pof(Path.Combine(root,"rolling-clss"));
@@ -94,13 +92,10 @@ namespace Orchard
                       slots.Remaining(next)==1,"rolling CLSS allowance reports when the first slot actually returns");
                 foreach(int code in new[]{403,429,503,404}) {
                     var simulated=new Pof(Path.Combine(root,"clss-"+code));
-                    simulated.TestSend=(request,token)=>{
-                        var reply=new HttpResponseMessage((System.Net.HttpStatusCode)code);
-                        if(code==503) reply.Headers.RetryAfter=new System.Net.Http.Headers.RetryConditionHeaderValue(TimeSpan.FromMinutes(2));
-                        return Task.FromResult(reply);
-                    };
                     var start=DateTime.UtcNow;
-                    try {simulated.Download("461_101",uri,CancellationToken.None).GetAwaiter().GetResult();}
+                    try {simulated.Download("461_101",uri,CancellationToken.None,(part,token,progress)=>{
+                        simulated.CheckResponse(code,code==503?"120":null);return Task.CompletedTask;
+                    }).GetAwaiter().GetResult();}
                     catch(IOException) {}
                     int reason;
                     var until=new Pof(simulated.Root).PauseUntil(start,out reason);
@@ -119,6 +114,16 @@ namespace Orchard
                 Check(rejected && cancelled && new FileInfo(neighbour).Length==length && !limited.Available("462_101") &&
                       !Directory.EnumerateFiles(limited.Root,"*.part").Any() && !Directory.EnumerateFiles(limited.Root,"*.lock").Any()
                       && limited.Paused && limited.Remaining(DateTime.UtcNow)==19,"rejected and cancelled local POF imports preserve the source, pause and allowance");
+                var denied=new Pof(Path.Combine(root,"denied-clss"));
+                try {
+                    denied.Download("461_101",uri,CancellationToken.None,(part,token,progress)=>{
+                        denied.CheckResponse(403,null);
+                        return Task.CompletedTask;
+                    }).GetAwaiter().GetResult();
+                } catch(IOException) {}
+                int deniedStatus;var hold=new Pof(denied.Root).PauseUntil(DateTime.UtcNow,out deniedStatus);
+                Check(deniedStatus==403 && hold>DateTime.UtcNow && denied.Remaining(DateTime.UtcNow)==19 &&
+                      !denied.Available("461_101"),"CLSS access denial is distinct from rate limit and exhausted local attempts");
                 var invalid=new Pof(Directory.CreateDirectory(Path.Combine(root,"invalid-budget")).FullName);
                 var record=Path.Combine(invalid.Root,"requests.txt");
                 File.WriteAllText(record,"bad data");

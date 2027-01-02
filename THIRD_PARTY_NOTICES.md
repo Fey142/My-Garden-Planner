@@ -49,7 +49,10 @@ Use [variety-photos.tsv](Catalog/variety-photos.tsv) as the **per-image attribut
 | --- | --- |
 | [Original 73 fruit icons and preview sheet](references/fruit-icons/LICENSE.md) | Generated with ChatGPT for My Orchard. Miha Katnik applies [CC0 1.0 Universal](CC0-1.0.txt) to his rights in these works. This dedication excludes cultivar photographs. |
 | `src/GardenPlanner.ico` and embedded visual artwork | The build can render the application icon using [Art.cs](src/Art.cs). Confirm rights in rendered artwork and any inputs separately from the code. |
+| Map labels and borders | [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) 1:10m Admin 0 Countries (public domain) provides shared land borders and label positions. [Preparation script](src/prepare-map-guide.cjs) extracts shared segments and adds localized country names. The Slovenian outline uses the geoBoundaries data credited below. City and village labels use the same GeoNames data as place search. Borders are approximate and for orientation only. |
 | Place search | Place names and coordinates © [GeoNames](https://www.geonames.org/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Source files](https://download.geonames.org/export/dump/) include cities500.zip, SI.zip, countryInfo.txt and admin1CodesASCII.txt. [Preparation script](src/prepare-places.cjs) filters populated places, deduplicates IDs, normalizes names, selects aliases and adds region and country labels. The compressed index in Catalog/places.tsv.gz is bundled with the executable. No GeoNames web service is used. |
+| Radar availability in Slovenia | The SVN-RADAR outline in [MapRegions.tsv](src/MapRegions.tsv) is derived from the [2026 Slovenia boundary, SVN-ADM0-92787935](https://www.geoboundaries.org/data/snapshots/64c2d8ecd0fe8481558ab931dbeeb8a5f74353ee79406e3b10576d22fb4e03ed/gbOpen/SVN/ADM0/geoBoundaries-SVN-ADM0.geojson) by [geoBoundaries](https://www.geoboundaries.org/) using the Surveying and Mapping Authority of the Republic of Slovenia (GURS), Register of Spatial Units, municipalities via stefanb/gurs-rpe. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Exterior ring simplified to about five metres and rounded to five decimal places. Radar imagery from ARSO meteo.si. |
+| European weather map | [WXCharts](https://www.wxcharts.com/) by MetDesk, ECMWF HRES 2 m temperature anomalies relative to ERA5 1991–2020. The viewer loads the original interactive page on demand. [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) 1:10m Admin 0 Countries, public domain, provides approximate coverage outlines processed by [prepare-weather-europe.cjs](src/prepare-weather-europe.cjs). |
 | Automatic country selection | [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/), public domain. [MapRegions.tsv](src/MapRegions.tsv) contains the exterior rings for SVN, AUT and CHE extracted from [1:10m Admin 0 Countries](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_10m_admin_0_countries.geojson). Used only as a guide to imagery coverage. |
 | Austria | [© basemap.at](https://basemap.at/orthofoto/) Orthofoto, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The app scales the imagery and adds markers. Keep the attribution visible. |
 | Switzerland | [SWISSIMAGE](https://www.swisstopo.admin.ch/en/orthoimage-swissimage-10), © swisstopo. Follow [source attribution guidelines](https://www.swisstopo.admin.ch/en/source-reference-ogd-swisstopo) and [geoservice usage limits](https://www.swisstopo.admin.ch/en/faq-free-geodata). |
@@ -96,6 +99,45 @@ The [book manifest](references/books.csv) identifies eight optional PDFs. These 
 - The Windows application uses Microsoft .NET Framework, WPF, system libraries and the Framework C# compiler. Building uses Windows PowerShell. These are externally installed Microsoft components governed by their own [product terms](https://www.microsoft.com/en-us/useterms/).
 - The optional book verification script uses Windows PowerShell. The first build retrieves [Microsoft.Web.WebView2 1.0.4402.50](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4402.50) for CLSS. The portable app includes the WebView2 Core .NET assembly and the x64 loader. Include the following SDK notices with distributions.
 - Online map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Keep attribution visible. Standard raster tiles are loaded on demand from the OpenStreetMap Foundation under its [tile usage policy](https://operations.osmfoundation.org/policies/tiles/). Do not package cached tiles. For higher traffic, arrange a suitable provider before distributing widely.
+
+
+### Map layer preview illustrations
+
+The four small fixed, cropped, resized 216 × 152 PNG illustrations in the layer menu depict actual public locations (not synthetic imagery). They are not raw tiles, navigable offline map data or tile caches. No additional downloads are made to display the illustrations.
+
+- **Automatic:** user-provided application screenshot of GURS CLSS POF RGB (16 cm, 2023–2025), viewed 1 January 2027, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Cropped to map imagery only and resized; same neighbourhood as the DOF025 preview.
+- **DOF025:** user-provided application screenshot of GURS DOF025 (25 cm), viewed 1 January 2027, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Cropped to map imagery only and resized; same neighbourhood as the POF RGB preview.
+- **Satellite:** Bled region, EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). 2016 mosaic tile z12/x2208/y1451, cropped and resized.
+- **Street map:** user-provided application screenshot of the Cesta Gorenjskega odreda area in Bled, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL; standard map rendering viewed 1 January 2027, cropped and resized static illustration, not a packaged tile.
+
+Provider credits are displayed immediately below the preview illustrations and in this notice.
+## Radar refresh animation
+
+The WPF animation in [RadarProgress.cs](src/RadarProgress.cs) adapts the [Uiverse.io loader by pradipkaityuiux](https://uiverse.io/pradipkaityuiux/mean-yak-69).
+
+~~~text
+MIT License
+
+Copyright (c) pradipkaityuiux (PradipKaity)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+~~~
 
 ## Microsoft WebView2 SDK
 

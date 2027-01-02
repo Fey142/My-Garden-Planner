@@ -1,0 +1,145 @@
+Id	Parent	Botanical	En	Sl	De	Aliases	Registration	Listed	Source
+tomato		Solanum lycopersicum	Tomato	Paradižnik	Tomate	paradajz			eu
+pepper		Capsicum annuum	Sweet pepper	Paprika	Paprika				eu
+chilli		Capsicum annuum	Chilli pepper	Feferon	Chili	čili			eu
+eggplant		Solanum melongena	Aubergine	Jajčevec	Aubergine	eggplant;melancana			eu
+cucumber		Cucumis sativus	Cucumber	Kumara	Gurke	kumare			eu
+pumpkin		Cucurbita pepo	Common pumpkin	Navadna buča	Gartenkürbis	oljna buča			eu
+zucchini		Cucurbita pepo	Courgette	Bučka	Zucchini	zucchini			eu
+moschata		Cucurbita moschata	Musk squash	Muškatna buča	Moschuskürbis	butternut			roko
+bean		Phaseolus vulgaris	Common bean	Navadni fižol	Gartenbohne	nizki fižol;visoki fižol			eu
+pea		Pisum sativum	Pea	Grah	Erbse				eu
+broad-bean		Vicia faba	Broad bean	Bob	Dicke Bohne	fava bean;Ackerbohne			eu
+lettuce		Lactuca sativa	Lettuce	Solata	Gartensalat	Kopfsalat			eu
+chicory		Cichorium intybus	Chicory	Radič	Radicchio	radicchio			eu
+endive		Cichorium endivia	Endive	Endivija	Endivie				eu
+corn-salad		Valerianella locusta	Lamb’s lettuce	Motovilec	Feldsalat	corn salad;navadni motovilec			eu
+spinach		Spinacia oleracea	Spinach	Špinača	Spinat				eu
+chard		Beta vulgaris	Swiss chard	Blitva	Mangold	mangold			eu
+beet		Beta vulgaris	Beetroot	Rdeča pesa	Rote Bete	Rote Beete			eu
+cabbage		Brassica oleracea	Cabbage	Zelje	Kohl	belo zelje;Weißkohl			eu
+savoy		Brassica oleracea	Savoy cabbage	Ohrovt	Wirsing	glavnati ohrovt			eu
+cauliflower		Brassica oleracea	Cauliflower	Cvetača	Blumenkohl	Karfiol			eu
+broccoli		Brassica oleracea	Broccoli	Brokoli	Brokkoli				eu
+kohlrabi		Brassica oleracea	Kohlrabi	Kolerabica	Kohlrabi	nadzemna koleraba			eu
+turnip		Brassica rapa	Turnip	Repa	Speiserübe	strniščna repa			eu
+radish		Raphanus sativus	Radish	Redkev	Rettich	črna redkev			eu
+small-radish		Raphanus sativus	Small radish	Redkvica	Radieschen				eu
+carrot		Daucus carota	Carrot	Korenje	Karotte	korenček;Möhre			eu
+parsley		Petroselinum crispum	Parsley	Peteršilj	Petersilie				eu
+celery		Apium graveolens	Celery	Zelena	Sellerie	celeriac;gomoljna zelena			eu
+onion		Allium cepa	Onion	Čebula	Zwiebel				eu
+shallot		Allium cepa	Shallot	Šalotka	Schalotte				eu
+garlic		Allium sativum	Garlic	Česen	Knoblauch				eu
+leek		Allium porrum	Leek	Por	Lauch	Porree			eu
+potato		Solanum tuberosum	Potato	Krompir	Kartoffel	Erdapfel			rs
+runner-bean		Phaseolus coccineus	Runner bean	Mnogocvetni fižol	Feuerbohne	turški fižol;scarlet runner bean;Prunkbohne			rs
+maize		Zea mays	Maize	Navadna koruza	Mais	koruza;corn			rs
+melon		Cucumis melo	Melon	Melona	Melone	dinja;Zuckermelone			rs
+watermelon		Citrullus lanatus	Watermelon	Lubenica	Wassermelone				eu
+asparagus		Asparagus officinalis	Asparagus	Špargelj	Spargel	šparglji;beluš			eu
+parsnip		Pastinaca sativa	Parsnip	Pastinak	Pastinake				naklo
+fennel		Foeniculum vulgare	Florence fennel	Sladki komarček	Knollenfenchel	koromač;bulb fennel;Gemüsefenchel			eu
+chives		Allium schoenoprasum	Chives	Drobnjak	Schnittlauch				eu
+maize-flint	maize	Zea mays	Flint corn	Trdinka	Hartmais				rs
+maize-dent	maize	Zea mays	Dent corn	Zobanka	Zahnmais				electron
+maize-semi-flint	maize	Zea mays	Semi-flint corn	Poltrdinka	Halbhartmais				talisman
+maize-pop	maize	Zea mays	Popcorn	Pokovka	Puffmais	Popcornmais			jantar
+maize-sweet	maize	Zea mays	Sweet corn	Sladka koruza	Zuckermais	sweetcorn			rs
+tomato-lyc077	tomato		Begunec	Begunec	Begunec		LYC077	11.11.2024	rs
+tomato-lyc089	tomato		Drganjski perujc	Drganjski perujc	Drganjski perujc		LYC089	07.01.2026	rs
+tomato-lyc081	tomato		Saša	Saša	Saša		LYC081	06.01.2017	rs
+tomato-lyc069	tomato		Tomi	Tomi	Tomi		LYC069	23.10.2023	rs
+tomato-lyc040	tomato		Val	Val	Val		LYC040	28.11.2023	rs
+tomato-lyc073	tomato		Vesna	Vesna	Vesna		LYC073	06.01.2017	rs
+pepper-cag005	pepper		Botinska rumena	Botinska rumena	Botinska rumena		CAG005	21.09.2021	rs
+pepper-cag049	pepper		Alpina	Alpina	Alpina		CAG049	01.12.2016	rs
+pepper-cag025	pepper		Sivrija	Sivrija	Sivrija		CAG025	17.09.2021	rs
+pepper-cag053	pepper		Soroksari	Soroksari	Soroksari		CAG053	09.11.2022	rs
+cucumber-cus013	cucumber		Dolga zelena	Dolga zelena	Dolga zelena		CUS013	24.03.2021	rs
+pumpkin-cps002	pumpkin		Slovenska golica	Slovenska golica	Slovenska golica		CPS002	23.12.2016	rs
+bean-phn067	bean		KIS Ahac	KIS Ahac	KIS Ahac		PHN067	25.02.2026	rs
+bean-phn031	bean		Češnjevec	Češnjevec	Češnjevec		PHN031	24.03.2021	rs
+bean-phn063	bean		KIS Amand	KIS Amand	KIS Amand		PHN063	06.04.2021	rs
+bean-phn064	bean		KIS Marcelijan	KIS Marcelijan	KIS Marcelijan		PHN064	02.11.2022	rs
+bean-phn059	bean		Ribnčan	Ribnčan	Ribnčan		PHN059	04.04.2018	rs
+bean-phv006	bean		Jabelski pisanec	Jabelski pisanec	Jabelski pisanec		PHV006	22.01.2024	rs
+bean-phv008	bean		Jeruzalemski	Jeruzalemski	Jeruzalemski		PHV008	22.01.2024	rs
+bean-phv013	bean		Ptujski maslenec	Ptujski maslenec	Ptujski maslenec		PHV013	16.01.2024	rs
+bean-phv033	bean		Nežika	Nežika	Nežika		PHV033	16.04.2018	rs
+bean-phv043	bean		Ognjišče	Ognjišče	Ognjišče		PHV043	25.02.2026	rs
+pea-pis030	pea		Vitičar	Vitičar	Vitičar		PIS030	26.04.2018	rs
+broad-bean-vfv002	broad-bean		Matko	Matko	Matko		VFV002	31.05.2017	rs
+broad-bean-vfv003	broad-bean		Videk	Videk	Videk		VFV003	17.10.2023	rs
+lettuce-lac075	lettuce		Ljubljanska ledenka	Ljubljanska ledenka	Ljubljanska ledenka		LAC075	08.11.2024	rs
+lettuce-lac057	lettuce		Bistra	Bistra	Bistra		LAC057	17.09.2021	rs
+lettuce-lac089	lettuce		Belokranjska solata	Belokranjska solata	Belokranjska solata		LAC089	28.02.2025	rs
+lettuce-lac074	lettuce		Belokriška	Belokriška	Belokriška		LAC074	11.11.2024	rs
+lettuce-lac088	lettuce		Brkinska berivka	Brkinska berivka	Brkinska berivka		LAC088	31.03.2023	rs
+lettuce-lac025	lettuce		Majska kraljica	Majska kraljica	Majska kraljica		LAC025	22.10.2025	rs
+lettuce-lac032	lettuce		Posavka	Posavka	Posavka		LAC032	24.03.2021	rs
+lettuce-lac043	lettuce		Zimska rjavka	Zimska rjavka	Zimska rjavka		LAC043	24.06.2019	rs
+lettuce-lac077	lettuce		Trnovska ledenka	Trnovska ledenka	Trnovska ledenka		LAC077	21.10.2025	rs
+lettuce-lac083	lettuce		Tolminka	Tolminka	Tolminka		LAC083	14.01.2020	rs
+chicory-cci038	chicory		Solkanski regut	Solkanski regut	Solkanski regut		CCI038	06.11.2018	rs
+chicory-cci024	chicory		Solkanski	Solkanski	Solkanski		CCI024	22.03.2021	rs
+chicory-cci011	chicory		Goriški	Goriški	Goriški		CCI011	20.09.2018	rs
+chicory-cci036	chicory		Kanarček	Kanarček	Kanarček		CCI036	03.03.2026	rs
+corn-salad-val003	corn-salad		Ljubljanski	Ljubljanski	Ljubljanski		VAL003	04.11.2015	rs
+corn-salad-val005	corn-salad		Pomladin	Pomladin	Pomladin		VAL005	10.09.2021	rs
+corn-salad-val007	corn-salad		Žličar	Žličar	Žličar		VAL007	08.11.2024	rs
+corn-salad-val014	corn-salad		Petra	Petra	Petra		VAL014	11.03.2021	rs
+beet-btc015	beet		Detroit 2	Detroit 2	Detroit 2		BTC015	16.06.2021	rs
+beet-btc016	beet		Vesna	Vesna	Vesna		BTC016	12.01.2024	rs
+cabbage-bra036	cabbage		Ljubljansko	Ljubljansko	Ljubljansko		BRA036	25.03.2021	rs
+cabbage-bra079	cabbage		Nadanjeselsko	Nadanjeselsko	Nadanjeselsko		BRA079	11.03.2022	rs
+cabbage-bra076	cabbage		Nanoško	Nanoško	Nanoško		BRA076	06.04.2018	rs
+cabbage-bra082	cabbage		Brincelj	Brincelj	Brincelj		BRA082	05.02.2026	rs
+cabbage-bra075	cabbage		Presnik F1	Presnik F1	Presnik F1		BRA075	13.04.2016	rs
+cabbage-bra053	cabbage		Varaždinsko 2	Varaždinsko 2	Varaždinsko 2		BRA053	15.11.2021	rs
+turnip-brp001	turnip		Kranjska okrogla	Kranjska okrogla	Kranjska okrogla		BRP001	25.03.2021	rs
+turnip-brp002	turnip		Kranjska podolgovata	Kranjska podolgovata	Kranjska podolgovata		BRP002	22.01.2024	rs
+carrot-dac001	carrot		Ljubljansko rumeno	Ljubljansko rumeno	Ljubljansko rumeno		DAC001	14.09.2021	rs
+carrot-dac054	carrot		Nantes 2	Nantes 2	Nantes 2		DAC054	17.06.2021	rs
+parsley-pel004	parsley		Julivert	Julivert	Julivert		PEL004	09.12.2019	rs
+onion-alc017	onion		Ptujska rdeča	Ptujska rdeča	Ptujska rdeča		ALC017	06.11.2024	rs
+onion-alc004	onion		Belokranjka	Belokranjka	Belokranjka		ALC004	01.12.2016	rs
+onion-alc036	onion		Ivica rdeča	Ivica rdeča	Ivica rdeča		ALC036	25.10.2023	rs
+onion-alc038	onion		Račanka	Račanka	Račanka		ALC038	20.01.2020	rs
+shallot-ala004	shallot		Pohorka	Pohorka	Pohorka		ALA004	05.12.2019	rs
+garlic-als005	garlic		Ptujski jesenski	Ptujski jesenski	Ptujski jesenski		ALS005	24.06.2019	rs
+garlic-als006	garlic		Ptujski spomladanski	Ptujski spomladanski	Ptujski spomladanski		ALS006	30.05.2018	rs
+garlic-als010	garlic		Haloški	Haloški	Haloški		ALS010	09.04.2018	rs
+garlic-als011	garlic		Primorski	Primorski	Primorski		ALS011	01.08.2018	rs
+tomato-lyc084	tomato		Cuor di bue	Cuor di bue	Cuor di bue	Volovsko srce	LYC084	30.11.2021	rs
+leek-alp005	leek		Domači dolgi	Domači dolgi	Domači dolgi	Bulgaarse Reuzen	ALP005	23.12.2025	rs
+beet-btc002	beet		Bikor	Bikor	Bikor	Bikores	BTC002	03.02.2017	rs
+endive-cel004	endive		Dečja glava	Dečja glava	Dečja glava	Bubikopf 2	CEL004	23.12.2025	rs
+parsley-pek002	parsley		Berlinski srednje dolgi	Berlinski srednje dolgi	Berlinski srednje dolgi	Halblange	PEK002	18.02.2019	rs
+onion-alc008	onion		Holandska rumena	Holandska rumena	Holandska rumena	Stuttgarter Riesen;Štutgartska	ALC008	28.05.2019	rs
+chilli-jalapeno-m	chilli		Jalapeno M	Jalapeno M	Jalapeno M				sem
+eggplant-black-beauty	eggplant		Black Beauty	Black Beauty	Black Beauty				sem
+moschata-waltham	moschata		Waltham Butternut	Waltham Butternut	Waltham Butternut				roko
+zucchini-nero-di-milano	zucchini		Nero di Milano	Nero di Milano	Nero di Milano				sem
+spinach-matador	spinach		Matador	Matador	Matador				sem
+chard-white-silver-3	chard		White Silver 3	White Silver 3	White Silver 3				sem
+savoy-vertus-2	savoy		Vertus 2	Vertus 2	Vertus 2				sem
+cauliflower-erfurt	cauliflower		Erfurt	Erfurt	Erfurt				sem
+broccoli-calabrese-natalino	broccoli		Calabrese Natalino	Calabrese Natalino	Calabrese Natalino				sem
+kohlrabi-lanro	kohlrabi		Lanro	Lanro	Lanro				sem
+radish-runder-schwarzer-winter	radish		Runder Schwarzer Winter	Runder Schwarzer Winter	Runder Schwarzer Winter				sem
+small-radish-saxa-2	small-radish		Saxa 2	Saxa 2	Saxa 2				sem
+celery-maxim	celery		Maxim	Maxim	Maxim				sem
+potato-sot167	potato		KIS Sora	KIS Sora	KIS Sora		SOT167	13.01.2016	rs
+runner-bean-phc006	runner-bean		Keber	Keber	Keber		PHC006	22.02.2021	rs
+maize-zea965	maize-flint		Belokranjska trdinka	Belokranjska trdinka	Belokranjska trdinka	Domača rumena trdinka	ZEA965	04.03.2026	rs
+maize-zes006	maize-sweet		Zarja	Zarja	Zarja		ZES006	01.08.2018	rs
+melon-cum011	melon		Hale's best jumbo	Hale's best jumbo	Hale's best jumbo		CUM011	15.01.2020	rs
+watermelon-crimson-sweet	watermelon		Crimson Sweet	Crimson Sweet	Crimson Sweet				sem
+asparagus-argenteuil	asparagus		Argenteuil	Argenteuil	Argenteuil				sem
+parsnip-dolgi-beli-gladki	parsnip		Dolgi beli gladki	Dolgi beli gladki	Dolgi beli gladki				sem
+fennel-doux-de-florence	fennel		Doux de Florence	Doux de Florence	Doux de Florence				sem
+chives-medium-leaf	chives		Medium Leaf	Medium Leaf	Medium Leaf				sem
+maize-sy-electron	maize-dent		SY Electron	SY Electron	SY Electron				electron
+maize-sy-talisman	maize-semi-flint		SY Talisman	SY Talisman	SY Talisman				talisman
+maize-jantar-f1	maize-pop		Jantár F1	Jantár F1	Jantár F1				jantar

@@ -26,7 +26,55 @@ namespace Orchard
             timer.Stop();
             if(!done()) throw new Exception("Map wait failed: "+name);
         }
+        static void CheckHdGlow(App ui) {
+            var template=(ControlTemplate)ui.win.FindResource("HdReady");
+            var button=new Button{Width=44,Height=42,Padding=new Thickness(0),Template=template};
+            var surface=new Canvas{Width=64,Height=64};
+            Canvas.SetLeft(button,10);Canvas.SetTop(button,11);surface.Children.Add(button);
+            surface.Measure(new Size(64,64));surface.Arrange(new Rect(0,0,64,64));
+            button.ApplyTemplate();surface.UpdateLayout();
+            var rainbow=(Border)template.FindName("Rainbow",button);
+            var expected=new[]{"HdGlowOuter","HdGlowMiddle","HdGlowInner"};
+            for(int i=0;i<expected.Length;i++) {
+                var outline=(Border)template.FindName(expected[i],button);
+                int distance=3-i;
+                Check(outline!=null && outline.Margin==new Thickness(-distance) &&
+                      outline.CornerRadius==new CornerRadius(10+distance) &&
+                      outline.Effect==null && !outline.IsHitTestVisible &&
+                      Object.ReferenceEquals(outline.Background,rainbow.Background),
+                      "HD glow rounded layer "+distance+" follows the animated border");
+            }
+            var bitmap=new RenderTargetBitmap(64,64,96,96,PixelFormats.Pbgra32);
+            bitmap.Render(surface);
+            var bytes=new byte[64*64*4];bitmap.CopyPixels(bytes,64*4,0);
+            Func<int,int,byte> alpha=(x,y)=>bytes[(y*64+x)*4+3];
+            Check(alpha(32,7)==0 && alpha(32,56)==0 && alpha(6,32)==0 && alpha(58,32)==0 &&
+                    alpha(7,8)==0 && alpha(56,55)==0,
+                    "HD glow does not spill beyond three pixels or form square corners");
+            Check(alpha(32,8)>0 && alpha(32,55)>0 &&
+                    Math.Abs((int)alpha(32,8)-(int)alpha(32,55))<=2,
+                    "HD glow is visible and symmetric above and below");
+        }
         static void CheckMapLoading(App ui,string root) {
+            CheckHdGlow(ui);
+            var layerImages=Enum.GetValues(typeof(Layer)).Cast<Layer>().Select(l=>((Image)((Border)((Grid)ui.Btn("Layer"+l).Content).Children[0]).Child).Source).Cast<BitmapSource>().ToArray();
+            var previewCredits=((TextBlock)((ToolTip)ui.UI<Border>("LayerPreviewInfo").ToolTip).Content).Text;
+            Check(ui.win.FindName("LayerPreviewCredit")==null && ui.UI<Border>("LayerPreviewInfo").Focusable,"Preview credits are accessible from the info icon but occupy no menu row");
+            Check(layerImages.Length==4 && layerImages.All(img=>img.PixelWidth==216 && img.PixelHeight==152 && img.IsFrozen) &&
+                   layerImages.Distinct().Count()==4 && previewCredits.Contains("OpenStreetMap contributors") &&
+                   previewCredits.Contains("EOX IT Services GmbH") &&
+                   previewCredits.Contains("Geodetska uprava Republike Slovenije") &&
+                   previewCredits.Contains("CLSS POF RGB"),
+                   "Four real raster map previews are embedded with provider attribution");
+            var menu=ui.UI<System.Windows.Controls.Primitives.Popup>("LayerPopup");
+            var panel=ui.UI<Border>("LayerPanel");
+            var positions=LayerMenuPlacement(new Size(306,460),new Size(306,49),new Point());
+            Check(menu.PlacementTarget==ui.UI<StackPanel>("MapTopRight") && menu.Placement==System.Windows.Controls.Primitives.PlacementMode.Custom &&
+                  panel.RenderTransform is ScaleTransform && positions[0].Point.X==0 && positions[0].Point.Y==54 &&
+                  positions[1].Point.X==0,"Layer menu shares origin animation and aligns to both toolbar edges");
+            Check(Enum.GetValues(typeof(Layer)).Cast<Layer>().All(l=>{var frame=(Border)((Grid)ui.Btn("Layer"+l).Content).Children[0];var thumbnail=(Image)frame.Child;var content=(Grid)ui.Btn("Layer"+l).Content;var lines=(StackPanel)content.Children[1];return frame.Height==90 && thumbnail.Stretch==Stretch.UniformToFill && frame.ClipToBounds && content.ColumnDefinitions[0].Width.Value==59 && content.ColumnDefinitions[1].Width.Value==41 && lines.Children.OfType<TextBlock>().All(t=>t.TextAlignment==TextAlignment.Right && t.TextWrapping==TextWrapping.Wrap);}),"Layer thumbnails fill the left column, all labels wrap in the right column");
+            Check(ui.win.FindName("ZoomIn")==null && ui.win.FindName("ZoomOut")==null && ui.win.FindName("FitMap")==null && ui.Btn("OpenImagery").Parent==ui.UI<StackPanel>("MapTopRight"),"HD sits next to bookmarks with obsolete zoom toolbar removed");
+            Check(ui.Btn("GoCenter").Content is System.Windows.Shapes.Path && ui.UI<System.Windows.Shapes.Path>("GoCenterArrow").HorizontalAlignment==HorizontalAlignment.Center && ui.UI<System.Windows.Shapes.Path>("GoCenterArrow").VerticalAlignment==VerticalAlignment.Center,"Coordinate search uses a centered vector arrow");
             var oldContext=SynchronizationContext.Current;
             SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext());
             MapTiles.root=Path.Combine(root,"map-load-tests-"+Guid.NewGuid().ToString("N"));
@@ -112,7 +160,7 @@ namespace Orchard
                 for(int zoom=0;zoom<=22;zoom++) {
                     ui.SetView(point,zoom);
                     Check(ui.level==zoom && ui.visibleTiles.Count>0 && ui.wanted.Count==0 &&
-                       (zoom<17?ui.missing.Count==0:ui.missing.Count>0 && ui.missing.Count<=10)
+                       (zoom<16?ui.missing.Count==0:ui.missing.Count>0 && ui.missing.Count<=10)
                        && ui.visibleTiles.Keys.All(k=>k.StartsWith("EOX2016/")== (zoom<13)),
                        "automatic Slovenian overview and POF plan at zoom "+zoom);
                 }
@@ -125,6 +173,9 @@ namespace Orchard
                 ui.sheetDone=135;ui.sheetTotal=400;
                 ui.ShowLoading();
                 Check(!bar.IsIndeterminate && bar.Value==135 && bar.Maximum==400,"download progress uses actual bytes");
+                var hd=ui.Btn("OpenImagery");
+                Check(object.Equals(hd.Tag,"busy") && Math.Abs(((System.Windows.Media.RotateTransform)((System.Windows.Controls.Grid)hd.Template.FindName("HdDot",hd)).RenderTransform).Angle-121.5)<.01,
+                    "HD orange progress follows received bytes");
                 ui.sheetPreparing=true;ui.sheetDone=500;ui.sheetTotal=6250;
                 ui.ShowLoading();
                 Check(ui.Text("TileStatus").Text.Contains("Preparing") && bar.Value==500 && bar.Maximum==6250,"preparation uses actual raster rows");
@@ -193,7 +244,11 @@ namespace Orchard
                 ui.DownloadArea(true);
                 Check(ui.wanted.Count==0 && !ui.Btn("PofNearest").IsEnabled && ui.Text("PofQuota").Text=="0 / 20",
                     "exhausted local quota disables high resolution");
-                ui.Btn("OpenImagery").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Check(!hd.IsEnabled && hd.Template==ui.win.FindResource("HdQuota"),"HD clock disables clicks at zero quota");
+                ui.Btn("OpenCache").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Check(ui.UI<WrapPanel>("HDCommands").Visibility==Visibility.Collapsed &&
+                      ui.UI<StackPanel>("CacheSection").Visibility==Visibility.Visible &&
+                      ui.win.FindName("AutoPof")==null,"layers offer import and cache without download controls at zero quota");
                 MapWait(()=>ui.cacheBytes>=0,"limited cache size");
                 Check(ui.Text("PofHint").Text.Contains("Next attempt from") && ui.Btn("ImportPof").IsEnabled &&
                       ui.Text("PofImportName").Text.EndsWith("POF_462_101.tif"),
@@ -214,6 +269,22 @@ namespace Orchard
                 ui.RefreshPofStatus();
                 Check(ui.Btn("PofNearest").IsEnabled && ui.wanted.Count==0 && !ui.pofLimited,
                     "expired pause enables manual download without starting any request");
+                ui.CloseImagery();
+                ui.pof=new Pof(Path.Combine(root,"map-access-denied"));
+                ui.pof.Reserve(now,true);
+                marker=Path.Combine(ui.pof.Root,"pause");
+                File.WriteAllText(marker,"403");
+                ui.RequestTiles();finish();
+                ui.RefreshPofStatus();
+                ui.DownloadArea(false);
+                Check(ui.Text("TileStatus").Text.Contains("403") && ui.Text("PofHint").Text.Contains("403") &&
+                      ui.Text("PofQuota").Text=="19 / 20" && !ui.Btn("PofNearest").IsEnabled &&
+                      ui.wanted.Count==0,"Location shows the access denial and preserves local attempts "+ui.Text("TileStatus").Text+" / "+ui.Text("PofHint").Text);
+                File.SetLastWriteTimeUtc(marker,now.AddHours(-25));
+                ui.RefreshPofStatus();
+                ui.UpdateImagery();
+                Check(!ui.Text("TileStatus").Text.Contains("403") && ui.Btn("PofNearest").IsEnabled &&
+                      ui.wanted.Count==0 && ui.remainingSheets==19,"expired CLSS hold clears without automatic retry");
                 ui.pof=new Pof(Path.Combine(root,"map-fallback"));
                 ui.UpdateImagery();
                 ui.SetView(MapProjection.Geographic(new Point(461500,101500)),20);
@@ -241,12 +312,12 @@ namespace Orchard
                 ui.pof=previousCache;ui.UpdateImagery();ui.RenderTiles();ui.RequestTiles();finish();
                 int realPath=0;
                 var synthetic=ui.pof;
-                synthetic.TestSend=(request,token)=>{
-                    realPath++;
-                    return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK){
-                        Content=new StreamContent(File.OpenRead(Path.Combine(root,"test-clss","461_101","POF_461_101.tif")))});
-                };
-                ui.testSheet=(id,ct)=>synthetic.Download(id,new Uri("https://assets.flycom.si/clss/raw/test/af/pof/POF_"+id+".tif"),ct);
+                ui.testSheet=(id,ct)=>synthetic.Download(id,new Uri("https://assets.flycom.si/clss/raw/test/af/pof/POF_"+id+".tif"),ct,
+                    (part,token,progress)=>{
+                        realPath++;
+                        File.Copy(Path.Combine(root,"test-clss","461_101","POF_461_101.tif"),part);
+                        return Task.CompletedTask;
+                    });
                 ui.DownloadArea(false);ui.RequestTiles();finish();
                 Check(realPath==1 && ui.hasPof && ui.gaps.Count==0 && ui.wanted.Count==0 &&
                     ui.visibleTiles.All(kv=>kv.Key.StartsWith("POF/461_101/") && kv.Value.Source!=null) &&
@@ -322,7 +393,7 @@ namespace Orchard
                           "offline Location round trip retains cached tiles, center, zoom and quota "+pass);
                 }
                 offline=false;
-                ui.Btn("OpenImagery").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                ui.Btn("OpenCache").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 MapWait(()=>ui.cacheBytes>=0,"size before clearing");
                 Check(ui.Btn("ClearMapCache").IsEnabled && !ui.Btn("TrimCache").IsEnabled,
                       "clear is available below the smallest reduction target");
@@ -336,61 +407,38 @@ namespace Orchard
                       "clear includes current view without refilling, resetting allowance or moving the map");
                 ui.CloseImagery();
                 Check(!ui.holdMapDownloads,"map downloads resume after closing imagery");
-                var autoToggle=ui.UI<CheckBox>("AutoPof");
-                Action<bool> setAuto=value=>{
-                    autoToggle.IsChecked=value;
-                    autoToggle.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                };
-                Check(!ui.autoPof && !ui.db.LoadAutoPof(),"automatic POF16 is opt-in");
-                int attempts=0;
-                ui.testSheet=async (id,ct)=>{attempts++;requested=id;await Task.Delay(6000,ct);};
-                var autoCache=new Pof(Path.Combine(root,"auto-pof"));
-                ui.pof=autoCache;
-                autoCache.Reserve(DateTime.UtcNow,true);
-                string waitFile=Path.Combine(autoCache.Root,"pause");
+                var manualCache=new Pof(Path.Combine(root,"manual-only"));
+                ui.pof=manualCache;
+                int manualTransfers=0;
+                ui.testSheet=(id,ct)=>manualCache.Download(id,new Uri("https://assets.flycom.si/clss/raw/test/af/pof/POF_"+id+".tif"),ct,
+                    (part,token,progress)=>{manualTransfers++;File.Copy(original,part);return Task.CompletedTask;});
+                Directory.CreateDirectory(manualCache.Root);
+                var waitFile=Path.Combine(manualCache.Root,"pause");
                 File.WriteAllText(waitFile,"429");
-                setAuto(true);
-                ui.StartAutoPof();
-                Check(ui.autoPof && ui.db.LoadAutoPof() && ui.autoStopped && ui.wanted.Count==0,
-                    "clearing imagery does not immediately refill it");
                 ui.SetView(seam,19,true);ui.RequestTiles();finish();
-                ui.StartAutoPof();
-                Check(ui.pofLimited && ui.wanted.Count==0 && attempts==0 && ui.visibleTiles.Values.All(t=>t.Source!=null),
-                    "automatic POF waits during provider pause and keeps the preview");
+                Check(ui.pofLimited && ui.wanted.Count==0,"provider pause leaves manual HD idle");
                 File.SetLastWriteTimeUtc(waitFile,DateTime.UtcNow.AddDays(-2));
                 ui.RefreshPofStatus();
-                MapWait(()=>attempts==1,"automatic resume");
-                Check(requested=="462_101" && ui.wanted.Count==4,"expiry resumes current view center first");
-                ui.Btn("StopPof").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));finish();
-                ui.RefreshPofStatus();ui.StartAutoPof();
-                Check(ui.autoStopped && ui.wanted.Count==0 && attempts==1,"Stop also suppresses automatic retries for this view");
-                ui.SetView(seam,16,true);ui.RequestTiles();finish();
-                Check(!ui.CanAutoPof(),"automatic POF ignores wide views");
-                ui.SetView(seam,19,true);ui.RequestTiles();finish();
-                ui.StartAutoPof();ui.RequestTiles();
-                ui.PanMap(new Vector(1,0));ui.RequestTiles();finish();
-                Check(attempts==1 && ui.wanted.Count==0,"pan cancels an automatic request before spending an attempt");
-                ui.StartAutoPof();ui.RequestTiles();
-                setAuto(false);finish();
-                Check(!ui.db.LoadAutoPof() && !ui.autoPofTimer.IsEnabled && attempts==1 && ui.wanted.Count==0,
-                    "disabling automatic POF cancels pending work and persists");
-                int autoTransfers=0;
-                autoCache.TestSend=(request,token)=>{
-                    autoTransfers++;
-                    return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK){Content=new StreamContent(File.OpenRead(original))});
-                };
-                ui.testSheet=(id,ct)=>autoCache.Download(id,new Uri("https://assets.flycom.si/clss/raw/test/af/pof/POF_"+id+".tif"),ct);
+                ui.SelectMap(false);ui.SelectMap(true);
                 ui.SetView(MapProjection.Geographic(new Point(461500,101500)),20,true);
                 ui.RequestTiles();finish();
-                setAuto(true);
-                MapWait(()=>autoTransfers>0 && !ui.pofBusy && ui.hasPof,"automatic native POF import");finish();
-                Check(autoTransfers==1 && autoCache.Remaining(DateTime.UtcNow)==18 && ui.gaps.Count==0 &&
+                // Pump messages beyond the previous automatic download delay.
+                var idle=Task.Delay(1900);
+                MapWait(()=>idle.IsCompleted,"manual-only HD after old opt-in and pause expiry");
+                Check(manualTransfers==0 && manualCache.Remaining(DateTime.UtcNow)==20 && ui.wanted.Count==0 &&
+                      ui.approvedSheets.Count==0 && object.Equals(hd.Tag,"ready"),"no POF request after pause, zoom, tab switch or idle with legacy opt-in");
+                hd.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Check(ui.UI<WrapPanel>("HDCommands").Visibility==Visibility.Visible && ui.Btn("PofNearest").IsEnabled &&
+                      ui.wanted.Count==0 && manualTransfers==0,"HD asks which squares to download before making a request");
+                ui.Btn("PofNearest").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                ui.RequestTiles();finish();
+                Check(manualTransfers==1 && manualCache.Remaining(DateTime.UtcNow)==19 && ui.gaps.Count==0 &&
+                      object.Equals(hd.Tag,"saved") && ((FrameworkElement)hd.Template.FindName("DownloadArrow",hd)).Visibility==Visibility.Collapsed &&
                       ui.visibleTiles.All(t=>t.Key.StartsWith("POF/461_101/") && t.Value.Source!=null),
-                      "automatic POF replaces the preview with the validated native square");
-                ui.SelectMap(false);ui.SelectMap(true);ui.RequestTiles();finish();ui.StartAutoPof();
-                Check(ui.hasPof && autoTransfers==1 && ui.wanted.Count==0 && !ui.autoPofTimer.IsEnabled,
-                      "automatic POF reuses cached imagery on return");
-                setAuto(false);
+                      "manual HD downloads exactly one validated square and shows the saved indicator");
+                ui.SelectMap(false);ui.SelectMap(true);ui.RequestTiles();finish();
+                Check(ui.hasPof && manualTransfers==1 && ui.wanted.Count==0 && object.Equals(hd.Tag,"saved"),
+                      "returning to Location reuses the saved HD square without another transfer");
                 ui.testSheet=null;
                 ui.SelectMap(false);
                 CheckMapCache(root);
@@ -399,7 +447,7 @@ namespace Orchard
                     ui.UpdateImagery();
                     Check(new[]{"Preparing POF RGB…","Map ready","Preparing map…","POF unavailable. Showing fallback imagery.","Retry",
                           "Download nearest square","Download visible squares","Map imagery","Map cache","Stop download","Measuring cache…",
-                          "Automatic POF16 downloads","Nearest missing file: {0}","Import POF16 files","Stop import","CLSS denied access (HTTP 403).","Next attempt from {0}.",
+                          "Nearest missing file: {0}","Import POF16 files","Stop import","CLSS denied access (HTTP 403).","Next attempt from {0}.",
                           "Clear cache","Clearing map cache…","Map cache cleared."}
                         .All(k=>Lang.T(k)!=k),"localized loading messages "+language);
                 }

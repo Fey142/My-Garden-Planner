@@ -562,9 +562,6 @@ UiClearRipeningPeriod	Clear ripening period	Počisti obdobje zorenja
 UiImagery	Imagery	Posnetki
 UiMapImagery	Map imagery	Posnetki zemljevida
 UiPofAllowance	Local attempts remaining in a rolling 24-hour window. CLSS limits also apply.	Preostali poskusi prenosa v 24-urnem obdobju. Veljajo tudi omejitve CLSS.
-UiAutoPof	Automatic POF16 downloads	Samodejni prenos POF16
-UiAutoPofHelp	At zoom 17+ in Slovenia, send visible square centers to CLSS. Each file may exceed 80 MB. Downloads resume after pauses.	Pri povečavi 17 ali več v Sloveniji aplikacija pošlje središča vidnih kvadratov na CLSS. Posnetek lahko preseže 80 MB. Prenos se po premoru nadaljuje.
--	Could not save the POF16 setting.	Nastavitve POF16 ni bilo mogoče shraniti.
 UiPofImport	Import POF16 files	Uvozi datoteke POF16
 UiPofImportHelp	Select one or more POF RGB GeoTIFFs with their original names. Import works offline. Clearing the cache preserves the originals.	Izberi eno ali več datotek POF RGB GeoTIFF z izvirnimi imeni. Uvoz deluje brez povezave. Če počistiš predpomnilnik, izvirniki ostanejo.
 UiPofStopImport	Stop import	Ustavi uvoz
@@ -594,7 +591,7 @@ UiClearMapCache	Clear cache	Počisti predpomnilnik
 UiTrimCache	Reduce to selected size	Zmanjšaj na izbrano velikost
 -	Remove older map images to reach the selected size? Downloading them again may use your allowance.	Želite odstraniti starejše posnetke do izbrane velikosti? Ponovni prenos lahko porabi del kvote.
 -	Downloading the selected area. Moving the map cancels the request.	Prenašam izbrano območje. Če premaknete zemljevid, se prenos prekliče.
--	Zoom in on Slovenia to level 17 or closer, with at most ten visible squares.	Povečajte zemljevid Slovenije na stopnjo 17 ali več, tako da bo vidnih največ deset kvadratov.
+-	Zoom in on Slovenia to level 16 or closer.	Povečajte zemljevid Slovenije na stopnjo 16 ali več.
 -	All visible squares are available offline.	Vsi vidni kvadrati so na voljo brez povezave.
 -	Cannot read the download allowance. Check folder permissions.	Kvote prenosov ni mogoče prebrati. Preverite dovoljenja za mapo.
 -	Some squares are unavailable. Wait 15 minutes before trying those again.	Nekateri kvadrati niso na voljo. Zanje poskusite znova čez 15 minut.

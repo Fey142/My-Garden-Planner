@@ -78,6 +78,7 @@ namespace Orchard
                 if(wanted.Count>1) msg+=" ("+wanted.Count+")";
                 if(active && !sheetPreparing && sheetTotal>0)
                     msg+=String.Format(Lang.Culture,"  {0:0.0} / {1:0.0} MB",sheetDone/1000000.0,sheetTotal/1000000.0);
+                HDProgress(active && sheetPreparing,active?sheetDone:0,active?sheetTotal:null);
                 MapStatus(msg,false,true,active?sheetDone:0,active?sheetTotal:null);
                 return;
             }
@@ -147,6 +148,7 @@ namespace Orchard
             else FinishTiles();
         }
         void FinishTiles() {
+            if(AlternateHD || (detail==Detail.Slovenia && LocalView(level,viewCount) && gaps.Count>0)) ReadPofStatus();
             bool failed=failedTiles.Count!=0;
             bool sheetFailed=detail==Detail.Slovenia && sheetUnavailable && !LimitApplies;
             if(adjustOverview && !failed && !sheetFailed && !LimitApplies && !HasDetail()) {
@@ -167,7 +169,6 @@ namespace Orchard
             if(!failed && !sheetFailed && !LimitApplies && visibleTiles.Count>0)
                 message=Lang.T("Map ready")+" · "+message;
             MapStatus(message,failed,false);
-            if(!pofLimited) QueueAutoPof();
         }
         async Task FetchTile(string path,Image image,CancellationTokenSource target,Task previous,MapTiles.Batch services) {
             var token=target.Token;

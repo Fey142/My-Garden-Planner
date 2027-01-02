@@ -32,6 +32,7 @@ namespace Orchard
                     }
                 }
             }
+            internal static Point[] SloveniaOutline {get{return outlines["SVN-RADAR"];}}
             public static bool Contains(string code,Point p) {
                 var outline=outlines[code];
                 bool inside=false;
@@ -119,26 +120,11 @@ namespace Orchard
             }
         }
 
-        Point GooglePoint() {
-            var selected=picking?(candidate??draftPoint):clickedPoint;
-            if(selected.HasValue && OnLayer(selected.Value)) return selected.Value.Geo;
-            return ViewCenter();
-        }
         Point ViewCenter() {
             if(online) return LonLat(mapCenter);
             var inverse=mapImage.RenderTransform.Value;
             inverse.Invert();
             return MapProjection.Geographic(pixelToGround.Transform(inverse.Transform(Mid)));
-        }
-        static string GoogleUrl(Point geo,int zoom) {
-            return String.Format(Inv,"https://www.google.com/maps/@?api=1&map_action=map&center={0:F7}%2C{1:F7}&zoom={2}&basemap=satellite",
-                geo.Y,geo.X,Math.Max(0,Math.Min(21,zoom)));
-        }
-        void OpenGoogleSatellite() {
-            Point geo=GooglePoint();
-            if(!MapProjection.OnWorldMap(geo)) {Message(Lang.T("Select a location on the map first."));return;}
-            bool selected=picking?(candidate??draftPoint).HasValue:clickedPoint.HasValue;
-            OpenLink(GoogleUrl(geo,online && !selected?level:19));
         }
     }
 }

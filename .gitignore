@@ -21,6 +21,7 @@
 !/Instructions.txt
 !/docs/
 /docs/*
+!/docs/Seed-inventory.md
 !/docs/screenshots/
 /docs/screenshots/*
 !/docs/screenshots/garden.png
@@ -39,8 +40,21 @@
 !/src/ResearchDescriptions.tsv
 !/src/ResearchTraits.tsv
 !/src/App.cs
+!/src/Home.cs
+!/src/HomeWeather.cs
+!/src/WeatherIcons.cs
+!/src/WeatherChart.cs
+!/src/WeatherChart.js
+!/src/WeatherEurope.txt.gz
+!/src/prepare-weather-europe.cjs
+!/src/Radar.cs
+!/src/RadarProgress.cs
 !/src/Garden.cs
 !/src/GardenPlan.cs
+!/src/SeedInventory.cs
+!/src/SeedPanel.cs
+!/src/VegetableCatalog.cs
+!/src/SeedTests.cs
 !/src/GardenGeometry.cs
 !/src/GardenEditor.cs
 !/src/GardenScale.cs
@@ -71,6 +85,9 @@
 !/src/OrchardPanorama.png
 !/src/Catalog.cs
 !/src/Map.cs
+!/src/MapGuide.cs
+!/src/MapGuide.txt.gz
+!/src/prepare-map-guide.cjs
 !/src/MapProjection.cs
 !/src/OnlineMap.cs
 !/src/MapTiles.cs
@@ -124,6 +141,9 @@
 !/Catalog/pdf-search-2022.gz
 !/Catalog/pdf-search-2026.gz
 !/Catalog/species.tsv
+!/Catalog/vegetables.tsv
+!/Catalog/vegetable-sources.tsv
+!/Catalog/vegetable-traits.tsv
 !/Catalog/sources.tsv
 !/Catalog/selection.tsv
 !/Catalog/descriptions.tsv
@@ -1463,3 +1483,9 @@ Backups/
 !/references/fruit-icons/apple-yellow.png
 !/Catalog/variety-photos/jujube-li-commons.jpg
 !/Catalog/variety-photos/mulberry-pakistan-commons.jpg
+
+# Embedded map layer illustrations
+!/src/MapPreviewAuto.png
+!/src/MapPreviewSlovenia.png
+!/src/MapPreviewSatellite.png
+!/src/MapPreviewStreets.png
